@@ -2,10 +2,12 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import AdminPage from '../../../common/components/AdminPage/AdminPage.jsx';
 import axiosInstance from '../../../services/api/axiosInstance.js';
+import { useConfirm } from '../../../common/components/ConfirmDialog/ConfirmContext.jsx';
 
 const unwrap = (r) => r?.data?.data ?? r?.data;
 
 export default function Enquiries({ readOnly = false }) {
+  const confirm = useConfirm();
   const location = useLocation();
   const [items, setItems] = useState([]); const [loading, setLoading] = useState(true); const [error, setError] = useState('');
   const [search, setSearch] = useState(''); const [selected, setSelected] = useState(null);
@@ -33,7 +35,11 @@ export default function Enquiries({ readOnly = false }) {
   const visible = items.filter((x) =>
     [x.name, x.email, x.subject, x.message].some((v) => String(v || '').toLowerCase().includes(search.toLowerCase())));
   const handleDelete = async (item) => {
-    if (!window.confirm('Delete this enquiry? This cannot be undone.')) return;
+    if (!(await confirm({
+      title: 'Delete enquiry?',
+      message: `Delete the enquiry from ${item.name || item.email || 'this contact'}? This cannot be undone.`,
+      confirmLabel: 'Delete enquiry'
+    }))) return;
     try {
       await axiosInstance.delete(`/v1/contact-messages/${encodeURIComponent(item.inquiry_id)}`);
       await load();

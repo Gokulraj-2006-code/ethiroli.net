@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import AdminPage from '../../../common/components/AdminPage/AdminPage.jsx';
 import Modal from '../../../common/components/Modal/Modal.jsx';
 import { useHrData } from '../../../hooks/useHrData';
+import { useConfirm } from '../../../common/components/ConfirmDialog/ConfirmContext.jsx';
 import { deleteCareerApplication, listCareerApplications } from '../../../../services/api/hrApi.standardized.js';
 
 const formatDate = (value) => {
@@ -12,6 +13,7 @@ const formatDate = (value) => {
 };
 
 export default function HRCareerApplications() {
+  const confirm = useConfirm();
   const {
     data: applications,
     loading,
@@ -56,7 +58,11 @@ export default function HRCareerApplications() {
   const handleDelete = async (app) => {
     if (!app) return;
     const name = app.candidate_name || app.name || 'this applicant';
-    if (!window.confirm(`Delete the application from ${name}? This cannot be undone.`)) return;
+    if (!(await confirm({
+      title: 'Delete career application?',
+      message: `Delete the application from ${name}? This cannot be undone.`,
+      confirmLabel: 'Delete application'
+    }))) return;
 
     setDeletingId(app.id);
     try {

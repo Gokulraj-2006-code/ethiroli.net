@@ -118,7 +118,6 @@ export const ROLE_NAVIGATION = Object.freeze({
     { label: 'Dashboard', path: '/app/hr/dashboard', icon: 'dashboard' },
     { label: 'Employee Directory', path: '/app/hr/employees', icon: 'badge' },
     { label: 'Intern Directory', path: '/app/hr/interns', icon: 'school' },
-    { label: 'Organization Settings', path: '/app/hr/organization', icon: 'account_tree' },
     { label: 'Projects & Roles', path: '/app/hr/projects', icon: 'folder_special' },
     {
       label: 'Attendance & Leaves',
@@ -238,10 +237,10 @@ export const getNavigationForRole = (role) => {
     { label: 'Projects & Roles', path: '/app/hr/projects', icon: 'folder_special' },
     { label: 'Leave requests', path: '/app/hr/leaves', icon: 'event' },
     { label: 'Contact enquiries', path: '/app/hr/enquiries', icon: 'mail' },
-    { label: 'Organization structure', path: '/app/hr/organization', icon: 'org' },
     { label: 'Career applications', path: '/app/hr/career-applications', icon: 'work' },
     { label: 'Employee documents', path: '/app/hr/documents', icon: 'description' },
     { label: 'Deactivated register', path: '/app/hr/deactivated', icon: 'person_off' },
+    { label: 'Messages', path: '/app/hr/messages', icon: 'chat' },
     { label: 'My Profile', path: '/app/hr/profile', icon: 'person' }
   ];
   if (normalized === 'EMPLOYEE' || normalized === 'INTERN') return [

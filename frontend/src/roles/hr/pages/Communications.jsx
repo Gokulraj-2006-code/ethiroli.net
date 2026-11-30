@@ -3,7 +3,8 @@ import AdminPage from '../../../common/components/AdminPage/AdminPage.jsx';
 import Modal from '../../../common/components/Modal/Modal.jsx';
 import Button from '../../../common/components/Button/Button.jsx';
 import { useHrData } from '../../../hooks/useHrData';
-import { listCommunications } from '../../../../services/api/hrApi.standardized.js';
+import { useConfirm } from '../../../common/components/ConfirmDialog/ConfirmContext.jsx';
+import { listCommunications, deleteCommunication } from '../../../../services/api/hrApi.standardized.js';
 
 /**
  * HRCommunications - Dynamic Communications/Announcements with Proper Data Flow
@@ -14,6 +15,7 @@ import { listCommunications } from '../../../../services/api/hrApi.standardized.
  * Maintains all unique communications functionality.
  */
 export default function HRCommunications() {
+  const confirm = useConfirm();
   // --- Data Hook with Proper Flow ---
   const {
     data: communications,
@@ -40,6 +42,21 @@ export default function HRCommunications() {
   const showToast = (msg) => {
     setToastMsg(msg);
     setTimeout(() => setToastMsg(''), 4000);
+  };
+
+  const handleDelete = async (comm) => {
+    if (!(await confirm({
+      title: 'Delete announcement?',
+      message: `Delete “${comm.subject || comm.title || 'this announcement'}”? This cannot be undone.`,
+      confirmLabel: 'Delete announcement'
+    }))) return;
+    try {
+      await deleteCommunication(comm.id);
+      await refresh();
+      showToast('Announcement deleted successfully.');
+    } catch (err) {
+      showToast(err.response?.data?.message || err.message || 'Could not delete announcement.');
+    }
   };
 
   // --- Filtered Communications ---
@@ -120,6 +137,7 @@ export default function HRCommunications() {
                           <button
                             className="btn btn-sm btn-outline-danger"
                             title="Delete Communication"
+                            onClick={() => handleDelete(comm)}
                           >
                             <i className="bi bi-trash" /> Delete
                           </button>

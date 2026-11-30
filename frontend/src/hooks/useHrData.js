@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
+import { useConfirm } from '../common/components/ConfirmDialog/ConfirmContext.jsx';
 
 /**
  * useHrData - Unified data hook for HR portal
@@ -19,6 +20,7 @@ export const useHrData = (
   deleteFn,
   getSummaryFn
 ) => {
+  const confirm = useConfirm();
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -141,7 +143,11 @@ export const useHrData = (
       setError('Delete operation not configured');
       return;
     }
-    if (!window.confirm('Are you sure you want to delete this item?')) return;
+    if (!(await confirm({
+      title: 'Delete this item?',
+      message: 'This item will be permanently removed. This action cannot be undone.',
+      confirmLabel: 'Delete item'
+    }))) return;
     setSubmitting(true);
     try {
       await fn(id);

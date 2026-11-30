@@ -3,6 +3,7 @@ import AdminPage from '../../../common/components/AdminPage/AdminPage.jsx';
 import Modal from '../../../common/components/Modal/Modal.jsx';
 import Button from '../../../common/components/Button/Button.jsx';
 import { useHrData } from '../../../hooks/useHrData';
+import { useConfirm } from '../../../common/components/ConfirmDialog/ConfirmContext.jsx';
 import { listOnboardings, createOnboarding, updateOnboarding } from '../../../../services/api/hrApi.standardized.js';
 
 /**
@@ -14,6 +15,7 @@ import { listOnboardings, createOnboarding, updateOnboarding } from '../../../..
  * Maintains all unique onboarding functionality.
  */
 export default function HROnboarding() {
+  const confirm = useConfirm();
   // --- Data Hook with Proper Flow ---
   const {
     data: onboarding,
@@ -115,7 +117,11 @@ export default function HROnboarding() {
 
   // --- handleDelete ---
   const handleDelete = async (id, name) => {
-    if (!window.confirm(`Are you sure you want to remove ${name}?`)) return;
+    if (!(await confirm({
+      title: 'Delete onboarding record?',
+      message: `Remove ${name || 'this onboarding record'}? This cannot be undone.`,
+      confirmLabel: 'Delete record'
+    }))) return;
     try {
       // Onboarding may not have delete, but hook provides structure
       showToast('Onboarding removal not configured');

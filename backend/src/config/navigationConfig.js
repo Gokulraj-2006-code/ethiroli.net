@@ -280,7 +280,7 @@ export function getNavigationForRole(role) {
     { label: 'Dashboard', path: '/app/hr/dashboard', icon: 'dashboard' },
     { label: 'Employees', path: '/app/hr/employees', icon: 'badge' },
     { label: 'Interns', path: '/app/hr/interns', icon: 'school' },
-    { label: 'Organization structure', path: '/app/hr/organization', icon: 'org' },
+    { label: 'Messages', path: '/app/hr/messages', icon: 'chat' },
     { label: 'Attendance', path: '/app/hr/attendance', icon: 'schedule' }
   ];
   if (normalized === 'EMPLOYEE' || normalized === 'INTERN') return [

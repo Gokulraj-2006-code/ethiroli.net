@@ -1623,3 +1623,22 @@
   outline: 2px solid var(--emp-olive);
   outline-offset: 2px;
 }
+
+/* ============================ HR PORTAL SCROLLBAR ============================ */
+
+body.hr-portal-active .mainContent {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-primary) rgba(0, 0, 0, 1);
+}
+
+body.hr-portal-active .mainContent::-webkit-scrollbar {
+  width: 5px;
+}
+
+body.hr-portal-active .mainContent::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 1);
+}
+
+body.hr-portal-active .mainContent::-webkit-scrollbar-thumb {
+  background: var(--color-primary);
+}

@@ -3,6 +3,7 @@ import AdminPage from '../../../common/components/AdminPage/AdminPage.jsx';
 import Modal from '../../../common/components/Modal/Modal.jsx';
 import Button from '../../../common/components/Button/Button.jsx';
 import { useHrData } from '../../../hooks/useHrData';
+import { useConfirm } from '../../../common/components/ConfirmDialog/ConfirmContext.jsx';
 import { listInterviews, createInterview, updateInterview } from '../../../../services/api/hrApi.standardized.js';
 
 /**
@@ -14,6 +15,7 @@ import { listInterviews, createInterview, updateInterview } from '../../../../se
  * Maintains all unique interview functionality.
  */
 export default function HRInterviews() {
+  const confirm = useConfirm();
   // --- Data Hook with Proper Flow ---
   const {
     data: interviews,
@@ -94,7 +96,11 @@ export default function HRInterviews() {
 
   // --- handleDelete ---
   const handleDelete = async (id, name) => {
-    if (!window.confirm(`Are you sure you want to remove ${name}?`)) return;
+    if (!(await confirm({
+      title: 'Delete interview?',
+      message: `Remove ${name || 'this interview'}? This cannot be undone.`,
+      confirmLabel: 'Delete interview'
+    }))) return;
     try {
       // Interviews may not have delete, but hook provides structure
       showToast('Interview removal not configured');

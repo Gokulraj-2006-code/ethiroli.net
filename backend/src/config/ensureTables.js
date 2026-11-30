@@ -38,6 +38,23 @@ export const ensureEssentialTables = async () => {
       ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
     `);
 
+    // 2b. HR deactivation approval workflow.
+    await pool.execute(`
+      CREATE TABLE IF NOT EXISTS deactivation_requests (
+        id CHAR(36) NOT NULL PRIMARY KEY,
+        user_id CHAR(36) NOT NULL,
+        requested_by CHAR(36) DEFAULT NULL,
+        reason TEXT NOT NULL,
+        status VARCHAR(20) NOT NULL DEFAULT 'PENDING',
+        review_note TEXT DEFAULT NULL,
+        reviewed_by CHAR(36) DEFAULT NULL,
+        reviewed_at DATETIME DEFAULT NULL,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        INDEX idx_user_status (user_id, status),
+        INDEX idx_status_created (status, created_at)
+      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+    `);
+
     // 3. candidates
     await pool.execute(`
       CREATE TABLE IF NOT EXISTS candidates (
@@ -291,7 +308,7 @@ export const ensureEssentialTables = async () => {
       ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
     `);
 
-    console.log('Essential tables (contact_messages, career_applications, candidates, contact_inquiries, contact workflow columns, users.avatar_url, users.is_intern_head, push_notifications, notifications, student_projects ownership, attendance.status LEAVE, leaves, leave_balances, hr_requests) verified/created.');
+    console.log('Essential tables (contact_messages, career_applications, deactivation_requests, candidates, contact_inquiries, contact workflow columns, users.avatar_url, users.is_intern_head, push_notifications, notifications, student_projects ownership, attendance.status LEAVE, leaves, leave_balances, hr_requests) verified/created.');
 
   } catch (err) {
     console.warn('Warning checking essential tables on startup:', err.message);

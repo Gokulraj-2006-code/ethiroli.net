@@ -3,7 +3,9 @@ import AdminPage from '../../../common/components/AdminPage/AdminPage.jsx';
 import Modal from '../../../common/components/Modal/Modal.jsx';
 import Button from '../../../common/components/Button/Button.jsx';
 import { useHrData } from '../../../hooks/useHrData';
+import { useConfirm } from '../../../common/components/ConfirmDialog/ConfirmContext.jsx';
 import { listJobs } from '../../../../services/api/hrApi.standardized.js';
+import { deleteJob } from '../../../../services/api/jobApi.js';
 
 /**
  * HRJobsBoard - Dynamic Job Board Management with Proper Data Flow
@@ -14,6 +16,7 @@ import { listJobs } from '../../../../services/api/hrApi.standardized.js';
  * Maintains all unique job board functionality.
  */
 export default function HRJobsBoard() {
+  const confirm = useConfirm();
   // --- Data Hook with Proper Flow ---
   const {
     data: jobs,
@@ -87,9 +90,13 @@ export default function HRJobsBoard() {
 
   // --- handleDelete ---
   const handleDelete = async (id, title) => {
-    if (!window.confirm(`Are you sure you want to remove ${title}?`)) return;
+    if (!(await confirm({
+      title: 'Delete job?',
+      message: `Remove ${title || 'this job'}? This cannot be undone.`,
+      confirmLabel: 'Delete job'
+    }))) return;
     try {
-      await handleDelete(id); // From useHrData
+      await deleteJob(id);
       await refresh();
       showToast(`Job ${title} removed.`);
     } catch (err) {

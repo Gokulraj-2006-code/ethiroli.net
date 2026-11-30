@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <title>Ethiroli Portal</title>
+    <script>
+      // The Project Manager panel was retired. Keep the legacy /pm.html URL
+      // working (the backend still expects this file to enable static serving)
+      // and send visitors to the Employee portal, which resolves their role.
+      window.location.replace('/employee.html' + window.location.search + window.location.hash);
+    </script>
+  </head>
+  <body>
+    <p>Redirecting to the portal… <a href="/employee.html">Continue</a></p>
+  </body>
+</html>
