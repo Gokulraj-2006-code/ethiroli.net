@@ -1,0 +1,186 @@
+.evd-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  margin-top: 0.35rem;
+  padding-top: 0.6rem;
+  border-top: 1px dashed var(--cmp-slate-200);
+}
+
+.evd-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.evd-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.32rem 0.7rem;
+  border-radius: 8px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.evd-link--github {
+  color: var(--cmp-navy-950);
+  background: var(--cmp-white);
+  border: 1px solid var(--cmp-slate-300);
+}
+
+.evd-link--github:hover {
+  background: var(--cmp-slate-100);
+}
+
+.evd-link--demo {
+  color: var(--cmp-blue-700);
+  background: var(--cmp-blue-50);
+  border: 1px solid var(--cmp-blue-200);
+}
+
+.evd-link--demo:hover {
+  background: var(--cmp-blue-100);
+}
+
+.evd-details {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.evd-detail-line {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--cmp-slate-600);
+  line-height: 1.45;
+}
+
+.evd-sublabel {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--cmp-slate-500);
+  margin-bottom: 0.35rem;
+}
+
+.evd-thumbs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 0.65rem;
+}
+
+.evd-thumb-card {
+  background: var(--cmp-white);
+  border: 1px solid var(--cmp-slate-200);
+  border-radius: 9px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.evd-thumb-btn {
+  padding: 0;
+  border: none;
+  background: var(--cmp-slate-50);
+  cursor: zoom-in;
+  display: block;
+  width: 100%;
+  height: 100px;
+  overflow: hidden;
+}
+
+.evd-thumb-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.evd-thumb-meta {
+  padding: 0.45rem 0.55rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.evd-thumb-actions {
+  display: flex;
+  gap: 0.35rem;
+}
+
+.evd-file-name {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--cmp-navy-900);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.evd-file-size {
+  font-size: 0.72rem;
+  color: var(--cmp-slate-400);
+  white-space: nowrap;
+}
+
+.evd-mini-btn {
+  padding: 0.22rem 0.55rem;
+  border-radius: 6px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  font-family: var(--cmp-font);
+  color: var(--cmp-blue-700);
+  background: var(--cmp-blue-50);
+  border: 1px solid var(--cmp-blue-100);
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+}
+
+.evd-mini-btn:hover {
+  background: var(--cmp-blue-100);
+}
+
+.evd-mini-btn--dl {
+  color: var(--cmp-navy-900);
+  background: var(--cmp-white);
+  border-color: var(--cmp-slate-200);
+}
+
+.evd-mini-btn--dl:hover {
+  background: var(--cmp-slate-50);
+}
+
+.evd-doc-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.evd-doc-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.45rem 0.65rem;
+  background: var(--cmp-white);
+  border: 1px solid var(--cmp-slate-200);
+  border-radius: 8px;
+}
+
+.evd-doc-info {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-width: 0;
+  color: var(--cmp-slate-500);
+}

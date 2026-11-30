@@ -1,0 +1,230 @@
+.tt-wrap {
+  background: var(--cmp-white);
+  border: 1px solid var(--cmp-slate-200);
+  border-radius: 14px;
+  box-shadow: 0 2px 10px -4px rgba(15, 23, 42, 0.07);
+  overflow-x: auto;
+  outline: none;
+}
+
+.tt-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.84rem;
+  min-width: 920px;
+}
+
+.tt-table thead tr {
+  background-color: var(--cmp-slate-50);
+}
+
+.tt-table th {
+  padding: 0.7rem 1rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--cmp-slate-500);
+  text-align: left;
+  border-bottom: 1px solid var(--cmp-slate-200);
+  white-space: nowrap;
+}
+
+.tt-table td {
+  padding: 0.85rem 1rem;
+  vertical-align: middle;
+  border-bottom: 1px solid var(--cmp-slate-100);
+  color: var(--cmp-slate-600);
+}
+
+.tt-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.tt-table tbody tr:hover td {
+  background-color: var(--cmp-slate-50);
+}
+
+.tt-row--inactive td {
+  opacity: 0.78;
+}
+
+/* Member cell */
+.tt-member-cell {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+}
+
+.tt-avatar {
+  width: 2.3rem;
+  height: 2.3rem;
+  border-radius: 999px;
+  background: linear-gradient(135deg, var(--cmp-blue-600), var(--cmp-navy-800));
+  color: var(--cmp-white);
+  font-size: 0.78rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.tt-member-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.tt-member-name {
+  font-weight: 700;
+  color: var(--cmp-navy-950);
+  white-space: nowrap;
+}
+
+.tt-member-email {
+  font-size: 0.76rem;
+  color: var(--cmp-slate-400);
+  white-space: nowrap;
+}
+
+.tt-designation {
+  font-weight: 500;
+  color: var(--cmp-navy-900) !important;
+}
+
+.tt-dept {
+  display: inline-block;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--cmp-blue-700);
+  background: var(--cmp-blue-50);
+  padding: 0.18rem 0.55rem;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.tt-status {
+  display: inline-block;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 0.18rem 0.55rem;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.tt-status--active   { background: #ecfdf5; color: #065f46; }
+.tt-status--inactive { background: var(--cmp-slate-100); color: var(--cmp-slate-500); }
+
+/* Feature counts */
+.tt-counts {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.tt-count-chip {
+  font-size: 0.82rem;
+  color: var(--cmp-navy-900);
+}
+
+.tt-count-sub {
+  font-size: 0.73rem;
+  color: var(--cmp-slate-400);
+  white-space: nowrap;
+}
+
+/* Progress */
+.tt-progress-cell {
+  min-width: 120px;
+}
+
+.tt-progress-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.tt-progress-bar {
+  flex: 1;
+  height: 6px;
+  background: var(--cmp-slate-100);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.tt-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--cmp-blue-600), var(--cmp-navy-800));
+  transition: width 0.4s ease;
+}
+
+.tt-progress-pct {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--cmp-navy-900);
+  white-space: nowrap;
+}
+
+/* Actions */
+.tt-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.tt-btn {
+  padding: 0.38rem 0.72rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  font-family: var(--cmp-font);
+  border-radius: 8px;
+  cursor: pointer;
+  white-space: nowrap;
+  border: 1.5px solid transparent;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.tt-btn--view {
+  color: var(--cmp-blue-700);
+  background: var(--cmp-blue-50);
+  border-color: var(--cmp-blue-100);
+}
+
+.tt-btn--view:hover {
+  background: var(--cmp-blue-100);
+}
+
+.tt-btn--edit {
+  color: var(--cmp-navy-900);
+  background: var(--cmp-white);
+  border-color: var(--cmp-slate-200);
+}
+
+.tt-btn--edit:hover {
+  background: var(--cmp-slate-50);
+  border-color: var(--cmp-slate-300);
+}
+
+.tt-btn--deactivate {
+  color: var(--cmp-error-600);
+  background: #fef2f2;
+  border-color: #fecaca;
+}
+
+.tt-btn--deactivate:hover {
+  background: #fee2e2;
+}
+
+.tt-btn--activate {
+  color: #065f46;
+  background: #ecfdf5;
+  border-color: #a7f3d0;
+}
+
+.tt-btn--activate:hover {
+  background: #d1fae5;
+}

@@ -270,11 +270,14 @@ export const createProjectTask = asyncHandler(async (req, res) => {
     const taskListId = listRows.length ? listRows[0].id : null;
     await connection.execute(
       `INSERT INTO tasks
-         (id, description, due_date, status, assigned_to, project_id, task_list_id, priority, created_by)
-       VALUES (?, ?, ?, 'PENDING', ?, ?, ?, ?, ?)`,
+         (id, description, due_date, status, assigned_to, project_id, task_list_id, priority, created_by, feature_id, feature_name, expected_deliverables)
+       VALUES (?, ?, ?, 'PENDING', ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         taskId, description, String(req.body.due_date).slice(0, 10), assignedTo, project.id,
-        taskListId, String(req.body.priority || 'MEDIUM').toUpperCase(), req.user.id
+        taskListId, String(req.body.priority || 'MEDIUM').toUpperCase(), req.user.id,
+        req.body.feature_id ? String(req.body.feature_id).trim() : null,
+        req.body.feature_name ? String(req.body.feature_name).trim() : null,
+        req.body.expected_deliverables ? String(req.body.expected_deliverables).trim() : null
       ]
     );
     await connection.execute(

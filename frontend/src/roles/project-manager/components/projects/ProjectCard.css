@@ -1,0 +1,191 @@
+.pc-card {
+  background: var(--cmp-white);
+  border: 1px solid var(--cmp-slate-200);
+  border-radius: 14px;
+  padding: 1.25rem;
+  box-shadow: 0 2px 10px -4px rgba(15, 23, 42, 0.07);
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.pc-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px -8px rgba(15, 23, 42, 0.14);
+}
+
+/* Head */
+.pc-card__head {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.pc-card__title-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.pc-card__name {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--cmp-navy-950);
+  line-height: 1.3;
+}
+
+.pc-card__desc {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--cmp-slate-500);
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Meta */
+.pc-card__meta {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.45rem 0.6rem;
+  margin: 0;
+}
+
+.pc-card__meta-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.pc-card__meta-row dt {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--cmp-slate-400);
+}
+
+.pc-card__meta-row dd {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--cmp-navy-900);
+  font-weight: 500;
+}
+
+/* Priority badges */
+.pc-badge {
+  display: inline-block;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  padding: 0.18rem 0.52rem;
+  border-radius: 999px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.pc-badge--low      { background: #ecfdf5; color: #065f46; }
+.pc-badge--medium   { background: #fff7ed; color: #c2410c; }
+.pc-badge--high     { background: #fef2f2; color: var(--cmp-error-600); }
+.pc-badge--critical { background: #4c0519; color: #fecdd3; }
+
+/* Status */
+.pc-status {
+  display: inline-block;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 0.18rem 0.52rem;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.pc-status--planning  { background: var(--cmp-blue-50);    color: var(--cmp-blue-700);  }
+.pc-status--progress  { background: #e0f2fe;               color: #0369a1;              }
+.pc-status--hold      { background: #fffbeb;               color: #b45309;              }
+.pc-status--done      { background: #ecfdf5;               color: #065f46;              }
+
+/* Progress */
+.pc-card__progress {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.pc-card__progress-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.pc-card__progress-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--cmp-slate-500);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.pc-card__progress-pct {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--cmp-navy-900);
+}
+
+.pc-card__progress-bar {
+  height: 7px;
+  border-radius: 999px;
+  background: var(--cmp-slate-100);
+  overflow: hidden;
+}
+
+.pc-card__progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--cmp-blue-600), var(--cmp-navy-800));
+  transition: width 0.4s ease;
+}
+
+/* Buttons */
+.pc-card__actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.pc-card__btn {
+  padding: 0.48rem 1rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  font-family: var(--cmp-font);
+  color: var(--cmp-blue-700);
+  background: var(--cmp-blue-50);
+  border: 1.5px solid var(--cmp-blue-100);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.pc-card__btn:hover {
+  background: var(--cmp-blue-100);
+  border-color: var(--cmp-blue-200);
+}
+
+.pc-card__btn--modules {
+  color: var(--cmp-navy-900);
+  background: var(--cmp-white);
+  border-color: var(--cmp-slate-200);
+}
+
+.pc-card__btn--modules:hover {
+  background: var(--cmp-slate-50);
+  border-color: var(--cmp-slate-300);
+}

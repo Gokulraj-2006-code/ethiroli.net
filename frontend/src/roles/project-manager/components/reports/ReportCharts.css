@@ -1,0 +1,233 @@
+.rc-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.rc-section__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.rc-section__title {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--cmp-navy-950);
+}
+
+.rc-badge {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--cmp-slate-500);
+  background: var(--cmp-slate-100);
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+}
+
+.rc-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.1rem;
+}
+
+.rc-card {
+  background: var(--cmp-white);
+  border: 1px solid var(--cmp-slate-200);
+  border-radius: 14px;
+  padding: 1.35rem;
+  box-shadow: 0 2px 10px -4px rgba(15, 23, 42, 0.07);
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.rc-card--wide {
+  grid-column: 1 / -1;
+}
+
+.rc-card__title {
+  margin: 0;
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: var(--cmp-navy-950);
+}
+
+.rc-card__sub {
+  margin: -0.45rem 0 0;
+  font-size: 0.8rem;
+  color: var(--cmp-slate-400);
+}
+
+.rc-empty {
+  margin: 0.5rem 0;
+  font-size: 0.84rem;
+  color: var(--cmp-slate-400);
+}
+
+/* Vertical bar charts */
+.rc-bars-vertical {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-around;
+  gap: 0.75rem;
+  height: 170px;
+  padding-top: 1rem;
+  border-bottom: 1px solid var(--cmp-slate-200);
+}
+
+.rc-vbar-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+  flex: 1;
+  height: 100%;
+  justify-content: flex-end;
+}
+
+.rc-vbar-val {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--cmp-navy-900);
+}
+
+.rc-vbar-track {
+  width: 34px;
+  height: 110px;
+  border-radius: 8px 8px 0 0;
+  background: var(--cmp-slate-100);
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+}
+
+.rc-vbar-pair {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  height: 110px;
+}
+
+.rc-vbar-track--thin {
+  width: 16px;
+}
+
+.rc-vbar-fill {
+  width: 100%;
+  border-radius: 6px 6px 0 0;
+  background: linear-gradient(180deg, var(--cmp-blue-600), var(--cmp-navy-800));
+  transition: height 0.35s ease;
+}
+
+.rc-vbar-fill--slate {
+  background: var(--cmp-slate-300);
+}
+
+.rc-vbar-fill--green {
+  background: #10b981;
+}
+
+.rc-vbar-label {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--cmp-slate-500);
+  padding-bottom: 0.35rem;
+  text-align: center;
+}
+
+.rc-legend {
+  display: flex;
+  gap: 1rem;
+  font-size: 0.76rem;
+  color: var(--cmp-slate-500);
+}
+
+.rc-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.rc-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  display: inline-block;
+}
+
+.rc-dot--slate { background: var(--cmp-slate-300); }
+.rc-dot--green { background: #10b981; }
+
+/* Horizontal comparison bars */
+.rc-hbars {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.rc-hbar-row {
+  display: grid;
+  grid-template-columns: 220px 1fr 48px;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+.rc-hbar-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.rc-hbar-name {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--cmp-navy-950);
+}
+
+.rc-hbar-meta {
+  font-size: 0.74rem;
+  color: var(--cmp-slate-400);
+}
+
+.rc-hbar-track {
+  height: 10px;
+  border-radius: 999px;
+  background: var(--cmp-slate-100);
+  overflow: hidden;
+}
+
+.rc-hbar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--cmp-blue-600), var(--cmp-navy-800));
+  transition: width 0.4s ease;
+}
+
+.rc-hbar-pct {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--cmp-navy-900);
+  text-align: right;
+}
+
+@media (max-width: 860px) {
+  .rc-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .rc-hbar-row {
+    grid-template-columns: 1fr 44px;
+  }
+
+  .rc-hbar-info {
+    grid-column: 1 / -1;
+  }
+}

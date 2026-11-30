@@ -9,12 +9,33 @@ import { success } from '../utils/response.js';
 import { AuthorizationError, NotFoundError, ValidationError } from '../utils/errors.js';
 import { assertManagerTargetInScope } from './organizationController.js';
 import { canEmployeeTransition, canManagerTransition } from '../services/taskWorkflow.js';
-import { getProject, assertProjectAccess, assertProjectManager, logProjectActivity, recomputeProjectProgress } from '../services/companyProjectService.js';
+import { getProject, assertProjectAccess, assertProjectManager, logProjectActivity, recomputeProjectProgress, safeName } from '../services/companyProjectService.js';
 import { notifyOversight } from '../services/notificationTargets.js';
 
 const ALLOWED_STATUSES = ['PENDING', 'IN_PROGRESS', 'UNDER_REVIEW', 'COMPLETED', 'BLOCKED', 'CANCELLED'];
 const isAdmin = (user) => ['ADMIN', 'SUPER_ADMIN'].includes(user?.role);
 const isWorker = (user) => ['EMPLOYEE', 'INTERN'].includes(user?.role);
+
+const parseEvidence = (value) => {
+  if (!value) return null;
+  if (typeof value === 'object') return value;
+  try {
+    return JSON.parse(value);
+  } catch {
+    return null;
+  }
+};
+
+const formatTaskRow = (row) => {
+  if (!row) return null;
+  return {
+    ...row,
+    assigned_to_name: row.assigned_to_name ? safeName(row.assigned_to_name, 'Team member') : null,
+    created_by_name: row.created_by_name ? safeName(row.created_by_name, 'Manager') : null,
+    reviewed_by_name: row.reviewed_by_name ? safeName(row.reviewed_by_name, 'Manager') : null,
+    submission_evidence: parseEvidence(row.submission_evidence)
+  };
+};
 
 const findTask = async (id, connection = pool) => {
   const [rows] = await connection.execute('SELECT * FROM tasks WHERE id = ? LIMIT 1', [id]);
@@ -128,32 +149,58 @@ const postTransition = async (task, previousStatus, nextStatus, actor) => {
 
 export const listTasks = asyncHandler(async (req, res) => {
   const role = req.user.role;
-  let rows;
+  const baseSelect = `
+    SELECT DISTINCT t.*,
+           p.name AS project_name,
+           ua.full_name AS assigned_to_name,
+           uc.full_name AS created_by_name,
+           ur.full_name AS reviewed_by_name
+      FROM tasks t
+      LEFT JOIN student_projects p ON p.id = t.project_id
+      LEFT JOIN users ua ON ua.id = t.assigned_to
+      LEFT JOIN users uc ON uc.id = t.created_by
+      LEFT JOIN users ur ON ur.id = t.reviewed_by`;
+
+  let rows = [];
   if (isAdmin(req.user)) {
-    rows = await Task.list({ assigned_to: req.query.assigned_to, subscription_id: req.query.subscription_id, limit: 500 });
+    const where = ['1=1'];
+    const params = [];
+    if (req.query.assigned_to) { where.push('t.assigned_to = ?'); params.push(req.query.assigned_to); }
+    if (req.query.subscription_id) { where.push('t.subscription_id = ?'); params.push(req.query.subscription_id); }
+    if (req.query.project_id) { where.push('t.project_id = ?'); params.push(req.query.project_id); }
+    if (req.query.feature_id) { where.push('t.feature_id = ?'); params.push(req.query.feature_id); }
+    if (req.query.status) { where.push('t.status = ?'); params.push(req.query.status); }
+    [rows] = await pool.execute(`${baseSelect} WHERE ${where.join(' AND ')} ORDER BY t.due_date ASC LIMIT 500`, params);
   } else if (isWorker(req.user)) {
-    rows = await Task.list({ assigned_to: req.user.id, status: req.query.status, limit: 500 });
+    const where = ['t.assigned_to = ?'];
+    const params = [req.user.id];
+    if (req.query.status) { where.push('t.status = ?'); params.push(req.query.status); }
+    if (req.query.project_id) { where.push('t.project_id = ?'); params.push(req.query.project_id); }
+    if (req.query.feature_id) { where.push('t.feature_id = ?'); params.push(req.query.feature_id); }
+    [rows] = await pool.execute(`${baseSelect} WHERE ${where.join(' AND ')} ORDER BY t.due_date ASC LIMIT 500`, params);
   } else if (role === 'PROJECT_MANAGER') {
+    const where = [
+      `(p.manager_id = ? OR t.created_by = ?
+        OR (t.assigned_to IS NOT NULL
+            AND COALESCE(e.branch_id, i.branch_id) = s.branch_id
+            AND (s.department_id IS NULL OR COALESCE(e.department_id, i.department_id) = s.department_id)))`
+    ];
+    const params = [req.user.id, req.user.id, req.user.id];
+    if (req.query.status) { where.push('t.status = ?'); params.push(req.query.status); }
+    if (req.query.project_id) { where.push('t.project_id = ?'); params.push(req.query.project_id); }
+    if (req.query.feature_id) { where.push('t.feature_id = ?'); params.push(req.query.feature_id); }
+    if (req.query.assigned_to) { where.push('t.assigned_to = ?'); params.push(req.query.assigned_to); }
     [rows] = await pool.execute(
-      `SELECT DISTINCT t.* FROM tasks t
+      `${baseSelect}
          LEFT JOIN manager_scopes s ON s.manager_user_id = ?
          LEFT JOIN employees e ON e.user_id = t.assigned_to
          LEFT JOIN interns i ON i.user_id = t.assigned_to
-         LEFT JOIN student_projects p ON p.id = t.project_id
-        WHERE (p.manager_id = ?
-              OR (t.assigned_to IS NOT NULL
-                  AND COALESCE(e.branch_id, i.branch_id) = s.branch_id
-                  AND (s.department_id IS NULL OR COALESCE(e.department_id, i.department_id) = s.department_id)))
+        WHERE ${where.join(' AND ')}
         ORDER BY t.due_date ASC LIMIT 500`,
-      [req.user.id, req.user.id]
+      params
     );
-  } else {
-    rows = [];
   }
-  if (req.query.status && role !== 'PROJECT_MANAGER' && !isWorker(req.user)) {
-    rows = rows.filter((task) => task.status === req.query.status);
-  }
-  return success(res, 200, rows);
+  return success(res, 200, rows.map(formatTaskRow));
 });
 
 export const createTask = asyncHandler(async (req, res) => {
@@ -176,18 +223,33 @@ export const createTask = asyncHandler(async (req, res) => {
     if (req.body.due_date < todayStr) throw new ValidationError('Due date cannot be in the past');
   }
   const id = crypto.randomUUID();
-  await pool.execute(
-    `INSERT INTO tasks
-       (id, description, due_date, status, assigned_to, project_id, task_list_id, priority, created_by)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-    [
-      id, description, String(req.body.due_date).slice(0, 10),
-      ALLOWED_STATUSES.includes(req.body.status) ? req.body.status : 'PENDING',
-      assignedTo, project?.id || null, req.body.task_list_id || null,
-      String(req.body.priority || 'MEDIUM').toUpperCase(), req.user.id
-    ]
-  );
-  await writeHistory(pool, id, req.user.id, 'TASK_CREATED', null, 'PENDING', assignedTo);
+  const initialStatus = ALLOWED_STATUSES.includes(req.body.status) ? req.body.status : 'PENDING';
+  const featureId = req.body.feature_id ? String(req.body.feature_id).trim() : null;
+  const featureName = req.body.feature_name ? String(req.body.feature_name).trim() : null;
+  const expectedDeliverables = req.body.expected_deliverables ? String(req.body.expected_deliverables).trim() : null;
+  const connection = await pool.getConnection();
+  try {
+    await connection.beginTransaction();
+    await connection.execute(
+      `INSERT INTO tasks
+         (id, description, due_date, status, assigned_to, project_id, task_list_id, priority, created_by, feature_id, feature_name, expected_deliverables)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [
+        id, description, String(req.body.due_date).slice(0, 10),
+        initialStatus,
+        assignedTo, project?.id || null, req.body.task_list_id || null,
+        String(req.body.priority || 'MEDIUM').toUpperCase(), req.user.id,
+        featureId, featureName, expectedDeliverables
+      ]
+    );
+    await writeHistory(connection, id, req.user.id, 'TASK_CREATED', null, initialStatus, assignedTo);
+    await connection.commit();
+  } catch (error) {
+    await connection.rollback();
+    throw error;
+  } finally {
+    connection.release();
+  }
   await AuditLog.create({
     user_id: req.user.id,
     action: 'CREATE_TASK',
@@ -206,13 +268,43 @@ export const createTask = asyncHandler(async (req, res) => {
   if (project) {
     await logProjectActivity(project.id, req.user.id, 'TASK_CREATED', `Task created: ${description}`, { taskId: id });
   }
-  return success(res, 201, { id }, 'Task created successfully');
+  return success(res, 201, { id, status: initialStatus, feature_id: featureId, feature_name: featureName, expected_deliverables: expectedDeliverables }, 'Task created successfully');
 });
 
 export const getTask = asyncHandler(async (req, res) => {
-  const task = await findTask(req.params.id);
+  const [rows] = await pool.execute(
+    `SELECT t.*,
+            p.name AS project_name,
+            ua.full_name AS assigned_to_name,
+            uc.full_name AS created_by_name,
+            ur.full_name AS reviewed_by_name
+       FROM tasks t
+       LEFT JOIN student_projects p ON p.id = t.project_id
+       LEFT JOIN users ua ON ua.id = t.assigned_to
+       LEFT JOIN users uc ON uc.id = t.created_by
+       LEFT JOIN users ur ON ur.id = t.reviewed_by
+      WHERE t.id = ? LIMIT 1`,
+    [req.params.id]
+  );
+  const task = rows[0] || null;
   await assertTaskAccess(req.user, task);
-  return success(res, 200, task);
+  const [comments] = await pool.execute(
+    `SELECT c.*, u.full_name AS author_name FROM task_comments c
+       LEFT JOIN users u ON u.id = c.author_id
+      WHERE c.task_id = ? ORDER BY c.created_at ASC`,
+    [task.id]
+  );
+  const [attachments] = await pool.execute(
+    `SELECT a.*, u.full_name AS uploader_name FROM task_attachments a
+       LEFT JOIN users u ON u.id = a.uploaded_by
+      WHERE a.task_id = ? ORDER BY a.created_at ASC`,
+    [task.id]
+  );
+  return success(res, 200, {
+    ...formatTaskRow(task),
+    comments: comments.map((c) => ({ ...c, author_name: safeName(c.author_name, 'Team member') })),
+    attachments: attachments.map((a) => ({ ...a, uploader_name: safeName(a.uploader_name, 'Team member') }))
+  });
 });
 
 export const updateTask = asyncHandler(async (req, res) => {
@@ -224,7 +316,7 @@ export const updateTask = asyncHandler(async (req, res) => {
   }
   const parts = [];
   const values = [];
-  for (const field of ['description', 'due_date', 'assigned_to', 'priority', 'project_id', 'task_list_id']) {
+  for (const field of ['description', 'due_date', 'assigned_to', 'priority', 'project_id', 'task_list_id', 'feature_id', 'feature_name', 'expected_deliverables']) {
     if (Object.prototype.hasOwnProperty.call(req.body, field)) {
       parts.push(`${field} = ?`);
       values.push(req.body[field] || null);
@@ -294,7 +386,7 @@ export const updateTaskStatusCore = async (req, res) => {
 
   if (isWorker(req.user)) {
     if (task.assigned_to !== req.user.id) throw new AuthorizationError('You are not assigned to this task');
-    if (!canEmployeeTransition(task.status, status)) throw new ValidationError('That task transition is not allowed');
+    if (!canEmployeeTransition(task.status, status, task.progress_percent)) throw new ValidationError('That task transition is not allowed');
     if (status === 'IN_PROGRESS') {
       setSql += ', started_at = COALESCE(started_at, NOW())';
     }
@@ -310,7 +402,7 @@ export const updateTaskStatusCore = async (req, res) => {
     }
     if (!canManagerTransition(task.status, status)) throw new ValidationError('That manager task transition is not allowed');
     if (status === 'COMPLETED') {
-      setSql += ', progress_percent = 100, completed_at = NOW(), reviewed_by = ?, reviewed_at = ?, review_note = ?';
+      setSql += ', completed_at = NOW(), reviewed_by = ?, reviewed_at = ?, review_note = ?';
       setValues.push(req.user.id, new Date(), [note, appreciation && `Appreciation: ${appreciation}`].filter(Boolean).join(' | ') || null);
       recipients = await reviewRecipients(task, req.user.id);
     } else if (status === 'IN_PROGRESS' && task.status === 'UNDER_REVIEW') {
@@ -377,10 +469,16 @@ export const getTaskHistory = asyncHandler(async (req, res) => {
   const task = await findTask(req.params.id);
   await assertTaskAccess(req.user, task);
   const [history] = await pool.execute(
-    'SELECT id, event_type, from_status, to_status, note, created_at FROM task_history WHERE task_id = ? ORDER BY created_at ASC, id ASC',
+    `SELECT h.id, h.event_type, h.from_status, h.to_status, h.note, h.created_at, u.full_name AS actor_name
+       FROM task_history h
+       LEFT JOIN users u ON u.id = h.actor_user_id
+      WHERE h.task_id = ? ORDER BY h.created_at ASC, h.id ASC`,
     [req.params.id]
   );
-  return success(res, 200, history);
+  return success(res, 200, history.map((row) => ({
+    ...row,
+    actor_name: safeName(row.actor_name, 'Team member')
+  })));
 });
 
 export const startTask = asyncHandler(async (req, res) => {
@@ -396,9 +494,12 @@ export const updateTaskProgress = asyncHandler(async (req, res) => {
   const task = await findTask(req.params.id);
   await assertTaskAccess(req.user, task, { write: true });
   if (!isWorker(req.user) || task.assigned_to !== req.user.id) throw new AuthorizationError('Only the assignee can update progress.');
-  if (!['IN_PROGRESS', 'BLOCKED'].includes(task.status)) throw new ValidationError('Progress can only be updated while work is in progress.');
+  const canEditPartialCompleted = task.status === 'COMPLETED' && Number(task.progress_percent ?? 0) < 100;
+  if (!['IN_PROGRESS', 'BLOCKED'].includes(task.status) && !canEditPartialCompleted) {
+    throw new ValidationError('Progress can only be updated while work is in progress.');
+  }
   const progress = Number(req.body.progress_percent);
-  if (!Number.isFinite(progress) || progress < 0 || progress > 99) throw new ValidationError('Progress must be between 0 and 99 until a Manager approves the work.');
+  if (!Number.isFinite(progress) || progress < 0 || progress > 100) throw new ValidationError('Progress must be between 0 and 100.');
   const percent = Math.round(progress * 100) / 100;
   await pool.execute('UPDATE tasks SET progress_percent = ?, actual_hours = ? WHERE id = ?', [
     percent, req.body.actual_hours !== undefined ? Number(req.body.actual_hours) || 0 : task.actual_hours, task.id
@@ -410,16 +511,33 @@ export const submitTaskForReview = asyncHandler(async (req, res) => {
   const task = await findTask(req.params.id);
   await assertTaskAccess(req.user, task, { write: true });
   if (!isWorker(req.user) || task.assigned_to !== req.user.id) throw new AuthorizationError('Only the assignee can submit this task.');
-  if (!canEmployeeTransition(task.status, 'UNDER_REVIEW')) throw new ValidationError('This task cannot be submitted for review.');
+  if (!canEmployeeTransition(task.status, 'UNDER_REVIEW', task.progress_percent)) throw new ValidationError('This task cannot be submitted for review.');
   const note = String(req.body.submission_note || '').trim() || null;
-  await pool.execute(
-    `UPDATE tasks SET status = 'UNDER_REVIEW', submitted_at = NOW(), submission_note = ? WHERE id = ?`,
-    [note, task.id]
-  );
-  await writeHistory(pool, task.id, req.user.id, 'TASK_SUBMITTED', task.status, 'UNDER_REVIEW', note);
+  const rawEvidence = req.body.submission_evidence;
+  const evidenceJson = rawEvidence && typeof rawEvidence === 'object' ? JSON.stringify(rawEvidence) : null;
+  const hasProgress = req.body.progress_percent !== undefined && req.body.progress_percent !== null;
+  const nextProgress = hasProgress ? Math.max(0, Math.min(100, Number(req.body.progress_percent) || 0)) : task.progress_percent;
+  const connection = await pool.getConnection();
+  try {
+    await connection.beginTransaction();
+    await connection.execute(
+      `UPDATE tasks
+          SET status = 'UNDER_REVIEW', submitted_at = NOW(), submission_note = ?,
+              submission_evidence = COALESCE(?, submission_evidence), progress_percent = ?
+        WHERE id = ?`,
+      [note, evidenceJson, nextProgress, task.id]
+    );
+    await writeHistory(connection, task.id, req.user.id, 'TASK_SUBMITTED', task.status, 'UNDER_REVIEW', note);
+    await connection.commit();
+  } catch (error) {
+    await connection.rollback();
+    throw error;
+  } finally {
+    connection.release();
+  }
   await notifyManagerOfSubmission({ ...task, status: 'UNDER_REVIEW' }, req.user);
   await postTransition(task, task.status, 'UNDER_REVIEW', req.user);
-  return success(res, 200, { id: task.id, status: 'UNDER_REVIEW' }, 'Task submitted for review');
+  return success(res, 200, { id: task.id, status: 'UNDER_REVIEW', progress_percent: nextProgress }, 'Task submitted for review');
 });
 
 const managerReview = (approve) => asyncHandler(async (req, res) => {
@@ -434,24 +552,34 @@ const managerReview = (approve) => asyncHandler(async (req, res) => {
   if (!approve && !note) throw new ValidationError('Feedback is required when rejecting a task.');
   const status = approve ? 'COMPLETED' : 'IN_PROGRESS';
   const appreciation = approve ? String(req.body.appreciation || '').trim() : '';
-  await pool.execute(
-    `UPDATE tasks
-        SET status = ?, review_note = ?, reviewed_by = ?, reviewed_at = NOW(),
-            completed_at = ?, progress_percent = ?,
-            rejection_count = rejection_count + ?, last_rejected_at = ?
-      WHERE id = ?`,
-    [
-      status,
-      [note, appreciation && `Appreciation: ${appreciation}`].filter(Boolean).join(' | ') || null,
-      req.user.id,
-      approve ? new Date() : null,
-      approve ? 100 : 0,
-      approve ? 0 : 1,
-      approve ? null : new Date(),
-      task.id
-    ]
-  );
-  await writeHistory(pool, task.id, req.user.id, approve ? 'TASK_APPROVED' : 'TASK_REJECTED', 'UNDER_REVIEW', status, note);
+  const finalNote = [note, appreciation && `Appreciation: ${appreciation}`].filter(Boolean).join(' | ') || null;
+  const connection = await pool.getConnection();
+  try {
+    await connection.beginTransaction();
+    await connection.execute(
+      `UPDATE tasks
+          SET status = ?, review_note = ?, reviewed_by = ?, reviewed_at = NOW(),
+              completed_at = ?,
+              rejection_count = rejection_count + ?, last_rejected_at = ?
+        WHERE id = ?`,
+      [
+        status,
+        finalNote,
+        req.user.id,
+        approve ? new Date() : null,
+        approve ? 0 : 1,
+        approve ? null : new Date(),
+        task.id
+      ]
+    );
+    await writeHistory(connection, task.id, req.user.id, approve ? 'TASK_APPROVED' : 'TASK_REJECTED', 'UNDER_REVIEW', status, note);
+    await connection.commit();
+  } catch (error) {
+    await connection.rollback();
+    throw error;
+  } finally {
+    connection.release();
+  }
   const recipients = await reviewRecipients(task, req.user.id);
   for (const recipient of recipients) {
     await createNotification(

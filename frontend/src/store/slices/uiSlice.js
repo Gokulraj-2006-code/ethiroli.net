@@ -8,8 +8,17 @@ import { createSlice } from '@reduxjs/toolkit';
 // inline flex column, and hiding it there would leave no navigation at all.
 const isDrawerViewport = typeof window !== 'undefined' && window.innerWidth < 768;
 
+const getInitialTheme = () => {
+  try {
+    const saved = localStorage.getItem('et_theme') || localStorage.getItem('cmp_portal_theme');
+    return saved === 'dark' ? 'dark' : 'light';
+  } catch {
+    return 'light';
+  }
+};
+
 const initialState = {
-  theme: localStorage.getItem('et_theme') || 'dark',
+  theme: getInitialTheme(),
   sidebarOpen: !isDrawerViewport
 };
 
@@ -17,10 +26,25 @@ const uiSlice = createSlice({
   name: 'ui',
   initialState,
   reducers: {
+    setTheme: (state, action) => {
+      const nextTheme = action.payload === 'dark' ? 'dark' : 'light';
+      state.theme = nextTheme;
+      try {
+        localStorage.setItem('et_theme', nextTheme);
+        localStorage.setItem('cmp_portal_theme', nextTheme);
+      } catch {
+        // Ignore storage errors
+      }
+    },
     toggleTheme: (state) => {
       const nextTheme = state.theme === 'dark' ? 'light' : 'dark';
       state.theme = nextTheme;
-      localStorage.setItem('et_theme', nextTheme);
+      try {
+        localStorage.setItem('et_theme', nextTheme);
+        localStorage.setItem('cmp_portal_theme', nextTheme);
+      } catch {
+        // Ignore storage errors
+      }
     },
     toggleSidebar: (state) => {
       state.sidebarOpen = !state.sidebarOpen;
@@ -28,5 +52,5 @@ const uiSlice = createSlice({
   }
 });
 
-export const { toggleTheme, toggleSidebar } = uiSlice.actions;
+export const { setTheme, toggleTheme, toggleSidebar } = uiSlice.actions;
 export default uiSlice.reducer;

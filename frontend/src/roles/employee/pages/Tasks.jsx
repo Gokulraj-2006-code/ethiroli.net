@@ -14,7 +14,7 @@ import DetailModal, { DetailBodyText, DetailRow, DetailSection, DetailBadge } fr
  * the backend when a manager approves.
  */
 
-const MAX_EMPLOYEE_PROGRESS = 99;
+const MAX_EMPLOYEE_PROGRESS = 100;
 const EMPLOYEE_EDITABLE_STATUSES = new Set(['IN_PROGRESS', 'BLOCKED']);
 
 const PRIORITY_TONE = {
@@ -51,13 +51,24 @@ const STATUS_ICON_TONE = {
 
 const FILTERS = [
   { key: 'ALL', label: 'All Tasks' },
-  { key: 'PENDING', label: 'Pending' },
+  { key: 'PENDING', label: 'Assigned' },
   { key: 'IN_PROGRESS', label: 'In Progress' },
-  { key: 'UNDER_REVIEW', label: 'Under Review' },
+  { key: 'CHANGES_REQUESTED', label: 'Changes Requested' },
+  { key: 'UNDER_REVIEW', label: 'Submitted for Review' },
   { key: 'BLOCKED', label: 'Blocked' },
   { key: 'COMPLETED', label: 'Completed' },
   { key: 'CANCELLED', label: 'Cancelled' }
 ];
+
+const isValidHttpUrl = (val) => {
+  if (!val || !String(val).trim()) return true;
+  try {
+    const parsed = new URL(String(val).trim());
+    return parsed.protocol === 'http:' || parsed.protocol === 'https:';
+  } catch {
+    return false;
+  }
+};
 
 const humanise = (value) =>
   String(value || '')
@@ -115,23 +126,28 @@ const readProgress = (task) => {
   return Math.max(0, Math.min(100, Math.round(n)));
 };
 
-/** Employee input is deliberately capped below 100: only a manager can approve. */
+const isTaskEditable = (task) =>
+  Boolean(task) &&
+  (EMPLOYEE_EDITABLE_STATUSES.has(task.status) ||
+    (task.status === 'COMPLETED' && readProgress(task) < 100));
+
+/** Employee input can go up to 100%, while completion still requires manager approval. */
 const draftProgress = (task) => {
   const value = readProgress(task);
-  return EMPLOYEE_EDITABLE_STATUSES.has(task?.status)
+  return isTaskEditable(task)
     ? Math.min(MAX_EMPLOYEE_PROGRESS, value)
     : value;
 };
 
 function ProgressControl({ task, value, saving, onDraftChange, onSave }) {
-  const editable = EMPLOYEE_EDITABLE_STATUSES.has(task.status);
+  const editable = isTaskEditable(task);
   const percent = readProgress(task);
 
   return (
     <div onClick={(e) => e.stopPropagation()}>
       <div className="d-flex justify-content-between align-items-center mb-1">
         <span className="text-muted small">{percent}%</span>
-        {!editable && percent === 100 && (
+        {task.status === 'COMPLETED' && (
           <span className="text-success small fw-semibold">Approved</span>
         )}
       </div>
@@ -187,11 +203,26 @@ export default function Tasks() {
   const [updateError, setUpdateError] = useState('');
   const [successMsg, setSuccessMsg] = useState('');
   const [filter, setFilter] = useState('ALL');
+  const [search, setSearch] = useState('');
   const [selectedTask, setSelectedTask] = useState(null);
+  const [detailHistory, setDetailHistory] = useState([]);
+  const [detailComments, setDetailComments] = useState([]);
+  const [detailAttachments, setDetailAttachments] = useState([]);
+  const [detailLoading, setDetailLoading] = useState(false);
+  const [commentText, setCommentText] = useState('');
+  const [commentSubmitting, setCommentSubmitting] = useState(false);
+  const [evidenceTitle, setEvidenceTitle] = useState('');
+  const [evidenceUrl, setEvidenceUrl] = useState('');
+  const [evidenceError, setEvidenceError] = useState('');
+  const [evidenceSubmitting, setEvidenceSubmitting] = useState(false);
   const [savingTaskId, setSavingTaskId] = useState(null);
   const [progressDrafts, setProgressDrafts] = useState({});
   const [submitTask, setSubmitTask] = useState(null);
   const [submissionNote, setSubmissionNote] = useState('');
+  const [submissionGithub, setSubmissionGithub] = useState('');
+  const [submissionDemo, setSubmissionDemo] = useState('');
+  const [submissionDeliverables, setSubmissionDeliverables] = useState('');
+  const [submissionTesting, setSubmissionTesting] = useState('');
   const [submissionError, setSubmissionError] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
@@ -256,7 +287,7 @@ export default function Tasks() {
   }, []);
 
   const handleSaveProgress = async (task) => {
-    if (!EMPLOYEE_EDITABLE_STATUSES.has(task.status) || savingTaskId) return;
+    if (!isTaskEditable(task) || savingTaskId) return;
     const raw = progressDrafts[task.id] ?? String(draftProgress(task));
     const value = Number(raw);
     if (!Number.isFinite(value) || value < 0 || value > MAX_EMPLOYEE_PROGRESS) {
@@ -283,17 +314,25 @@ export default function Tasks() {
   };
 
   const openSubmit = (task) => {
-    if (!EMPLOYEE_EDITABLE_STATUSES.has(task.status)) return;
+    if (!isTaskEditable(task)) return;
     setUpdateError('');
     setSuccessMsg('');
     setSubmissionError('');
     setSubmissionNote('');
+    setSubmissionGithub('');
+    setSubmissionDemo('');
+    setSubmissionDeliverables('');
+    setSubmissionTesting('');
     setSubmitTask(task);
   };
 
   const closeSubmit = useCallback(() => {
     setSubmitTask(null);
     setSubmissionNote('');
+    setSubmissionGithub('');
+    setSubmissionDemo('');
+    setSubmissionDeliverables('');
+    setSubmissionTesting('');
     setSubmissionError('');
   }, []);
 
@@ -305,10 +344,27 @@ export default function Tasks() {
       setSubmissionError('Please add a submission note before sending your work for review.');
       return;
     }
+    if (!isValidHttpUrl(submissionGithub)) {
+      setSubmissionError('GitHub / PR link must start with http:// or https://');
+      return;
+    }
+    if (!isValidHttpUrl(submissionDemo)) {
+      setSubmissionError('Live demo link must start with http:// or https://');
+      return;
+    }
     setSubmitting(true);
     setSubmissionError('');
     try {
-      await employeePortalApi.submitTaskForReview(submitTask.id, note);
+      const evidencePayload = {};
+      if (submissionGithub.trim()) evidencePayload.github_url = submissionGithub.trim();
+      if (submissionDemo.trim()) evidencePayload.demo_url = submissionDemo.trim();
+      if (submissionDeliverables.trim()) evidencePayload.deliverables = submissionDeliverables.trim();
+      if (submissionTesting.trim()) evidencePayload.testing_details = submissionTesting.trim();
+
+      await employeePortalApi.submitTaskForReview(submitTask.id, {
+        submission_note: note,
+        ...(Object.keys(evidencePayload).length > 0 ? { submission_evidence: evidencePayload } : {})
+      });
       const submittedId = submitTask.id;
       closeSubmit();
       await fetchTasks(submittedId, true);
@@ -323,32 +379,141 @@ export default function Tasks() {
     }
   };
 
-  const closeDetails = useCallback(() => setSelectedTask(null), []);
+  const loadTaskCollaboration = useCallback(async (taskId) => {
+    if (!taskId) return;
+    setDetailLoading(true);
+    try {
+      const [detailRes, histRes, commRes, attRes] = await Promise.all([
+        employeePortalApi.getTask(taskId),
+        employeePortalApi.getTaskHistory(taskId).catch(() => ({ data: { data: [] } })),
+        employeePortalApi.getTaskComments(taskId).catch(() => ({ data: { data: [] } })),
+        employeePortalApi.getTaskAttachments(taskId).catch(() => ({ data: { data: [] } }))
+      ]);
+      const detail = detailRes?.data?.data ?? detailRes?.data;
+      if (detail) {
+        setSelectedTask((prev) => (prev && prev.id === taskId ? { ...prev, ...detail } : prev));
+      }
+      setDetailHistory(histRes?.data?.data ?? histRes?.data ?? []);
+      setDetailComments(commRes?.data?.data ?? commRes?.data ?? detail?.comments ?? []);
+      setDetailAttachments(attRes?.data?.data ?? attRes?.data ?? detail?.attachments ?? []);
+    } catch {
+      // Keep base task visible even if collaboration fetch fails
+    } finally {
+      setDetailLoading(false);
+    }
+  }, []);
 
-  const filteredTasks = filter === 'ALL'
-    ? tasks
-    : tasks.filter((t) => t.status === filter);
+  const openDetails = useCallback((task) => {
+    setSelectedTask(task);
+    setCommentText('');
+    setEvidenceTitle('');
+    setEvidenceUrl('');
+    setEvidenceError('');
+    loadTaskCollaboration(task.id);
+  }, [loadTaskCollaboration]);
 
-  const getStatusBadge = (status) => {
+  const closeDetails = useCallback(() => {
+    setSelectedTask(null);
+    setDetailHistory([]);
+    setDetailComments([]);
+    setDetailAttachments([]);
+  }, []);
+
+  const handleAddComment = async (e) => {
+    e.preventDefault();
+    if (!selectedTask || commentSubmitting) return;
+    const body = commentText.trim();
+    if (!body) return;
+    setCommentSubmitting(true);
+    try {
+      await employeePortalApi.addTaskComment(selectedTask.id, body);
+      setCommentText('');
+      await loadTaskCollaboration(selectedTask.id);
+    } catch (err) {
+      showActionError(err, 'Failed to add comment');
+    } finally {
+      setCommentSubmitting(false);
+    }
+  };
+
+  const handleAddEvidenceLink = async (e) => {
+    e.preventDefault();
+    if (!selectedTask || evidenceSubmitting) return;
+    const name = evidenceTitle.trim();
+    const url = evidenceUrl.trim();
+    if (!name || !url) {
+      setEvidenceError('Please provide both an evidence label and URL.');
+      return;
+    }
+    if (!isValidHttpUrl(url)) {
+      setEvidenceError('Evidence URL must start with http:// or https://');
+      return;
+    }
+    setEvidenceSubmitting(true);
+    setEvidenceError('');
+    try {
+      await employeePortalApi.addTaskAttachment(selectedTask.id, {
+        file_name: name,
+        file_url: url,
+        mime_type: 'text/uri-list'
+      });
+      setEvidenceTitle('');
+      setEvidenceUrl('');
+      await loadTaskCollaboration(selectedTask.id);
+    } catch (err) {
+      setEvidenceError(getErrorMessage(err, 'Failed to attach evidence link'));
+    } finally {
+      setEvidenceSubmitting(false);
+    }
+  };
+
+  const filteredTasks = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return tasks.filter((t) => {
+      const matchFilter =
+        filter === 'ALL'
+          ? true
+          : filter === 'CHANGES_REQUESTED'
+            ? (t.status === 'IN_PROGRESS' && Number(t.rejection_count || 0) > 0)
+            : t.status === filter;
+      const matchSearch =
+        !q ||
+        (t.description || '').toLowerCase().includes(q) ||
+        (t.project_name || '').toLowerCase().includes(q) ||
+        (t.feature_name || '').toLowerCase().includes(q);
+      return matchFilter && matchSearch;
+    });
+  }, [tasks, filter, search]);
+
+  const getStatusBadge = (taskOrStatus) => {
+    const status = typeof taskOrStatus === 'object' ? taskOrStatus?.status : taskOrStatus;
+    const rejCount = typeof taskOrStatus === 'object' ? Number(taskOrStatus?.rejection_count || 0) : 0;
+    if (status === 'IN_PROGRESS' && rejCount > 0) {
+      return <span className="badge bg-warning text-dark">Changes Requested</span>;
+    }
     switch (status) {
       case 'COMPLETED':
-        return <span className="badge bg-success">Approved</span>;
+        return <span className="badge bg-success">Completed</span>;
       case 'IN_PROGRESS':
         return <span className="badge bg-primary">In Progress</span>;
       case 'UNDER_REVIEW':
-        return <span className="badge bg-info text-dark">Submitted · Under Review</span>;
+        return <span className="badge bg-info text-dark">Submitted for Review</span>;
       case 'BLOCKED':
         return <span className="badge bg-danger">Blocked</span>;
       case 'CANCELLED':
         return <span className="badge bg-secondary">Cancelled</span>;
       default:
-        return <span className="badge bg-warning text-dark">Pending</span>;
+        return <span className="badge bg-warning text-dark">Assigned</span>;
     }
   };
 
   const counts = useMemo(() => FILTERS.reduce((acc, f) => ({
     ...acc,
-    [f.key]: f.key === 'ALL' ? tasks.length : tasks.filter((t) => t.status === f.key).length
+    [f.key]: f.key === 'ALL'
+      ? tasks.length
+      : f.key === 'CHANGES_REQUESTED'
+        ? tasks.filter((t) => t.status === 'IN_PROGRESS' && Number(t.rejection_count || 0) > 0).length
+        : tasks.filter((t) => t.status === f.key).length
   }), {}), [tasks]);
 
   // A task is overdue when its due date has passed and it is not finished.
@@ -368,7 +533,7 @@ export default function Tasks() {
         </button>
       );
     }
-    if (EMPLOYEE_EDITABLE_STATUSES.has(task.status)) {
+    if (isTaskEditable(task)) {
       return (
         <button type="button" className={cls} disabled={busy} onClick={() => openSubmit(task)}>
           <i className="bi bi-send me-1" aria-hidden="true"></i>
@@ -409,7 +574,24 @@ export default function Tasks() {
         </div>
       )}
 
-      <div className="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
+      {/* Summary cards */}
+      <div className="row g-3 mb-3">
+        {[
+          ['Assigned', counts.PENDING || 0, 'emp-stat--gold'],
+          ['In Progress', counts.IN_PROGRESS || 0, 'emp-stat--teal'],
+          ['Submitted for Review', counts.UNDER_REVIEW || 0, 'emp-stat--olive'],
+          ['Completed', counts.COMPLETED || 0, 'emp-stat--clay'],
+        ].map(([label, val, tone]) => (
+          <div className="col-6 col-xl-3" key={label}>
+            <div className={`emp-stat ${tone} h-100`}>
+              <span className="emp-stat__label">{label}</span>
+              <div className="emp-stat__value">{val}</div>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div className="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
         <div className="btn-group flex-wrap" role="group">
           {FILTERS.map((f) => (
             <button
@@ -424,9 +606,15 @@ export default function Tasks() {
           ))}
         </div>
 
-        <span className="text-muted small">
-          {counts.COMPLETED || 0} of {tasks.length} tasks approved
-        </span>
+        <input
+          type="search"
+          className="form-control form-control-sm"
+          style={{ maxWidth: 260 }}
+          placeholder="Search tasks, projects, features…"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          aria-label="Search assigned tasks"
+        />
       </div>
 
       <div className="card shadow-sm border-0">
@@ -467,7 +655,7 @@ export default function Tasks() {
                   <tr
                     key={task.id}
                     className="emp-row-clickable"
-                    onClick={() => setSelectedTask(task)}
+                    onClick={() => openDetails(task)}
                     tabIndex={0}
                     role="button"
                     aria-label={`View details for task: ${task.description}`}
@@ -475,7 +663,7 @@ export default function Tasks() {
                       if (e.target !== e.currentTarget) return;
                       if (e.key === 'Enter' || e.key === ' ') {
                         e.preventDefault();
-                        setSelectedTask(task);
+                        openDetails(task);
                       }
                     }}
                   >
@@ -486,12 +674,12 @@ export default function Tasks() {
                       ></i>
                     </td>
                     <td>
-                      <div className={`fw-semibold text-dark ${task.status === 'COMPLETED' ? 'text-muted' : ''}`}>
+                      <div className={`fw-semibold text-dark ${task.status === 'COMPLETED' && readProgress(task) >= 100 ? 'text-muted' : ''}`}>
                         {task.description}
                       </div>
-                      {(task.project_name || task.sprint_name) && (
+                      {(task.project_name || task.feature_name || task.sprint_name) && (
                         <div className="text-muted small">
-                          {[task.project_name, task.sprint_name].filter(Boolean).join(' · ')}
+                          {[task.project_name, task.feature_name, task.sprint_name].filter(Boolean).join(' · ')}
                         </div>
                       )}
                     </td>
@@ -514,7 +702,7 @@ export default function Tasks() {
                       )}
                     </td>
                     <td>
-                      {getStatusBadge(task.status)}
+                      {getStatusBadge(task)}
                       {Number(task.rejection_count) > 0 && (
                         <div className="mt-1">
                           <span className="badge bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25">
@@ -573,7 +761,7 @@ export default function Tasks() {
             ? [selectedTask.project_name, selectedTask.sprint_name].filter(Boolean).join(' · ') || 'Assigned task'
             : ''
         }
-        badge={selectedTask && getStatusBadge(selectedTask.status)}
+        badge={selectedTask && getStatusBadge(selectedTask)}
         footer={
           selectedTask && (
             <>
@@ -608,9 +796,9 @@ export default function Tasks() {
                 onDraftChange={handleProgressDraftChange}
                 onSave={handleSaveProgress}
               />
-              {EMPLOYEE_EDITABLE_STATUSES.has(selectedTask.status) && (
+              {isTaskEditable(selectedTask) && (
                 <p className="text-muted small mt-2 mb-0">
-                  You can save up to {MAX_EMPLOYEE_PROGRESS}%. Only a manager can mark work as complete.
+                  You can report progress from 0 to {MAX_EMPLOYEE_PROGRESS}%. Only a manager can approve and mark the task as completed.
                 </p>
               )}
             </DetailSection>
@@ -618,6 +806,8 @@ export default function Tasks() {
             <DetailSection title="Work breakdown" icon="bi-diagram-3">
               <dl className="emp-detail__row-list mb-0">
                 <DetailRow label="Project" value={selectedTask.project_name} />
+                <DetailRow label="Feature" value={selectedTask.feature_name} />
+                <DetailRow label="Expected deliverables" value={selectedTask.expected_deliverables} />
                 <DetailRow
                   label="Sprint"
                   value={selectedTask.sprint_name
@@ -693,6 +883,129 @@ export default function Tasks() {
                 </div>
               )}
             </DetailSection>
+
+            <DetailSection title="Work evidence & links" icon="bi-link-45deg">
+              {selectedTask.submission_evidence && (
+                <div className="p-2 rounded bg-light small mb-3">
+                  {selectedTask.submission_evidence.github_url && (
+                    <div><strong>GitHub / PR:</strong> <a href={selectedTask.submission_evidence.github_url} target="_blank" rel="noopener noreferrer">{selectedTask.submission_evidence.github_url}</a></div>
+                  )}
+                  {selectedTask.submission_evidence.demo_url && (
+                    <div><strong>Live Demo:</strong> <a href={selectedTask.submission_evidence.demo_url} target="_blank" rel="noopener noreferrer">{selectedTask.submission_evidence.demo_url}</a></div>
+                  )}
+                  {selectedTask.submission_evidence.deliverables && (
+                    <div><strong>Deliverables:</strong> {selectedTask.submission_evidence.deliverables}</div>
+                  )}
+                  {selectedTask.submission_evidence.testing_details && (
+                    <div><strong>Testing Details:</strong> {selectedTask.submission_evidence.testing_details}</div>
+                  )}
+                </div>
+              )}
+
+              {detailAttachments.length > 0 ? (
+                <ul className="list-group list-group-flush mb-3">
+                  {detailAttachments.map((att) => (
+                    <li key={att.id} className="list-group-item px-0 d-flex justify-content-between align-items-center small">
+                      <span><i className="bi bi-link-45deg me-1" aria-hidden="true"></i>{att.file_name}</span>
+                      <a href={att.file_url} target="_blank" rel="noopener noreferrer" className="btn btn-sm btn-outline-primary">
+                        Open Link
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="text-muted small mb-2">No evidence links attached yet.</p>
+              )}
+
+              {isTaskEditable(selectedTask) && (
+                <form onSubmit={handleAddEvidenceLink} className="border-top pt-2">
+                  <div className="small fw-semibold mb-2">Add Evidence Link (URL)</div>
+                  {evidenceError && <div className="alert alert-danger py-1 px-2 small mb-2" role="alert">{evidenceError}</div>}
+                  <div className="row g-2">
+                    <div className="col-sm-4">
+                      <input
+                        type="text"
+                        className="form-control form-control-sm"
+                        placeholder="Label (e.g. PR #12)"
+                        value={evidenceTitle}
+                        onChange={(e) => setEvidenceTitle(e.target.value)}
+                        disabled={evidenceSubmitting}
+                      />
+                    </div>
+                    <div className="col-sm-6">
+                      <input
+                        type="url"
+                        className="form-control form-control-sm"
+                        placeholder="https://..."
+                        value={evidenceUrl}
+                        onChange={(e) => setEvidenceUrl(e.target.value)}
+                        disabled={evidenceSubmitting}
+                      />
+                    </div>
+                    <div className="col-sm-2">
+                      <button type="submit" className="btn btn-sm btn-outline-primary w-100" disabled={evidenceSubmitting}>
+                        {evidenceSubmitting ? '…' : 'Attach'}
+                      </button>
+                    </div>
+                  </div>
+                </form>
+              )}
+            </DetailSection>
+
+            <DetailSection title="Comments" icon="bi-chat-dots">
+              {detailLoading ? (
+                <p className="text-muted small mb-0">Loading comments…</p>
+              ) : detailComments.length > 0 ? (
+                <ul className="list-group list-group-flush mb-3">
+                  {detailComments.map((c) => (
+                    <li key={c.id} className="list-group-item px-0 small">
+                      <strong>{c.author_name}:</strong> {c.body}{' '}
+                      <span className="text-muted">({formatDateTime(c.created_at)})</span>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="text-muted small mb-2">No comments yet.</p>
+              )}
+
+              {isTaskEditable(selectedTask) && (
+                <form onSubmit={handleAddComment} className="d-flex gap-2">
+                  <input
+                    type="text"
+                    className="form-control form-control-sm"
+                    placeholder="Add a work comment for your manager…"
+                    value={commentText}
+                    onChange={(e) => setCommentText(e.target.value)}
+                    disabled={commentSubmitting}
+                  />
+                  <button type="submit" className="btn btn-sm btn-outline-primary" disabled={commentSubmitting || !commentText.trim()}>
+                    {commentSubmitting ? 'Posting…' : 'Post'}
+                  </button>
+                </form>
+              )}
+            </DetailSection>
+
+            <DetailSection title="Task history" icon="bi-clock-history">
+              {detailHistory.length === 0 ? (
+                <p className="text-muted small mb-0">No history events recorded yet.</p>
+              ) : (
+                <ul className="list-group list-group-flush">
+                  {detailHistory.map((h) => (
+                    <li key={h.id} className="list-group-item px-0 small">
+                      <div className="d-flex justify-content-between">
+                        <strong>{humanise(h.event_type)}</strong>
+                        <span className="text-muted">{formatDateTime(h.created_at)}</span>
+                      </div>
+                      <div className="text-muted">
+                        {h.actor_name || 'System'}
+                        {h.from_status || h.to_status ? ` · ${h.from_status || '—'} → ${h.to_status || '—'}` : ''}
+                      </div>
+                      {h.note && <div className="mt-1">{h.note}</div>}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </DetailSection>
           </>
         )}
       </DetailModal>
@@ -725,13 +1038,63 @@ export default function Tasks() {
                     <textarea
                       id="taskSubmissionNote"
                       className="form-control"
-                      rows="4"
+                      rows="3"
                       required
                       placeholder="Summarise what you completed and anything your manager should check..."
                       value={submissionNote}
                       onChange={(e) => setSubmissionNote(e.target.value)}
                       disabled={submitting}
                     ></textarea>
+                  </div>
+                  <div className="row g-2 mb-3">
+                    <div className="col-sm-6">
+                      <label className="form-label small fw-semibold" htmlFor="taskSubmissionGithub">GitHub / PR URL (optional)</label>
+                      <input
+                        id="taskSubmissionGithub"
+                        type="url"
+                        className="form-control form-control-sm"
+                        placeholder="https://github.com/..."
+                        value={submissionGithub}
+                        onChange={(e) => setSubmissionGithub(e.target.value)}
+                        disabled={submitting}
+                      />
+                    </div>
+                    <div className="col-sm-6">
+                      <label className="form-label small fw-semibold" htmlFor="taskSubmissionDemo">Live Demo URL (optional)</label>
+                      <input
+                        id="taskSubmissionDemo"
+                        type="url"
+                        className="form-control form-control-sm"
+                        placeholder="https://..."
+                        value={submissionDemo}
+                        onChange={(e) => setSubmissionDemo(e.target.value)}
+                        disabled={submitting}
+                      />
+                    </div>
+                  </div>
+                  <div className="mb-3">
+                    <label className="form-label small fw-semibold" htmlFor="taskSubmissionDeliverables">Deliverables (optional)</label>
+                    <input
+                      id="taskSubmissionDeliverables"
+                      type="text"
+                      className="form-control form-control-sm"
+                      placeholder="Files, modules, or outputs delivered"
+                      value={submissionDeliverables}
+                      onChange={(e) => setSubmissionDeliverables(e.target.value)}
+                      disabled={submitting}
+                    />
+                  </div>
+                  <div className="mb-3">
+                    <label className="form-label small fw-semibold" htmlFor="taskSubmissionTesting">Testing Details (optional)</label>
+                    <input
+                      id="taskSubmissionTesting"
+                      type="text"
+                      className="form-control form-control-sm"
+                      placeholder="Tests run or verification notes"
+                      value={submissionTesting}
+                      onChange={(e) => setSubmissionTesting(e.target.value)}
+                      disabled={submitting}
+                    />
                   </div>
                   {submissionError && (
                     <div className="alert alert-danger d-flex align-items-center mb-0" role="alert">

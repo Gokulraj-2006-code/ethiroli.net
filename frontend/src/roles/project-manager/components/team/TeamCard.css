@@ -1,0 +1,216 @@
+.tc-card {
+  background: var(--cmp-white);
+  border: 1px solid var(--cmp-slate-200);
+  border-radius: 14px;
+  padding: 1.25rem;
+  box-shadow: 0 2px 10px -4px rgba(15, 23, 42, 0.07);
+  display: flex;
+  flex-direction: column;
+  gap: 0.95rem;
+}
+
+.tc-card--inactive {
+  opacity: 0.82;
+}
+
+.tc-card__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.tc-card__identity {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.tc-card__avatar {
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 999px;
+  background: linear-gradient(135deg, var(--cmp-blue-600), var(--cmp-navy-800));
+  color: var(--cmp-white);
+  font-size: 0.82rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.tc-card__titles {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.tc-card__name {
+  margin: 0;
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: var(--cmp-navy-950);
+}
+
+.tc-card__email {
+  font-size: 0.78rem;
+  color: var(--cmp-slate-400);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tc-status {
+  display: inline-block;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 0.18rem 0.55rem;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+.tc-status--active   { background: #ecfdf5; color: #065f46; }
+.tc-status--inactive { background: var(--cmp-slate-100); color: var(--cmp-slate-500); }
+
+.tc-card__meta {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.65rem;
+  margin: 0;
+}
+
+.tc-card__meta-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.tc-card__meta-item dt {
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--cmp-slate-400);
+}
+
+.tc-card__meta-item dd {
+  margin: 0;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--cmp-navy-900);
+}
+
+.tc-card__stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.5rem;
+  padding: 0.65rem 0.75rem;
+  background: var(--cmp-slate-50);
+  border: 1px solid var(--cmp-slate-100);
+  border-radius: 10px;
+}
+
+.tc-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.1rem;
+}
+
+.tc-stat span {
+  font-size: 0.65rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: var(--cmp-slate-400);
+}
+
+.tc-stat strong {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--cmp-navy-950);
+}
+
+.tc-card__progress {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.tc-card__progress-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.tc-card__progress-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--cmp-slate-500);
+}
+
+.tc-card__progress-pct {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--cmp-navy-900);
+}
+
+.tc-card__progress-bar {
+  height: 7px;
+  border-radius: 999px;
+  background: var(--cmp-slate-100);
+  overflow: hidden;
+}
+
+.tc-card__progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--cmp-blue-600), var(--cmp-navy-800));
+  transition: width 0.4s ease;
+}
+
+.tc-card__actions {
+  display: flex;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+
+.tc-btn {
+  flex: 1 1 auto;
+  padding: 0.45rem 0.75rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  font-family: var(--cmp-font);
+  border-radius: 8px;
+  cursor: pointer;
+  border: 1.5px solid transparent;
+}
+
+.tc-btn--view {
+  color: var(--cmp-blue-700);
+  background: var(--cmp-blue-50);
+  border-color: var(--cmp-blue-100);
+}
+
+.tc-btn--edit {
+  color: var(--cmp-navy-900);
+  background: var(--cmp-white);
+  border-color: var(--cmp-slate-200);
+}
+
+.tc-btn--deactivate {
+  color: var(--cmp-error-600);
+  background: #fef2f2;
+  border-color: #fecaca;
+}
+
+.tc-btn--activate {
+  color: #065f46;
+  background: #ecfdf5;
+  border-color: #a7f3d0;
+}

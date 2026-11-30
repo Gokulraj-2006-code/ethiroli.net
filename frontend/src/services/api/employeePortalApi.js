@@ -22,15 +22,23 @@ export const employeePortalApi = {
   // Shared, server-scoped task list. The employee endpoints above remain for
   // the richer decorated view; these are the real review-workflow endpoints.
   getTasks: (params) => axiosInstance.get('/v1/tasks', { params }),
+  getTask: (id) => axiosInstance.get(`/v1/tasks/${encodeURIComponent(id)}`),
+  getTaskHistory: (id) => axiosInstance.get(`/v1/tasks/${encodeURIComponent(id)}/history`),
+  getTaskComments: (taskId) => axiosInstance.get(`/v1/task-collaboration/tasks/${encodeURIComponent(taskId)}/comments`),
+  addTaskComment: (taskId, body) => axiosInstance.post(`/v1/task-collaboration/tasks/${encodeURIComponent(taskId)}/comments`, { body }),
+  getTaskAttachments: (taskId) => axiosInstance.get(`/v1/task-collaboration/tasks/${encodeURIComponent(taskId)}/attachments`),
+  addTaskAttachment: (taskId, payload) => axiosInstance.post(`/v1/task-collaboration/tasks/${encodeURIComponent(taskId)}/attachments`, payload),
   startTask: (id) => axiosInstance.post(`/v1/tasks/${encodeURIComponent(id)}/start`),
   updateTaskProgress: (id, progressPercent) => axiosInstance.patch(
     `/v1/tasks/${encodeURIComponent(id)}/progress`,
     { progress_percent: progressPercent }
   ),
-  submitTaskForReview: (id, submissionNote) => axiosInstance.post(
-    `/v1/tasks/${encodeURIComponent(id)}/submit`,
-    { submission_note: submissionNote }
-  ),
+  submitTaskForReview: (id, payloadOrNote) => {
+    const body = typeof payloadOrNote === 'string'
+      ? { submission_note: payloadOrNote }
+      : (payloadOrNote || {});
+    return axiosInstance.post(`/v1/tasks/${encodeURIComponent(id)}/submit`, body);
+  },
   getMyProjects: () => axiosInstance.get('/v1/employee/projects'),
 
   // 5. Training & Development

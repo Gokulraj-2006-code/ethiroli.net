@@ -180,9 +180,10 @@ export const ROLE_NAVIGATION = Object.freeze({
 
   [ROLES.PROJECT_MANAGER]: [
     { label: 'Dashboard', path: '/app/manager/dashboard', icon: 'dashboard' },
-    { label: 'Manager workspace', path: '/app/manager/workspace', icon: 'work' },
-    { label: 'Assigned projects', path: '/app/manager/projects', icon: 'folder2' },
-    { label: 'To-Dos', path: '/app/manager/todos', icon: 'check2-square' },
+    { label: 'Projects', path: '/app/manager/portal-projects', icon: 'kanban' },
+    { label: 'Team Members', path: '/app/manager/portal-team', icon: 'people' },
+    { label: 'Reports & Analytics', path: '/app/manager/portal-reports', icon: 'bar-chart-line' },
+    { label: 'Settings', path: '/app/manager/portal-settings', icon: 'gear' },
     { label: 'My Profile', path: '/app/manager/profile', icon: 'person' },
   ],
 
@@ -222,11 +223,10 @@ export const getNavigationForRole = (role) => {
   ];
   if (normalized === 'PROJECT_MANAGER') return [
     { label: 'Dashboard', path: '/app/manager/dashboard', icon: 'dashboard' },
-    { label: 'Manager attendance', path: '/app/manager/attendance', icon: 'schedule' },
-    { label: 'Calendar', path: '/app/manager/calendar', icon: 'calendar_month' },
-    { label: 'Manager workspace', path: '/app/manager/workspace', icon: 'work' },
-    { label: 'Assigned projects', path: '/app/manager/projects', icon: 'folder2' },
-    { label: 'To-Dos', path: '/app/manager/todos', icon: 'check2-square' },
+    { label: 'Projects', path: '/app/manager/portal-projects', icon: 'kanban' },
+    { label: 'Team Members', path: '/app/manager/portal-team', icon: 'people' },
+    { label: 'Reports & Analytics', path: '/app/manager/portal-reports', icon: 'bar-chart-line' },
+    { label: 'Settings', path: '/app/manager/portal-settings', icon: 'gear' },
     { label: 'My Profile', path: '/app/manager/profile', icon: 'person' }
   ];
   if (normalized === 'HR') return [

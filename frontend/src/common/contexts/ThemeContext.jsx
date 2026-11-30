@@ -1,13 +1,13 @@
 /* eslint-disable react-refresh/only-export-components */
 import React, { createContext, useContext, useEffect } from 'react';
 import { useAppDispatch, useAppSelector } from '../../store/hooks.js';
-import { toggleTheme } from '../../store/slices/uiSlice.js';
+import { setTheme, toggleTheme } from '../../store/slices/uiSlice.js';
 
 const ThemeContext = createContext(null);
 
 export const ThemeProvider = ({ children }) => {
   const dispatch = useAppDispatch();
-  const theme = useAppSelector((state) => state?.ui?.theme) || 'dark';
+  const theme = useAppSelector((state) => state?.ui?.theme) || 'light';
 
   useEffect(() => {
     // Add theme class to body/html
@@ -19,8 +19,12 @@ export const ThemeProvider = ({ children }) => {
     dispatch(toggleTheme());
   };
 
+  const changeTheme = (nextTheme) => {
+    dispatch(setTheme(nextTheme));
+  };
+
   return (
-    <ThemeContext.Provider value={{ theme, toggle }}>
+    <ThemeContext.Provider value={{ theme, toggle, setTheme: changeTheme }}>
       {children}
     </ThemeContext.Provider>
   );

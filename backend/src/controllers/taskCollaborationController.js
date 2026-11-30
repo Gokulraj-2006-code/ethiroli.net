@@ -17,7 +17,8 @@ export const assertTaskAccess = async (user, taskId, { write = false } = {}) => 
   if (isAdmin(user)) return task;
   if (task.project_id) {
     const project = await getProject(task.project_id);
-    return { ...(await assertProjectAccess(user, project, { write })), task };
+    await assertProjectAccess(user, project, { write });
+    return task;
   }
   if (['EMPLOYEE', 'INTERN'].includes(user.role)) {
     if (task.assigned_to !== user.id) throw new AuthorizationError('You are not assigned to this task.');
@@ -133,6 +134,17 @@ export const deleteTaskComment = asyncHandler(async (req, res) => {
   }
   await pool.execute('DELETE FROM task_comments WHERE id = ?', [comment.id]);
   return success(res, 200, null, 'Comment deleted');
+});
+
+export const listTaskAttachments = asyncHandler(async (req, res) => {
+  const task = await assertTaskAccess(req.user, req.params.taskId);
+  const [rows] = await pool.execute(
+    `SELECT a.*, u.full_name AS uploader_name FROM task_attachments a
+       LEFT JOIN users u ON u.id = a.uploaded_by
+      WHERE a.task_id = ? ORDER BY a.created_at`,
+    [task.id]
+  );
+  return success(res, 200, rows.map((row) => ({ ...row, uploader_name: safeName(row.uploader_name, 'Team member') })));
 });
 
 export const createTaskAttachment = asyncHandler(async (req, res) => {

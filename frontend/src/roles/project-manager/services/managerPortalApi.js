@@ -1,0 +1,86 @@
+import axiosInstance from '../../../services/api/axiosInstance.js';
+
+const unwrap = (response) => response?.data?.data ?? response?.data;
+
+export const TASK_STATUS_LABELS = {
+  PENDING: 'Assigned',
+  IN_PROGRESS: 'In Progress',
+  UNDER_REVIEW: 'Submitted for Review',
+  COMPLETED: 'Approved',
+  BLOCKED: 'Blocked',
+  CANCELLED: 'Cancelled',
+};
+
+export function getDisplayTaskStatus(task) {
+  if (!task) return 'Assigned';
+  if (task.status === 'IN_PROGRESS' && Number(task.rejection_count || 0) > 0) {
+    return 'Changes Requested';
+  }
+  return TASK_STATUS_LABELS[task.status] || task.status;
+}
+
+export const managerPortalApi = {
+  getCompanyProjects: async () => {
+    const res = await axiosInstance.get('/v1/company-projects');
+    return unwrap(res) || [];
+  },
+
+  getAssignableStaff: async () => {
+    const res = await axiosInstance.get('/v1/company-projects/assignable-staff');
+    return unwrap(res) || [];
+  },
+
+  getOrgDirectory: async () => {
+    const res = await axiosInstance.get('/v1/org/directory');
+    return unwrap(res) || [];
+  },
+
+  getTasks: async (params) => {
+    const res = await axiosInstance.get('/v1/tasks', { params });
+    return unwrap(res) || [];
+  },
+
+  getTask: async (id) => {
+    const res = await axiosInstance.get(`/v1/tasks/${encodeURIComponent(id)}`);
+    return unwrap(res);
+  },
+
+  getTaskHistory: async (id) => {
+    const res = await axiosInstance.get(`/v1/tasks/${encodeURIComponent(id)}/history`);
+    return unwrap(res) || [];
+  },
+
+  getTaskComments: async (taskId) => {
+    const res = await axiosInstance.get(`/v1/task-collaboration/tasks/${encodeURIComponent(taskId)}/comments`);
+    return unwrap(res) || [];
+  },
+
+  getTaskAttachments: async (taskId) => {
+    const res = await axiosInstance.get(`/v1/task-collaboration/tasks/${encodeURIComponent(taskId)}/attachments`);
+    return unwrap(res) || [];
+  },
+
+  createTask: async (payload) => {
+    if (payload?.project_id) {
+      const res = await axiosInstance.post(
+        `/v1/company-projects/${encodeURIComponent(payload.project_id)}/tasks`,
+        payload
+      );
+      return unwrap(res);
+    }
+    const res = await axiosInstance.post('/v1/tasks', payload);
+    return unwrap(res);
+  },
+
+  approveTask: async (id, payload = {}) => {
+    const res = await axiosInstance.post(`/v1/tasks/${encodeURIComponent(id)}/approve`, payload);
+    return unwrap(res);
+  },
+
+  rejectTask: async (id, payload) => {
+    const res = await axiosInstance.post(`/v1/tasks/${encodeURIComponent(id)}/reject`, payload);
+    return unwrap(res);
+  },
+};
+
+export default managerPortalApi;

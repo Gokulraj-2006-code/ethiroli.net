@@ -1,0 +1,76 @@
+.dash-page {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  width: 100%;
+  max-width: none;
+  box-sizing: border-box;
+  padding: 0.75rem 0.5rem 1.5rem;
+}
+
+/* Welcome */
+.dash-welcome {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.dash-welcome__copy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.dash-welcome__heading {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: var(--cmp-navy-950);
+}
+
+.dash-welcome__sub {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--cmp-slate-500);
+}
+
+.dash-demo-note {
+  font-size: 0.75rem;
+  color: var(--cmp-slate-400);
+  font-style: italic;
+}
+
+.dash-welcome__date {
+  font-size: 0.82rem;
+  color: var(--cmp-slate-400);
+  font-weight: 500;
+  white-space: nowrap;
+  padding-top: 0.4rem;
+}
+
+/* Middle row */
+.dash-middle-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+  width: 100%;
+}
+
+@media (max-width: 900px) {
+  .dash-middle-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .dash-welcome {
+    flex-direction: column;
+  }
+
+  .dash-welcome__heading {
+    font-size: 1.25rem;
+  }
+}

@@ -17,6 +17,7 @@ router.post('/tasks/:taskId/comments', controller.createTaskComment);
 router.delete('/comments/:id', controller.deleteTaskComment);
 
 // Task attachments
+router.get('/tasks/:taskId/attachments', controller.listTaskAttachments);
 router.post('/tasks/:taskId/attachments', controller.createTaskAttachment);
 router.delete('/attachments/:id', controller.deleteTaskAttachment);
 

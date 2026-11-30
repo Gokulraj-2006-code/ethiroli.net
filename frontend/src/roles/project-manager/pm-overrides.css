@@ -1,15 +1,183 @@
-/* Manager portal - enhanced card & button UI overrides */
+/* Manager portal - theme-aware card, shell & button UI overrides */
 
-/* Softer page background instead of stark white - light sage tint */
-:root {
+/* Light mode (default) */
+:root,
+:root[data-theme="light"] {
   --color-bg-main: #f2f5f0;
   --bs-body-bg: #f2f5f0;
 }
+
 body,
 .layoutContainer,
 .mainWrapper,
 .adminPageContainer {
-  background-color: #f2f5f0 !important;
+  background-color: var(--color-bg-main, #f2f5f0) !important;
+}
+
+/* Dark mode - aligns shell, Bootstrap cards, tables, inputs & modals with cmp-tokens.css */
+:root[data-theme="dark"] {
+  --color-bg-main: #0b1426;
+  --color-surface: #13223b;
+  --color-text-main: #f1f5f9;
+  --color-text-muted: #94a3b8;
+  --bs-body-bg: #0b1426;
+  --bs-body-color: #f1f5f9;
+  --bs-card-bg: #13223b;
+  --bs-card-color: #f1f5f9;
+  --bs-border-color: #294168;
+}
+
+:root[data-theme="dark"] body,
+:root[data-theme="dark"] .layoutContainer,
+:root[data-theme="dark"] .mainWrapper,
+:root[data-theme="dark"] .adminPageContainer {
+  background-color: #0b1426 !important;
+  color: #f1f5f9;
+}
+
+:root[data-theme="dark"] .portalNavbar {
+  background-color: #0f213d !important;
+  border-bottom: 1px solid #294168 !important;
+  color: #f1f5f9 !important;
+}
+
+:root[data-theme="dark"] .portalNavbar .portalBrandTitle,
+:root[data-theme="dark"] .portalNavbar .portalSidebarToggle {
+  color: #f1f5f9 !important;
+}
+
+:root[data-theme="dark"] .portalNavbar .portalUserBtn {
+  background-color: #182b49 !important;
+  border-color: #294168 !important;
+  color: #f1f5f9 !important;
+}
+
+:root[data-theme="dark"] .card {
+  background-color: #13223b !important;
+  border-color: #294168 !important;
+  color: #f1f5f9 !important;
+}
+
+:root[data-theme="dark"] .card-header {
+  background: #182b49 !important;
+  border-bottom: 1px solid #294168 !important;
+  color: #f1f5f9 !important;
+}
+
+:root[data-theme="dark"] .text-muted,
+:root[data-theme="dark"] .form-text {
+  color: #94a3b8 !important;
+}
+
+:root[data-theme="dark"] .table {
+  --bs-table-bg: #13223b;
+  --bs-table-color: #f1f5f9;
+  --bs-table-border-color: #294168;
+  --bs-table-hover-bg: rgba(59, 130, 246, 0.12);
+  --bs-table-hover-color: #f1f5f9;
+  color: #f1f5f9;
+}
+
+:root[data-theme="dark"] .table th,
+:root[data-theme="dark"] .table td {
+  border-color: #294168 !important;
+}
+
+:root[data-theme="dark"] .inputField,
+:root[data-theme="dark"] .input,
+:root[data-theme="dark"] input[type='text'],
+:root[data-theme="dark"] input[type='email'],
+:root[data-theme="dark"] input[type='password'],
+:root[data-theme="dark"] input[type='number'],
+:root[data-theme="dark"] input[type='date'],
+:root[data-theme="dark"] input[type='search'],
+:root[data-theme="dark"] input[type='url'],
+:root[data-theme="dark"] input[type='tel'],
+:root[data-theme="dark"] input[type='file'],
+:root[data-theme="dark"] .form-control,
+:root[data-theme="dark"] .form-select,
+:root[data-theme="dark"] select,
+:root[data-theme="dark"] textarea {
+  background: #182b49 !important;
+  background-color: #182b49 !important;
+  border-color: #294168 !important;
+  color: #f1f5f9 !important;
+  color-scheme: dark;
+}
+
+:root[data-theme="dark"] input::placeholder,
+:root[data-theme="dark"] textarea::placeholder,
+:root[data-theme="dark"] .form-control::placeholder {
+  color: #94a3b8 !important;
+  opacity: 1 !important;
+}
+
+:root[data-theme="dark"] .inputField:focus,
+:root[data-theme="dark"] .input:focus,
+:root[data-theme="dark"] input:focus,
+:root[data-theme="dark"] select:focus,
+:root[data-theme="dark"] textarea:focus,
+:root[data-theme="dark"] .form-control:focus,
+:root[data-theme="dark"] .form-select:focus {
+  border-color: #3b82f6 !important;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.25) !important;
+}
+
+:root[data-theme="dark"] .btn-light {
+  background-color: #182b49 !important;
+  border-color: #294168 !important;
+  color: #f1f5f9 !important;
+}
+
+:root[data-theme="dark"] .btn-light:hover {
+  background-color: #1e3354 !important;
+}
+
+:root[data-theme="dark"] .list-group-item {
+  background-color: #13223b !important;
+  border-color: #294168 !important;
+  color: #f1f5f9 !important;
+}
+
+:root[data-theme="dark"] .bg-light {
+  background-color: #182b49 !important;
+  color: #f1f5f9 !important;
+}
+
+:root[data-theme="dark"] .text-dark {
+  color: #f1f5f9 !important;
+}
+
+:root[data-theme="dark"] .modal-content,
+:root[data-theme="dark"] .modalContent {
+  background-color: #13223b !important;
+  border: 1px solid #294168 !important;
+  color: #f1f5f9 !important;
+}
+
+:root[data-theme="dark"] .modal-header,
+:root[data-theme="dark"] .modal-footer,
+:root[data-theme="dark"] .modalHeader {
+  border-color: #294168 !important;
+}
+
+:root[data-theme="dark"] .btn-close {
+  filter: invert(1) grayscale(100%) brightness(200%);
+}
+
+:root[data-theme="dark"] .dropdown-menu,
+:root[data-theme="dark"] .portalUserMenu {
+  background-color: #13223b !important;
+  border-color: #294168 !important;
+  color: #f1f5f9 !important;
+}
+
+:root[data-theme="dark"] .dropdown-item {
+  color: #f1f5f9 !important;
+}
+
+:root[data-theme="dark"] .dropdown-item:hover {
+  background-color: #182b49 !important;
 }
 
 /* Cards get breathing room, a soft shadow, and lift on hover */
