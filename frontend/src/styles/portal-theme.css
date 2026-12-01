@@ -17,7 +17,7 @@
    horizontal padding. AdminPage and several portal cards are <section>
    elements, which inset the whole dashboard. Reset it inside the portal
    main area only. Bootstrap spacing utilities still use !important. */
-.mainContent section {
+:where(.mainContent) section {
   padding: 0;
 }
 
@@ -141,7 +141,7 @@
 }
 
 :root[data-theme="dark"] .portalNavbar {
-  background: linear-gradient(90deg, #0d1816, var(--panel-accent-soft, rgba(255, 255, 255, 0.04))) !important;
+  background: linear-gradient(90deg, #0d1816, var(--panel-accent-soft, rgba(255, 255, 255, 0.04))), #0d1816 !important;
   border-bottom-color: rgba(255, 255, 255, 0.08) !important;
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
 }
