@@ -17,9 +17,6 @@ import React, { useEffect, useRef } from 'react';
  *  - background scroll is locked while open
  */
 
-/** Renders `—` for empty values so a row never shows a blank cell. */
-export const dash = (value) => (value === null || value === undefined || value === '' ? '—' : value);
-
 export function DetailRow({ label, value, mono = false }) {
   if (value === null || value === undefined || value === '') return null;
   return (

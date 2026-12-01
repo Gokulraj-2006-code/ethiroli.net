@@ -329,12 +329,6 @@ export default function Profile() {
       loading={loading}
       error={error}
       onRetry={loadProfile}
-      actions={
-        <div className="d-flex gap-2 flex-wrap justify-content-end">
-          <div className="emp-prof__completionWrap">{completionCard}</div>
-          <div className="emp-prof__tipWrap">{tipCard}</div>
-        </div>
-      }
     >
       {successMsg && (
         <div className="alert alert-success alert-dismissible fade show d-flex align-items-center mb-3" role="alert">
@@ -344,24 +338,36 @@ export default function Profile() {
         </div>
       )}
 
-      <div className="row g-3">
-        {/* ---- Identity ---- */}
+      {/* ---- Profile Completion Summary Row ---- */}
+      <div className="row g-3 mb-3 align-items-stretch">
+        <div className="col-lg-5">
+          <div className="h-100">{completionCard}</div>
+        </div>
+        <div className="col-lg-7">
+          <div className="h-100">{tipCard}</div>
+        </div>
+      </div>
+
+      {/* ---- Row 1: Identity + Contact & Identity Details ---- */}
+      <div className="row g-3 mb-3 align-items-stretch">
         <div className="col-lg-4">
           <div className="card shadow-sm border-0 h-100">
-            <div className="card-body text-center d-flex flex-column">
-              <div className="mb-2">
-                <AvatarUploader
-                  value={formData.avatar_url}
-                  onChange={handleAvatarChange}
-                  name={user?.full_name || 'Employee'}
-                  size={112}
-                />
+            <div className="card-body text-center d-flex flex-column justify-content-between p-4">
+              <div>
+                <div className="mb-3 d-flex justify-content-center">
+                  <AvatarUploader
+                    value={formData.avatar_url}
+                    onChange={handleAvatarChange}
+                    name={user?.full_name || 'Employee'}
+                    size={108}
+                  />
+                </div>
+
+                <h5 className="fw-bold mb-1 emp-prof__name">{user?.full_name || 'Employee'}</h5>
+                <p className="text-muted small mb-2"><Value>{emp?.designation}</Value></p>
+
+                <span className="emp-prof__deptBadge">{emp?.department || 'No department'}</span>
               </div>
-
-              <h5 className="fw-bold mb-1 emp-prof__name">{user?.full_name || 'Employee'}</h5>
-              <p className="text-muted small mb-2"><Value>{emp?.designation}</Value></p>
-
-              <span className="emp-prof__deptBadge">{emp?.department || 'No department'}</span>
 
               <hr className="my-3" />
 
@@ -403,29 +409,26 @@ export default function Profile() {
           </div>
         </div>
 
-        {/* ---- Contact + employment ---- */}
+        {/* Contact & identity */}
         <div className="col-lg-8">
-          <div className="row g-3">
-            {/* Contact & identity */}
-            <div className="col-xl-7">
-              <div className="card shadow-sm border-0 h-100">
-                <div className="card-header bg-white emp-prof__cardHead">
-                  <div className="d-flex align-items-center gap-2">
-                    <span className="emp-prof__headIcon emp-prof__headIcon--green" aria-hidden="true">
-                      <i className="bi bi-person-fill"></i>
-                    </span>
-                    <h6 className="mb-0 fw-bold">Contact &amp; Identity Details</h6>
-                  </div>
-                  {!editing && (
-                    <button type="button" className="btn btn-sm btn-outline-success" onClick={() => setEditing(true)}>
-                      <i className="bi bi-pencil me-1" aria-hidden="true"></i>Edit
-                    </button>
-                  )}
-                </div>
+          <div className="card shadow-sm border-0 h-100">
+            <div className="card-header bg-white emp-prof__cardHead">
+              <div className="d-flex align-items-center gap-2">
+                <span className="emp-prof__headIcon emp-prof__headIcon--green" aria-hidden="true">
+                  <i className="bi bi-person-fill"></i>
+                </span>
+                <h6 className="mb-0 fw-bold">Contact &amp; Identity Details</h6>
+              </div>
+              {!editing && (
+                <button type="button" className="btn btn-sm btn-outline-success" onClick={() => setEditing(true)}>
+                  <i className="bi bi-pencil me-1" aria-hidden="true"></i>Edit
+                </button>
+              )}
+            </div>
 
-                <div className="card-body p-3">
-                  <form onSubmit={handleUpdate} className="d-flex flex-column h-100">
-                    <div className="row g-3">
+            <div className="card-body p-3 p-md-4">
+              <form onSubmit={handleUpdate} className="d-flex flex-column h-100">
+                <div className="row g-3">
                       <div className="col-md-6">
                         <label className="form-label fw-semibold" htmlFor="prof-name">
                           Full Legal Name
@@ -593,84 +596,77 @@ export default function Profile() {
                       </div>
                     </div>
 
-                    {/* Pushes the save button to the bottom so it lines up with
-                        the Employment Details card beside it. */}
-                    <div className="mt-auto pt-3 text-end">
-                      {editing ? (
-                        <div className="d-flex justify-content-end gap-2">
-                          <button
-                            type="button"
-                            className="btn btn-light"
-                            onClick={() => { setEditing(false); resetForm(); }}
-                            disabled={saving}
-                          >
-                            Cancel
-                          </button>
-                          <button type="submit" className="btn btn-success px-4" disabled={saving}>
-                            {saving ? 'Saving...' : 'Save Changes'}
-                          </button>
-                        </div>
-                      ) : (
-                        <button type="submit" className="btn btn-success px-4" disabled>
-                          Save Changes
+                    {editing && (
+                      <div className="mt-auto pt-3 d-flex justify-content-end gap-2">
+                        <button
+                          type="button"
+                          className="btn btn-light"
+                          onClick={() => { setEditing(false); resetForm(); }}
+                          disabled={saving}
+                        >
+                          Cancel
                         </button>
-                      )}
-                    </div>
-                  </form>
-                </div>
-              </div>
-            </div>
-
-            {/* Employment details - all six design rows, which is what gives
-                this column its height. */}
-            <div className="col-xl-5">
-              <div className="card shadow-sm border-0 h-100 emp-prof__empCard">
-                <div className="card-header emp-prof__cardHead emp-prof__empHead">
-                  <div className="d-flex align-items-center gap-2">
-                    <span className="emp-prof__headIcon emp-prof__headIcon--blue" aria-hidden="true">
-                      <i className="bi bi-briefcase-fill"></i>
-                    </span>
-                    <h6 className="mb-0 fw-bold">Employment Details</h6>
-                  </div>
-                </div>
-                <ul className="list-unstyled mb-0 emp-prof__empList">
-                  <li>
-                    <i className="bi bi-building" aria-hidden="true"></i>
-                    <span className="emp-prof__empLabel">Department</span>
-                    <span className="emp-prof__empValue"><Value>{emp?.department}</Value></span>
-                  </li>
-                  <li>
-                    <i className="bi bi-person-badge" aria-hidden="true"></i>
-                    <span className="emp-prof__empLabel">Designation</span>
-                    <span className="emp-prof__empValue"><Value>{emp?.designation}</Value></span>
-                  </li>
-                  <li>
-                    <i className="bi bi-file-earmark-text" aria-hidden="true"></i>
-                    <span className="emp-prof__empLabel">Employment Type</span>
-                    <span className="emp-prof__empValue"><Value>{emp?.employment_type}</Value></span>
-                  </li>
-                  <li>
-                    <i className="bi bi-calendar3" aria-hidden="true"></i>
-                    <span className="emp-prof__empLabel">Date of Joining</span>
-                    <span className="emp-prof__empValue"><Value>{formatDay(emp?.date_of_joining)}</Value></span>
-                  </li>
-                  <li>
-                    <i className="bi bi-person-lines-fill" aria-hidden="true"></i>
-                    <span className="emp-prof__empLabel">Reporting Manager</span>
-                    <span className="emp-prof__empValue"><Value>{emp?.reporting_manager_name}</Value></span>
-                  </li>
-                  <li>
-                    <i className="bi bi-geo-alt" aria-hidden="true"></i>
-                    <span className="emp-prof__empLabel">Work Location</span>
-                    <span className="emp-prof__empValue"><Value>{emp?.work_location}</Value></span>
-                  </li>
-                </ul>
-              </div>
+                        <button type="submit" className="btn btn-success px-4" disabled={saving}>
+                          {saving ? 'Saving...' : 'Save Changes'}
+                        </button>
+                      </div>
+                    )}
+              </form>
             </div>
           </div>
+        </div>
+      </div>
 
-          {/* ---- Payroll ---- */}
-          <div className="card shadow-sm border-0 emp-prof__payCard mt-3">
+      {/* ---- Row 2: Employment Details + Tax & Banking Compliance ---- */}
+      <div className="row g-3 align-items-stretch">
+        <div className="col-lg-5">
+          <div className="card shadow-sm border-0 h-100 emp-prof__empCard">
+            <div className="card-header emp-prof__cardHead emp-prof__empHead">
+              <div className="d-flex align-items-center gap-2">
+                <span className="emp-prof__headIcon emp-prof__headIcon--blue" aria-hidden="true">
+                  <i className="bi bi-briefcase-fill"></i>
+                </span>
+                <h6 className="mb-0 fw-bold">Employment Details</h6>
+              </div>
+            </div>
+            <ul className="list-unstyled mb-0 emp-prof__empList">
+              <li>
+                <i className="bi bi-building" aria-hidden="true"></i>
+                <span className="emp-prof__empLabel">Department</span>
+                <span className="emp-prof__empValue"><Value>{emp?.department}</Value></span>
+              </li>
+              <li>
+                <i className="bi bi-person-badge" aria-hidden="true"></i>
+                <span className="emp-prof__empLabel">Designation</span>
+                <span className="emp-prof__empValue"><Value>{emp?.designation}</Value></span>
+              </li>
+              <li>
+                <i className="bi bi-file-earmark-text" aria-hidden="true"></i>
+                <span className="emp-prof__empLabel">Employment Type</span>
+                <span className="emp-prof__empValue"><Value>{emp?.employment_type}</Value></span>
+              </li>
+              <li>
+                <i className="bi bi-calendar3" aria-hidden="true"></i>
+                <span className="emp-prof__empLabel">Date of Joining</span>
+                <span className="emp-prof__empValue"><Value>{formatDay(emp?.date_of_joining)}</Value></span>
+              </li>
+              <li>
+                <i className="bi bi-person-lines-fill" aria-hidden="true"></i>
+                <span className="emp-prof__empLabel">Reporting Manager</span>
+                <span className="emp-prof__empValue"><Value>{emp?.reporting_manager_name}</Value></span>
+              </li>
+              <li>
+                <i className="bi bi-geo-alt" aria-hidden="true"></i>
+                <span className="emp-prof__empLabel">Work Location</span>
+                <span className="emp-prof__empValue"><Value>{emp?.work_location}</Value></span>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        {/* ---- Payroll ---- */}
+        <div className="col-lg-7">
+          <div className="card shadow-sm border-0 h-100 emp-prof__payCard">
             <div className="card-header emp-prof__cardHead emp-prof__payHead">
               <div className="d-flex align-items-center gap-2">
                 <span className="emp-prof__headIcon emp-prof__headIcon--amber" aria-hidden="true">

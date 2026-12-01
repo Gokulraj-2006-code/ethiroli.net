@@ -12,11 +12,21 @@ const SOCKET_URL = configuredSocketUrl
 let socket = null;
 
 export const connectSocket = (token) => {
-  if (socket) return socket;
+  if (socket) {
+    socket.auth = { token };
+    if (!socket.connected) {
+      socket.connect();
+    }
+    return socket;
+  }
 
   socket = io(SOCKET_URL, {
     auth: { token },
-    autoConnect: false
+    autoConnect: false,
+    reconnection: true,
+    reconnectionAttempts: Infinity,
+    reconnectionDelay: 1000,
+    reconnectionDelayMax: 10000
   });
 
   socket.connect();

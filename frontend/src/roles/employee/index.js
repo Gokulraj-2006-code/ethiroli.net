@@ -18,4 +18,3 @@ export { default as EmployeeAnnouncements } from './pages/Announcements.jsx';
 export { default as EmployeeMessages } from './pages/Messages.jsx';
 export { default as EmployeeNotifications } from './pages/Notifications.jsx';
 export { default as EmployeeAchievements } from './pages/Achievements.jsx';
-export { default as EmployeeSupport } from './pages/Support.jsx';

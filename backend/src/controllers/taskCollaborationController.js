@@ -3,10 +3,10 @@ import pool from '../config/database.js';
 import { asyncHandler } from '../middleware/errorHandler.js';
 import { success } from '../utils/response.js';
 import { AuthorizationError, NotFoundError, ValidationError } from '../utils/errors.js';
-import { assertProjectAccess, getProject } from '../services/companyProjectService.js';
+import { assertProjectAccess, assertProjectManager, getProject, safeName } from '../services/companyProjectService.js';
 import { assertManagerTargetInScope } from './organizationController.js';
 import { createNotification } from './notificationController.js';
-import { safeName } from '../services/companyProjectService.js';
+import { emitTaskLifecycleEvent } from './taskController.js';
 
 const isAdmin = (user) => ['ADMIN', 'SUPER_ADMIN'].includes(user?.role);
 
@@ -15,16 +15,18 @@ export const assertTaskAccess = async (user, taskId, { write = false } = {}) => 
   const task = rows[0];
   if (!task) throw new NotFoundError('Task not found');
   if (isAdmin(user)) return task;
-  if (task.project_id) {
-    const project = await getProject(task.project_id);
-    await assertProjectAccess(user, project, { write });
-    return task;
-  }
   if (['EMPLOYEE', 'INTERN'].includes(user.role)) {
     if (task.assigned_to !== user.id) throw new AuthorizationError('You are not assigned to this task.');
     return task;
   }
   if (user.role === 'PROJECT_MANAGER') {
+    if (task.project_id) {
+      const project = await getProject(task.project_id);
+      await assertProjectAccess(user, project, { write });
+      assertProjectManager(user, project);
+      return task;
+    }
+    if (task.created_by === user.id) return task;
     if (!task.assigned_to) throw new AuthorizationError('This task is not in your scope.');
     await assertManagerTargetInScope(user.id, task.assigned_to);
     return task;
@@ -113,14 +115,26 @@ export const createTaskComment = asyncHandler(async (req, res) => {
     'INSERT INTO task_comments (id, task_id, author_id, body) VALUES (?, ?, ?, ?)',
     [id, task.id, req.user.id, body]
   );
-  const recipients = [task.assigned_to, task.created_by].filter((userId, index, all) => userId && userId !== req.user.id && all.indexOf(userId) === index);
-  for (const recipient of recipients) {
+  const recipientSet = new Set();
+  if (task.assigned_to && task.assigned_to !== req.user.id) recipientSet.add(task.assigned_to);
+  if (task.created_by && task.created_by !== req.user.id) recipientSet.add(task.created_by);
+  if (task.project_id) {
+    const project = await getProject(task.project_id).catch(() => null);
+    if (project?.manager_id && project.manager_id !== req.user.id) {
+      recipientSet.add(project.manager_id);
+    }
+  }
+  for (const recipient of recipientSet) {
+    const actionUrl = recipient === task.assigned_to
+      ? `/app/employee/tasks/${task.id}`
+      : `/app/manager/tasks/${task.id}`;
     await createNotification(
       recipient, 'TASK_COMMENT', 'New comment on a task', body.slice(0, 140),
       'TASK', task.id,
-      { senderUserId: req.user.id, actionUrl: `/app/employee/tasks/${task.id}`, taskId: task.id, projectId: task.project_id }
+      { senderUserId: req.user.id, actionUrl, taskId: task.id, projectId: task.project_id }
     );
   }
+  await emitTaskLifecycleEvent('task_updated', task, req.user.id);
   return success(res, 201, { id }, 'Comment added');
 });
 
@@ -158,6 +172,7 @@ export const createTaskAttachment = asyncHandler(async (req, res) => {
      VALUES (?, ?, ?, ?, ?, ?, ?)`,
     [id, task.id, req.user.id, fileName, fileUrl, req.body.mime_type || 'application/octet-stream', Number(req.body.file_size_bytes || 0)]
   );
+  await emitTaskLifecycleEvent('task_updated', task, req.user.id);
   return success(res, 201, { id }, 'Attachment added');
 });
 

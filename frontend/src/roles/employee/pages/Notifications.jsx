@@ -1,6 +1,8 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import { Link } from 'react-router-dom';
 import AdminPage from '../../../common/components/AdminPage/AdminPage.jsx';
 import employeePortalApi from '../../../services/api/employeePortalApi.js';
+import axiosInstance from '../../../services/api/axiosInstance.js';
 import { EmptyState } from '../components/StatCard.jsx';
 
 /**
@@ -84,7 +86,9 @@ function describe(item) {
 }
 
 export default function Notifications() {
+  const [sectionTab, setSectionTab] = useState('activity');
   const [notifications, setNotifications] = useState([]);
+  const [announcements, setAnnouncements] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [filter, setFilter] = useState('ALL');
@@ -95,9 +99,46 @@ export default function Notifications() {
     setLoading(true);
     setError(null);
     try {
-      const res = await employeePortalApi.getNotifications({ limit: 100 });
-      const list = res?.data || (Array.isArray(res) ? res : []);
-      setNotifications(Array.isArray(list) ? list : []);
+      const [feedRes, bellRes, annRes] = await Promise.allSettled([
+        employeePortalApi.getNotifications({ limit: 100 }),
+        axiosInstance.get('/v1/bell-notifications', { params: { limit: 100 } }),
+        employeePortalApi.getAnnouncements(),
+      ]);
+      if (feedRes.status === 'rejected' && bellRes.status === 'rejected' && annRes.status === 'rejected') {
+        throw feedRes.reason;
+      }
+      const feedList = feedRes.status === 'fulfilled'
+        ? (feedRes.value?.data || (Array.isArray(feedRes.value) ? feedRes.value : []))
+        : [];
+      const bellPayload = bellRes.status === 'fulfilled'
+        ? (bellRes.value?.data?.data ?? bellRes.value?.data ?? bellRes.value)
+        : null;
+      const bellRows = Array.isArray(bellPayload?.notifications) ? bellPayload.notifications : [];
+      const mappedBell = bellRows.map((b) => ({
+        id: `bell-${b.id}`,
+        bellId: b.id,
+        source: 'bell',
+        event_type: b.type || 'NOTIFICATION',
+        entity_type: b.related_entity_type === 'TASK' ? 'Task' : (b.related_entity_type || 'Task'),
+        payload: {
+          title: b.title,
+          description: b.message,
+          action_url: b.action_url || null,
+          task_id: b.task_id || b.related_entity_id || null,
+        },
+        is_read: b.is_read ? 1 : 0,
+        actor_name: b.sender_name || null,
+        created_at: b.created_at,
+      }));
+      const merged = [
+        ...mappedBell,
+        ...(Array.isArray(feedList) ? feedList : []),
+      ].sort((a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0));
+      setNotifications(merged);
+      const annList = annRes.status === 'fulfilled'
+        ? (annRes.value?.data || (Array.isArray(annRes.value) ? annRes.value : []))
+        : [];
+      setAnnouncements(Array.isArray(annList) ? annList : []);
     } catch (err) {
       setError(err.response?.data?.message || err.message || 'Failed to load notifications');
     } finally {
@@ -109,12 +150,27 @@ export default function Notifications() {
     loadNotifications();
   }, [loadNotifications]);
 
+  useEffect(() => {
+    const refresh = () => loadNotifications();
+    window.addEventListener('ethiroli:task-event', refresh);
+    window.addEventListener('ethiroli:leave-event', refresh);
+    window.addEventListener('ethiroli:socket-reconnected', refresh);
+    return () => {
+      window.removeEventListener('ethiroli:task-event', refresh);
+      window.removeEventListener('ethiroli:leave-event', refresh);
+      window.removeEventListener('ethiroli:socket-reconnected', refresh);
+    };
+  }, [loadNotifications]);
+
   const markAllRead = async () => {
     if (busy) return;
     setBusy(true);
     setError(null);
     try {
-      await employeePortalApi.markAllNotificationsRead();
+      await Promise.allSettled([
+        employeePortalApi.markAllNotificationsRead(),
+        axiosInstance.post('/v1/bell-notifications/read-all'),
+      ]);
       await loadNotifications();
     } catch (err) {
       setError(err.response?.data?.message || err.message || 'Failed to mark notifications as read');
@@ -132,7 +188,11 @@ export default function Notifications() {
   const markOneRead = async (item) => {
     if (item.is_read) return;
     try {
-      await employeePortalApi.markNotificationRead(item.id);
+      if (item.source === 'bell' && item.bellId) {
+        await axiosInstance.patch(`/v1/bell-notifications/${encodeURIComponent(item.bellId)}/read`);
+      } else {
+        await employeePortalApi.markNotificationRead(item.id);
+      }
       setNotifications((prev) =>
         prev.map((n) => (n.id === item.id ? { ...n, is_read: 1 } : n))
       );
@@ -167,12 +227,72 @@ export default function Notifications() {
 
   return (
     <AdminPage
-      title="Notifications & Alerts"
-      subtitle="Live feed of policy alerts, leave updates, task deadlines, and payroll logs"
+      title="Notifications & Announcements"
+      subtitle="Activity updates, company announcements, and team communication"
       loading={loading}
       error={error}
       onRetry={loadNotifications}
+      actions={
+        <div className="d-flex align-items-center gap-2 flex-wrap">
+          <div className="btn-group" role="tablist" aria-label="Notification sections">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={sectionTab === 'activity'}
+              className={`btn btn-sm ${sectionTab === 'activity' ? 'btn-dark' : 'btn-outline-secondary'}`}
+              onClick={() => setSectionTab('activity')}
+            >
+              Activity Updates ({decorated.length})
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={sectionTab === 'announcements'}
+              className={`btn btn-sm ${sectionTab === 'announcements' ? 'btn-dark' : 'btn-outline-secondary'}`}
+              onClick={() => setSectionTab('announcements')}
+            >
+              Announcements ({announcements.length})
+            </button>
+          </div>
+          <Link to="/app/employee/messages" className="btn btn-sm btn-outline-primary">
+            <i className="bi bi-chat-dots me-1" aria-hidden="true"></i>Messages
+          </Link>
+        </div>
+      }
     >
+      {sectionTab === 'announcements' ? (
+        <div className="row g-3">
+          {announcements.length === 0 ? (
+            <div className="col-12">
+              <div className="card shadow-sm border-0">
+                <EmptyState
+                  icon="bi-megaphone"
+                  title="No announcements published yet"
+                  text="Company notices published by HR will appear here automatically."
+                />
+              </div>
+            </div>
+          ) : (
+            announcements.map((item) => (
+              <div key={item.id} className="col-12">
+                <div className="card shadow-sm border-0 border-start border-primary border-4">
+                  <div className="card-body p-3">
+                    <div className="d-flex justify-content-between align-items-center mb-1">
+                      <small className="text-muted">From: {item.sender || 'HR / Management'}</small>
+                      <small className="text-muted">
+                        {item.created_at ? new Date(item.created_at).toLocaleDateString() : ''}
+                      </small>
+                    </div>
+                    <h6 className="fw-bold text-dark mb-1">{item.subject || 'Untitled notice'}</h6>
+                    <p className="text-secondary small mb-0" style={{ whiteSpace: 'pre-wrap' }}>{item.content}</p>
+                  </div>
+                </div>
+              </div>
+            ))
+          )}
+        </div>
+      ) : (
+      <>
       <div className="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
         <div className="btn-group flex-wrap" role="group">
           <button
@@ -364,6 +484,8 @@ export default function Notifications() {
             </div>
           </div>
         </div>
+      )}
+      </>
       )}
     </AdminPage>
   );

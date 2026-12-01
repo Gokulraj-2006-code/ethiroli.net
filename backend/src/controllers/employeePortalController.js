@@ -16,10 +16,11 @@ import Message from '../models/Message.js';
 import ActivityFeed from '../models/ActivityFeed.js';
 import { asyncHandler } from '../middleware/errorHandler.js';
 import { success, error } from '../utils/response.js';
-import { NotFoundError, BadRequestError, AuthorizationError } from '../utils/errors.js';
+import { NotFoundError, BadRequestError, AuthorizationError, ConflictError } from '../utils/errors.js';
 import { decrypt } from '../config/encryption.js';
 import { validatePhone } from '../utils/validators.js';
-import { updateTaskStatusCore as updateSharedTaskStatus } from './taskController.js';
+import { updateTaskStatusCore as updateSharedTaskStatus, emitTaskLifecycleEvent } from './taskController.js';
+import { broadcastToRole } from '../services/socketService.js';
 
 // Allowed ENUM values (mirror the database schemas) — validated before insert
 // so invalid input returns 400 instead of a raw DB error / 500.
@@ -669,6 +670,24 @@ export const applyLeave = asyncHandler(async (req, res) => {
     throw new BadRequestError('end_date must be on or after start_date');
   }
 
+  // Prevent duplicate or overlapping active leave requests (PENDING or APPROVED)
+  // for the same user. CANCELLED and REJECTED requests do not block re-applying.
+  const [overlappingLeaves] = await pool.execute(
+    `SELECT id, start_date, end_date, status
+     FROM leaves
+     WHERE user_id = ?
+       AND status IN ('PENDING', 'APPROVED')
+       AND start_date <= ?
+       AND end_date >= ?
+     LIMIT 1`,
+    [userId, end_date, start_date]
+  );
+  if (overlappingLeaves.length > 0) {
+    throw new ConflictError(
+      'You already have an active (pending or approved) leave request covering these dates'
+    );
+  }
+
   const id = await Leave.create({
     user_id: userId,
     leave_type,
@@ -688,6 +707,26 @@ export const applyLeave = asyncHandler(async (req, res) => {
     entity_id: id,
     payload: { leave_type, start_date, end_date, reason, status: 'PENDING' }
   });
+
+  // Notify HR users and broadcast real-time event so HR Portal updates immediately
+  try {
+    const requesterName = safeDecryptName(req.user.full_name) || req.user.full_name || 'An employee';
+    const [hrUsers] = await pool.execute("SELECT id FROM users WHERE role='HR' AND is_active=1");
+    for (const u of hrUsers) {
+      await createNotification(
+        u.id,
+        'LEAVE_REQUEST',
+        'New leave request',
+        `${requesterName} submitted a ${leave_type} leave request (${start_date} to ${end_date})`,
+        'LEAVE',
+        id,
+        { senderUserId: userId, actionUrl: '/app/hr/leaves' }
+      );
+    }
+    broadcastToRole('HR', 'leave_applied', { id, user_id: userId, leave_type, start_date, end_date, status: 'PENDING' });
+  } catch (notifyErr) {
+    console.error('Failed to notify HR of leave request:', notifyErr.message);
+  }
 
   return success(res, 201, { id }, 'Leave request submitted successfully');
 });
@@ -823,6 +862,12 @@ export const submitTaskForReview = asyncHandler(async (req, res) => {
     entity_id: task.id,
     payload: { from: task.status, to: 'UNDER_REVIEW' }
   });
+  await emitTaskLifecycleEvent(
+    'task_submitted',
+    { ...task, status: 'UNDER_REVIEW', submission_note: submissionNote },
+    req.user.id,
+    { status: 'UNDER_REVIEW', submission_note: submissionNote }
+  );
   return success(res, 200, { id: task.id, status: 'UNDER_REVIEW' }, 'Task submitted for review');
 });
 
@@ -842,6 +887,12 @@ export const updateTaskProgress = asyncHandler(async (req, res) => {
   await pool.execute(
     'UPDATE tasks SET progress_percent = ?, actual_hours = ? WHERE id = ?',
     [percent, req.body.actual_hours !== undefined ? Number(req.body.actual_hours) || 0 : task.actual_hours, task.id]
+  );
+  await emitTaskLifecycleEvent(
+    'task_progress_updated',
+    { ...task, progress_percent: percent },
+    req.user.id,
+    { progress_percent: percent }
   );
   return success(res, 200, { id: task.id, progress_percent: percent }, 'Task progress updated');
 });
@@ -891,19 +942,35 @@ export const getAssignments = asyncHandler(async (req, res) => {
 export const getPersonalDocuments = asyncHandler(async (req, res) => {
   const userId = req.user.id;
   const emp = await Employee.findByUserId(userId);
-  if (!emp) return success(res, 200, [], 'No employee profile associated');
+  if (emp) {
+    const docs = await EmployeeDocument.list({ employee_id: emp.id });
+    return success(res, 200, docs, 'Employee documents retrieved');
+  }
 
-  const docs = await EmployeeDocument.list({ employee_id: emp.id });
-  return success(res, 200, docs, 'Employee documents retrieved');
+  const [internRows] = await pool.execute('SELECT id FROM interns WHERE user_id = ? LIMIT 1', [userId]);
+  if (internRows.length > 0 || req.user.role === 'INTERN') {
+    const docs = await EmployeeDocument.list({ uploaded_by: userId });
+    return success(res, 200, docs, 'Intern documents retrieved');
+  }
+
+  return success(res, 200, [], 'No employee profile associated');
 });
 
 export const uploadPersonalDocument = asyncHandler(async (req, res) => {
   const userId = req.user.id;
   const emp = await Employee.findByUserId(userId);
-  if (!emp) throw new BadRequestError('No employee profile associated with this user');
+  let isInternUser = false;
+  if (!emp) {
+    const [internRows] = await pool.execute('SELECT id FROM interns WHERE user_id = ? LIMIT 1', [userId]);
+    isInternUser = internRows.length > 0 || req.user.role === 'INTERN';
+  }
+  if (!emp && !isInternUser) {
+    throw new BadRequestError('No employee profile associated with this user');
+  }
 
   const { document_type, title, file_url, file_size_bytes, mime_type } = req.body;
-  if (!document_type || !title || !file_url) {
+  const trimmedUrl = typeof file_url === 'string' ? file_url.trim() : '';
+  if (!document_type || !title || !trimmedUrl) {
     throw new BadRequestError('document_type, title, and file_url are required');
   }
 
@@ -911,11 +978,21 @@ export const uploadPersonalDocument = asyncHandler(async (req, res) => {
     throw new BadRequestError(`Invalid document_type. Must be one of: ${DOCUMENT_TYPES.join(', ')}`);
   }
 
+  let parsedUrl;
+  try {
+    parsedUrl = new URL(trimmedUrl);
+  } catch {
+    throw new BadRequestError('file_url must be a valid HTTP or HTTPS URL');
+  }
+  if ((parsedUrl.protocol !== 'http:' && parsedUrl.protocol !== 'https:') || !parsedUrl.hostname) {
+    throw new BadRequestError('file_url must use an http or https URL');
+  }
+
   const id = await EmployeeDocument.create({
-    employee_id: emp.id,
+    employee_id: emp ? emp.id : null,
     document_type,
     title,
-    file_url,
+    file_url: trimmedUrl,
     file_size_bytes,
     mime_type,
     uploaded_by: userId,
@@ -950,6 +1027,24 @@ export const getMyProfile = asyncHandler(async (req, res) => {
 
   if (!user) throw new NotFoundError('User not found');
 
+  const parsedPrefs = (() => {
+    if (!user.preferences) return {};
+    if (typeof user.preferences === 'object') return user.preferences;
+    try { return JSON.parse(user.preferences); } catch { return {}; }
+  })();
+
+  const baseEmployee = orgRows[0] ? { ...(emp || {}), ...orgRows[0] } : emp;
+  const profileEmployee = emp
+    ? baseEmployee
+    : (baseEmployee || req.user.role === 'INTERN')
+      ? {
+          ...(baseEmployee || { employment_type: 'Intern' }),
+          blood_group: parsedPrefs.blood_group ?? null,
+          emergency_contact: parsedPrefs.emergency_contact ?? null,
+          address: parsedPrefs.address ?? null
+        }
+      : null;
+
   return success(res, 200, {
     user: {
       id: user.id,
@@ -962,7 +1057,7 @@ export const getMyProfile = asyncHandler(async (req, res) => {
     },
     // The employment label follows the stored personnel record, not a value
     // supplied by the browser. Interns keep using this same profile screen.
-    employee: orgRows[0] ? { ...(emp || {}), ...orgRows[0] } : emp
+    employee: profileEmployee
   }, 'Profile retrieved');
 });
 
@@ -1112,14 +1207,32 @@ export const updateMyProfile = asyncHandler(async (req, res) => {
   let employee = null;
   if (Object.keys(employeeUpdates).length > 0) {
     const emp = await Employee.findByUserId(userId);
-    if (!emp) {
-      throw new NotFoundError(
-        'No employee record is linked to this account, so personal information cannot be saved.'
-      );
+    if (emp) {
+      await Employee.update(emp.id, employeeUpdates);
+      // Re-read so the response reflects exactly what was persisted.
+      employee = await Employee.findByUserId(userId);
+    } else {
+      const [internRows] = await pool.execute('SELECT id FROM interns WHERE user_id = ? LIMIT 1', [userId]);
+      if (internRows.length === 0 && req.user.role !== 'INTERN') {
+        throw new NotFoundError(
+          'No employee record is linked to this account, so personal information cannot be saved.'
+        );
+      }
+      const currentUser = await User.findById(userId);
+      const existingPrefs = (() => {
+        if (!currentUser?.preferences) return {};
+        if (typeof currentUser.preferences === 'object') return currentUser.preferences;
+        try { return JSON.parse(currentUser.preferences); } catch { return {}; }
+      })();
+      const mergedPrefs = { ...existingPrefs, ...employeeUpdates };
+      await User.update(userId, { preferences: mergedPrefs });
+      employee = {
+        employment_type: 'Intern',
+        blood_group: mergedPrefs.blood_group ?? null,
+        emergency_contact: mergedPrefs.emergency_contact ?? null,
+        address: mergedPrefs.address ?? null
+      };
     }
-    await Employee.update(emp.id, employeeUpdates);
-    // Re-read so the response reflects exactly what was persisted.
-    employee = await Employee.findByUserId(userId);
   }
 
   const updatedUser = await User.findById(userId);

@@ -16,6 +16,63 @@ const ALLOWED_STATUSES = ['PENDING', 'IN_PROGRESS', 'UNDER_REVIEW', 'COMPLETED',
 const isAdmin = (user) => ['ADMIN', 'SUPER_ADMIN'].includes(user?.role);
 const isWorker = (user) => ['EMPLOYEE', 'INTERN'].includes(user?.role);
 
+export const resolveTaskWatchers = async (task, connection = pool) => {
+  const watchers = new Set();
+  if (task?.assigned_to) watchers.add(task.assigned_to);
+  if (task?.created_by) watchers.add(task.created_by);
+  if (task?.project_id) {
+    const project = await getProject(task.project_id, connection);
+    if (project?.manager_id) watchers.add(project.manager_id);
+  }
+  if (task?.assigned_to) {
+    const [scopeManagers] = await connection.execute(
+      `SELECT DISTINCT s.manager_user_id
+         FROM manager_scopes s
+         LEFT JOIN employees e ON e.user_id = ?
+         LEFT JOIN interns i ON i.user_id = ?
+        WHERE COALESCE(e.branch_id, i.branch_id) = s.branch_id
+          AND (s.department_id IS NULL OR COALESCE(e.department_id, i.department_id) = s.department_id)`,
+      [task.assigned_to, task.assigned_to]
+    );
+    for (const row of scopeManagers) {
+      if (row.manager_user_id) watchers.add(row.manager_user_id);
+    }
+  }
+  return [...watchers];
+};
+
+export const emitTaskLifecycleEvent = async (eventName, task, actorId, extra = {}) => {
+  if (!task?.id) return;
+  try {
+    const watchers = Array.isArray(extra.recipients)
+      ? [...new Set(extra.recipients.filter(Boolean))]
+      : await resolveTaskWatchers(task);
+    const payload = {
+      eventId: crypto.randomUUID(),
+      eventType: eventName,
+      id: task.id,
+      taskId: task.id,
+      projectId: task.project_id || null,
+      description: task.description || null,
+      status: extra.status ?? task.status ?? null,
+      progress_percent: extra.progress_percent ?? task.progress_percent ?? 0,
+      assigned_to: task.assigned_to || null,
+      submission_note: extra.submission_note ?? task.submission_note ?? null,
+      review_note: extra.review_note ?? task.review_note ?? null,
+      actorId: actorId || null,
+      timestamp: new Date().toISOString()
+    };
+    for (const userId of watchers) {
+      broadcastToUser(userId, eventName, payload);
+      if (eventName !== 'task_updated') {
+        broadcastToUser(userId, 'task_updated', payload);
+      }
+    }
+  } catch (err) {
+    console.error(`Failed to emit ${eventName} for task ${task.id}:`, err.message);
+  }
+};
+
 const parseEvidence = (value) => {
   if (!value) return null;
   if (typeof value === 'object') return value;
@@ -61,6 +118,7 @@ export const assertTaskAccess = async (user, task, { write = false } = {}) => {
     return true;
   }
   if (user.role === 'PROJECT_MANAGER') {
+    if (task.created_by === user.id) return true;
     if (!task.assigned_to) throw new AuthorizationError('This task is not in your scope.');
     await assertManagerTargetInScope(user.id, task.assigned_to);
     return true;
@@ -215,7 +273,16 @@ export const createTask = asyncHandler(async (req, res) => {
     project = await getProject(req.body.project_id);
     await assertTaskAccess(req.user, { project_id: project?.id, assigned_to: assignedTo }, { write: true });
   } else if (req.user.role === 'PROJECT_MANAGER') {
-    await assertManagerTargetInScope(req.user.id, assignedTo);
+    const [scopes] = await pool.execute('SELECT 1 FROM manager_scopes WHERE manager_user_id = ? LIMIT 1', [req.user.id]);
+    if (scopes.length > 0) {
+      await assertManagerTargetInScope(req.user.id, assignedTo);
+    } else {
+      const [targets] = await pool.execute(
+        "SELECT id FROM users WHERE id = ? AND is_active = 1 AND role IN ('EMPLOYEE', 'INTERN') LIMIT 1",
+        [assignedTo]
+      );
+      if (!targets.length) throw new ValidationError('Assigned user must be an active employee or intern.');
+    }
   }
   if (req.user.role === 'SALES') throw new AuthorizationError('Sales cannot create delivery tasks.');
   if (req.body.due_date) {
@@ -259,7 +326,17 @@ export const createTask = asyncHandler(async (req, res) => {
     ip_address: req.ip || req.headers['x-forwarded-for'] || 'unknown',
     user_agent: req.headers['user-agent']
   });
-  broadcastToUser(assignedTo, 'task_assigned', { id, description });
+  const createdTask = {
+    id,
+    description,
+    due_date: String(req.body.due_date).slice(0, 10),
+    status: initialStatus,
+    assigned_to: assignedTo,
+    project_id: project?.id || null,
+    progress_percent: 0,
+    created_by: req.user.id
+  };
+  await emitTaskLifecycleEvent('task_assigned', createdTask, req.user.id);
   await createNotification(
     assignedTo, 'TASK_ASSIGNED', 'New task assigned', `A new task has been assigned to you: ${description}`,
     'TASK', id,
@@ -460,6 +537,18 @@ export const updateTaskStatusCore = async (req, res) => {
     }
   }
   await postTransition(task, task.status, status, req.user);
+  const refreshedTask = await findTask(task.id);
+  const lifecycleEvent =
+    status === 'IN_PROGRESS' && task.status === 'PENDING'
+      ? 'task_started'
+      : status === 'UNDER_REVIEW'
+        ? 'task_submitted'
+        : status === 'COMPLETED'
+          ? 'task_approved'
+          : status === 'IN_PROGRESS' && task.status === 'UNDER_REVIEW'
+            ? 'task_rejected'
+            : 'task_updated';
+  await emitTaskLifecycleEvent(lifecycleEvent, refreshedTask || { ...task, status }, req.user.id);
   return success(res, 200, { id: task.id, status }, 'Task status updated');
 };
 
@@ -504,6 +593,9 @@ export const updateTaskProgress = asyncHandler(async (req, res) => {
   await pool.execute('UPDATE tasks SET progress_percent = ?, actual_hours = ? WHERE id = ?', [
     percent, req.body.actual_hours !== undefined ? Number(req.body.actual_hours) || 0 : task.actual_hours, task.id
   ]);
+  await emitTaskLifecycleEvent('task_progress_updated', { ...task, progress_percent: percent }, req.user.id, {
+    progress_percent: percent
+  });
   return success(res, 200, { progress_percent: percent }, 'Progress updated');
 });
 
@@ -537,6 +629,12 @@ export const submitTaskForReview = asyncHandler(async (req, res) => {
   }
   await notifyManagerOfSubmission({ ...task, status: 'UNDER_REVIEW' }, req.user);
   await postTransition(task, task.status, 'UNDER_REVIEW', req.user);
+  await emitTaskLifecycleEvent(
+    'task_submitted',
+    { ...task, status: 'UNDER_REVIEW', submission_note: note, progress_percent: nextProgress },
+    req.user.id,
+    { status: 'UNDER_REVIEW', submission_note: note, progress_percent: nextProgress }
+  );
   return success(res, 200, { id: task.id, status: 'UNDER_REVIEW', progress_percent: nextProgress }, 'Task submitted for review');
 });
 
@@ -594,6 +692,17 @@ const managerReview = (approve) => asyncHandler(async (req, res) => {
     );
   }
   await postTransition(task, 'UNDER_REVIEW', status, req.user);
+  const refreshedTask = await findTask(task.id);
+  await emitTaskLifecycleEvent(
+    approve ? 'task_approved' : 'task_rejected',
+    refreshedTask || { ...task, status },
+    req.user.id,
+    {
+      status,
+      progress_percent: refreshedTask?.progress_percent ?? (approve ? 100 : 0),
+      review_note: finalNote
+    }
+  );
   return success(res, 200, { id: task.id, status }, approve ? 'Task approved' : 'Task returned for correction');
 });
 

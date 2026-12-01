@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import AdminPage from '../../../common/components/AdminPage/AdminPage.jsx';
 import employeePortalApi from '../../../services/api/employeePortalApi.js';
 import DetailModal, { DetailRow, DetailSection, DetailBadge } from '../components/DetailModal.jsx';
+import EmployeeCalendar from './Calendar.jsx';
 
 const humanise = (value) =>
   String(value || '')
@@ -32,13 +33,21 @@ const formatDayTime = (value) => {
   return Number.isNaN(d.getTime()) ? String(value) : d.toLocaleString();
 };
 
-export default function Leaves() {
+export default function Leaves({ defaultTab = 'leaves' }) {
+  const [activeTab, setActiveTab] = useState(defaultTab);
   const [balances, setBalances] = useState([]);
+
+  useEffect(() => {
+    setActiveTab(defaultTab);
+  }, [defaultTab]);
   const [requests, setRequests] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [showModal, setShowModal] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [cancellingId, setCancellingId] = useState(null);
+  const [confirmCancelReq, setConfirmCancelReq] = useState(null);
+  const [cancelError, setCancelError] = useState('');
   const [successMsg, setSuccessMsg] = useState('');
   const [selectedRequest, setSelectedRequest] = useState(null);
 
@@ -89,6 +98,16 @@ export default function Leaves() {
     loadLeaves();
   }, [loadLeaves]);
 
+  useEffect(() => {
+    const refresh = () => loadLeaves();
+    window.addEventListener('ethiroli:leave-event', refresh);
+    window.addEventListener('ethiroli:socket-reconnected', refresh);
+    return () => {
+      window.removeEventListener('ethiroli:leave-event', refresh);
+      window.removeEventListener('ethiroli:socket-reconnected', refresh);
+    };
+  }, [loadLeaves]);
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setSubmitting(true);
@@ -101,7 +120,7 @@ export default function Leaves() {
     }
     try {
       await employeePortalApi.applyLeave(formData);
-      setSuccessMsg('Leave request submitted successfully for manager approval!');
+      setSuccessMsg('Leave request submitted successfully for HR approval!');
       setShowModal(false);
       setFormData({ leave_type: 'CASUAL', start_date: '', end_date: '', reason: '' });
       await loadLeaves();
@@ -112,24 +131,82 @@ export default function Leaves() {
     }
   };
 
+  const handleConfirmCancel = async () => {
+    if (!confirmCancelReq || cancellingId) return;
+    setCancellingId(confirmCancelReq.id);
+    setCancelError('');
+    setSuccessMsg('');
+    try {
+      await employeePortalApi.cancelLeave(confirmCancelReq.id);
+      setConfirmCancelReq(null);
+      setSuccessMsg('Leave request cancelled successfully.');
+      await loadLeaves();
+    } catch (err) {
+      setCancelError(err.response?.data?.message || err.message || 'Failed to cancel leave request');
+    } finally {
+      setCancellingId(null);
+    }
+  };
+
   const getStatusBadge = (status) => {
     switch (String(status).toUpperCase()) {
       case 'APPROVED':
         return <span className="badge bg-success">Approved</span>;
       case 'REJECTED':
         return <span className="badge bg-danger">Rejected</span>;
+      case 'CANCELLED':
+        return <span className="badge bg-secondary">Cancelled</span>;
       default:
         return <span className="badge bg-warning text-dark">Pending</span>;
     }
   };
 
+  const tabActions = (
+    <div className="btn-group" role="tablist" aria-label="Leave and Calendar sections">
+      <button
+        type="button"
+        role="tab"
+        aria-selected={activeTab === 'leaves'}
+        className={`btn btn-sm ${activeTab === 'leaves' ? 'btn-dark' : 'btn-outline-secondary'}`}
+        onClick={() => setActiveTab('leaves')}
+      >
+        <i className="bi bi-calendar-check me-1"></i> Leave Requests
+      </button>
+      <button
+        type="button"
+        role="tab"
+        aria-selected={activeTab === 'calendar'}
+        className={`btn btn-sm ${activeTab === 'calendar' ? 'btn-dark' : 'btn-outline-secondary'}`}
+        onClick={() => setActiveTab('calendar')}
+      >
+        <i className="bi bi-calendar3 me-1"></i> Attendance Calendar
+      </button>
+    </div>
+  );
+
+  if (activeTab === 'calendar') {
+    return (
+      <div>
+        <div className="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+          <div>
+            <h1 className="h4 fw-bold mb-1 text-dark">Leave &amp; Calendar</h1>
+            <p className="text-muted small mb-0">View your monthly attendance calendar, holidays, and scheduled events</p>
+          </div>
+          {tabActions}
+        </div>
+        <EmployeeCalendar />
+      </div>
+    );
+  }
+
   return (
     <AdminPage
-      title="Leave Management & Balances"
-      subtitle="Track your statutory leave allocations, balance quotas, and submit time-off requests"
+      title="Leave & Calendar"
+      subtitle="Track your leave balances, submit time-off requests, and review your monthly calendar"
       loading={loading}
       error={error}
       onRetry={loadLeaves}
+      actions={tabActions}
     >
       {successMsg && (
         <div className="alert alert-success alert-dismissible fade show d-flex align-items-center mb-2" role="alert">
@@ -201,12 +278,13 @@ export default function Leaves() {
                 <th>Status</th>
                 <th>Decision</th>
                 <th>Applied On</th>
+                <th className="text-end">Action</th>
               </tr>
             </thead>
             <tbody>
               {requests.length === 0 ? (
                 <tr>
-                  <td colSpan="8" className="text-center py-5 text-muted">
+                  <td colSpan="9" className="text-center py-5 text-muted">
                     <i className="bi bi-calendar-x fs-2 d-block mb-2"></i>
                     No leave requests found. Click &quot;Apply for Leave&quot; to request time off.
                   </td>
@@ -266,6 +344,20 @@ export default function Leaves() {
                     </td>
                     <td className="text-muted small">
                       {req.created_at ? formatDay(req.created_at) : 'Recent'}
+                    </td>
+                    <td className="text-end" onClick={(e) => e.stopPropagation()}>
+                      {String(req.status).toUpperCase() === 'PENDING' ? (
+                        <button
+                          type="button"
+                          className="btn btn-sm btn-outline-danger"
+                          disabled={cancellingId === req.id}
+                          onClick={() => { setCancelError(''); setConfirmCancelReq(req); }}
+                        >
+                          {cancellingId === req.id ? 'Cancelling...' : 'Cancel'}
+                        </button>
+                      ) : (
+                        <span className="text-muted small">—</span>
+                      )}
                     </td>
                   </tr>
                 ))
@@ -434,6 +526,53 @@ export default function Leaves() {
                   </button>
                 </div>
               </form>
+            </div>
+          </div>
+        </div>
+      )}
+      {/* Cancel Leave Confirmation Modal */}
+      {confirmCancelReq && (
+        <div className="modal show d-block" style={{ backgroundColor: 'rgba(0,0,0,0.5)' }} tabIndex="-1" role="dialog" aria-modal="true">
+          <div className="modal-dialog modal-dialog-centered">
+            <div className="modal-content border-0 shadow">
+              <div className="modal-header">
+                <h5 className="modal-title fw-bold">Cancel Leave Request</h5>
+                <button
+                  type="button"
+                  className="btn-close"
+                  disabled={Boolean(cancellingId)}
+                  onClick={() => { setCancelError(''); setConfirmCancelReq(null); }}
+                ></button>
+              </div>
+              <div className="modal-body">
+                <p className="mb-2">
+                  Are you sure you want to cancel your <strong>{confirmCancelReq.leave_type}</strong> leave request from{' '}
+                  <strong>{formatDay(confirmCancelReq.start_date)}</strong> to <strong>{formatDay(confirmCancelReq.end_date)}</strong>?
+                </p>
+                {cancelError && (
+                  <div className="alert alert-danger mb-0 mt-2" role="alert">
+                    {cancelError}
+                  </div>
+                )}
+              </div>
+              <div className="modal-footer">
+                <button
+                  type="button"
+                  className="btn btn-light"
+                  disabled={Boolean(cancellingId)}
+                  onClick={() => { setCancelError(''); setConfirmCancelReq(null); }}
+                >
+                  Keep Request
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-danger"
+                  disabled={Boolean(cancellingId)}
+                  onClick={handleConfirmCancel}
+                >
+                  {cancellingId ? 'Cancelling...' : 'Confirm Cancel'}
+                </button>
+              </div>
             </div>
           </div>
         </div>

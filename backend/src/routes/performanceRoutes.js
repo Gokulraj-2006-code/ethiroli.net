@@ -7,14 +7,14 @@ import { validateBody } from '../middleware/validation.js';
 const router = express.Router();
 router.use(authenticate);
 
-router.get('/performance/reviews', requireRole('HR', 'ADMIN', 'SUPER_ADMIN', 'EMPLOYEE'), listReviews);
-router.get('/performance-reviews', requireRole('HR', 'ADMIN', 'SUPER_ADMIN', 'EMPLOYEE'), listReviews);
+router.get('/performance/reviews', requireRole('HR', 'ADMIN', 'SUPER_ADMIN', 'EMPLOYEE', 'INTERN'), listReviews);
+router.get('/performance-reviews', requireRole('HR', 'ADMIN', 'SUPER_ADMIN', 'EMPLOYEE', 'INTERN'), listReviews);
 
 router.post('/performance/reviews', requireRole('HR', 'ADMIN', 'SUPER_ADMIN'), validateBody('createPerformanceReview'), createReview);
 router.post('/performance-reviews', requireRole('HR', 'ADMIN', 'SUPER_ADMIN'), validateBody('createPerformanceReview'), createReview);
 
-router.get('/performance/reviews/:id', requireRole('HR', 'ADMIN', 'SUPER_ADMIN', 'EMPLOYEE'), getReview);
-router.get('/performance-reviews/:id', requireRole('HR', 'ADMIN', 'SUPER_ADMIN', 'EMPLOYEE'), getReview);
+router.get('/performance/reviews/:id', requireRole('HR', 'ADMIN', 'SUPER_ADMIN', 'EMPLOYEE', 'INTERN'), getReview);
+router.get('/performance-reviews/:id', requireRole('HR', 'ADMIN', 'SUPER_ADMIN', 'EMPLOYEE', 'INTERN'), getReview);
 
 router.patch('/performance/reviews/:id', requireRole('HR', 'ADMIN', 'SUPER_ADMIN'), validateBody('createPerformanceReview'), updateReview);
 router.patch('/performance-reviews/:id', requireRole('HR', 'ADMIN', 'SUPER_ADMIN'), validateBody('createPerformanceReview'), updateReview);

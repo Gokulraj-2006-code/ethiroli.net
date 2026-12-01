@@ -1,7 +1,8 @@
 import React, { Suspense, lazy } from 'react';
-import { Navigate, Route, Routes } from 'react-router-dom';
+import { Navigate, Route, Routes, useNavigate, useParams } from 'react-router-dom';
 import '../employee/styles/employee-portal.css';
 import { ManagerPortalProvider } from './context/ManagerPortalContext.jsx';
+import { TaskReviewModal } from './components/tasks/TaskReviewModal.jsx';
 
 const ManagerDashboard = lazy(() => import('./pages/Dashboard.jsx'));
 const ManagerPortalDashboard = lazy(() => import('./pages/DashboardPage.jsx'));
@@ -18,6 +19,22 @@ const ManagerProfile = lazy(() => import('./pages/Profile.jsx'));
 const ManagerAttendance = lazy(() => import('./pages/Attendance.jsx'));
 const ManagerCalendar = lazy(() => import('./pages/Calendar.jsx'));
 const ManagerMessages = lazy(() => import('./pages/Messages.jsx'));
+
+function ManagerTaskDeepLink() {
+  const { id } = useParams();
+  const navigate = useNavigate();
+  return (
+    <>
+      <ManagerPortalProjects />
+      {id && (
+        <TaskReviewModal
+          taskId={id}
+          onClose={() => navigate('/app/manager/portal-projects', { replace: true })}
+        />
+      )}
+    </>
+  );
+}
 
 export default function ManagerRoutes() {
   return (
@@ -36,6 +53,7 @@ export default function ManagerRoutes() {
           <Route path="portal-team" element={<ManagerPortalTeam />} />
           <Route path="portal-reports" element={<ManagerPortalReports />} />
           <Route path="portal-settings" element={<ManagerPortalSettings />} />
+          <Route path="tasks/:id" element={<ManagerTaskDeepLink />} />
           <Route path="todos" element={<ManagerTodos />} />
           <Route path="profile" element={<ManagerProfile />} />
           <Route path="messages" element={<ManagerMessages />} />

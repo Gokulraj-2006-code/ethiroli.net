@@ -8,6 +8,7 @@ import Sidebar from './Sidebar.jsx';
 import Navbar from './Navbar.jsx';
 import FeedItemDetail from './FeedItemDetail.jsx';
 import { useAuth } from '../hooks/useAuth.js';
+import { useTheme } from '../contexts/ThemeContext.jsx';
 
 const isContactFeedItem = (item) => String(item?.entity_type || '').toLowerCase() === 'contactenquiry';
 
@@ -88,6 +89,19 @@ export default function MainLayout() {
 
   const normalizedRole = String(user?.role || '').toUpperCase();
   const isEmployeePortal = ['EMPLOYEE', 'INTERN'].includes(normalizedRole);
+  const themeCtx = useTheme();
+  const employeeTheme = isEmployeePortal ? (themeCtx?.employeeTheme || 'light') : 'light';
+
+  useEffect(() => {
+    if (!isEmployeePortal) {
+      document.documentElement.removeAttribute('data-emp-theme');
+      return undefined;
+    }
+    document.documentElement.setAttribute('data-emp-theme', employeeTheme);
+    return () => {
+      document.documentElement.removeAttribute('data-emp-theme');
+    };
+  }, [isEmployeePortal, employeeTheme]);
   // Contact enquiries are actionable for the people who resolve them: opening
   // one takes HR / the CEO straight to the matching row on the enquiries page.
   const contactFeedPath = normalizedRole === 'HR'
@@ -112,7 +126,10 @@ export default function MainLayout() {
   );
 
   return (
-    <div className="layoutContainer">
+    <div
+      className="layoutContainer"
+      data-emp-theme={isEmployeePortal ? employeeTheme : undefined}
+    >
       <Sidebar />
 
       <div className={`mainWrapper ${sidebarOpen ? 'sidebarOpen' : ''}`}>

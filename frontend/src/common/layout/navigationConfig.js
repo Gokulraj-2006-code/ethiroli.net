@@ -247,13 +247,12 @@ export const getNavigationForRole = (role) => {
   if (normalized === 'EMPLOYEE' || normalized === 'INTERN') return [
     { label: 'Dashboard', path: '/app/employee/dashboard', icon: 'dashboard' },
     { label: 'My Tasks', path: '/app/employee/tasks', icon: 'checklist' },
-    { label: 'To-Dos', path: '/app/employee/todos', icon: 'check2-square' },
     { label: 'Attendance', path: '/app/employee/attendance', icon: 'schedule' },
-    { label: 'Leaves', path: '/app/employee/leaves', icon: 'event_busy' },
-    { label: 'Calendar', path: '/app/employee/calendar', icon: 'calendar_month' },
-    { label: 'My Documents', path: '/app/employee/documents', icon: 'description' },
+    { label: 'Leave & Calendar', path: '/app/employee/leave-calendar', icon: 'calendar_month' },
+    { label: 'Documents', path: '/app/employee/documents', icon: 'description' },
+    { label: 'Payslips', path: '/app/employee/payslips', icon: 'receipt_long' },
+    { label: 'Notifications', path: '/app/employee/notifications', icon: 'notifications' },
     { label: 'My Profile', path: '/app/employee/profile', icon: 'person' },
-    { label: 'Income', path: '/app/employee/income', icon: 'payments' }
   ];
   if (normalized === 'INTERN') return ROLE_NAVIGATION.EMPLOYEE || [];
   return ROLE_NAVIGATION[normalized] || [];

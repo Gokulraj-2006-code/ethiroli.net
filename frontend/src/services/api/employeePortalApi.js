@@ -15,6 +15,7 @@ export const employeePortalApi = {
   // 3. Leaves & Balances
   getLeavesAndBalances: () => axiosInstance.get('/v1/employee/leaves'),
   applyLeave: (payload) => axiosInstance.post('/v1/employee/leaves', payload),
+  cancelLeave: (id) => axiosInstance.patch(`/v1/leaves/${encodeURIComponent(id)}/cancel`, {}),
 
   // 4. Tasks & Projects
   getAssignedTasks: (params) => axiosInstance.get('/v1/employee/tasks', { params }),

@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import AdminPage from '../../../common/components/AdminPage/AdminPage.jsx';
 import axiosInstance from '../../../services/api/axiosInstance.js';
-import { useAuth } from '../../../common/hooks/useAuth.js';
 
 const TABS = [
   { key: 'salary', label: 'Salary & Extra-Duty Payments' },
@@ -10,7 +9,6 @@ const TABS = [
 ];
 
 export default function Income() {
-  const { user } = useAuth();
   const [tab, setTab] = useState('salary');
   const [salary, setSalary] = useState(null);
   const [extraDuty, setExtraDuty] = useState([]);

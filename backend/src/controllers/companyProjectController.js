@@ -16,6 +16,7 @@ import {
   recomputeProjectProgress,
   safeName
 } from '../services/companyProjectService.js';
+import { emitTaskLifecycleEvent } from './taskController.js';
 
 const isAdmin = (user) => ['ADMIN', 'SUPER_ADMIN'].includes(user?.role);
 const numeric = (value) => Number(value || 0);
@@ -290,6 +291,21 @@ export const createProjectTask = asyncHandler(async (req, res) => {
       { taskId, connection }
     );
   });
+  await emitTaskLifecycleEvent(
+    'task_assigned',
+    {
+      id: taskId,
+      description,
+      due_date: String(req.body.due_date).slice(0, 10),
+      status: 'PENDING',
+      assigned_to: assignedTo,
+      project_id: project.id,
+      progress_percent: 0,
+      created_by: req.user.id
+    },
+    req.user.id,
+    { recipients: [assignedTo, project.manager_id, req.user.id] }
+  );
   await createNotification(
     assignedTo, 'TASK_ASSIGNED', 'New project task assigned', `You were assigned: ${description}`,
     'TASK', taskId,

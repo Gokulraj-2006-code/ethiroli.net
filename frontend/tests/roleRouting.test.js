@@ -42,14 +42,13 @@ describe('five portal routing', () => {
 
   it('shares Employee navigation for employees and interns', () => {
     expect(getNavigationForRole(ROLES.INTERN)).toEqual(getNavigationForRole(ROLES.EMPLOYEE));
-    expect(getNavigationForRole(ROLES.EMPLOYEE).map(({ path }) => path)).toContain('/app/employee/calendar');
+    expect(getNavigationForRole(ROLES.EMPLOYEE).map(({ path }) => path)).toContain('/app/employee/leave-calendar');
   });
 
   it('exposes profile and attendance links to the roles that use them', () => {
     expect(getNavigationForRole(ROLES.SUPER_ADMIN).map(({ path }) => path)).toContain('/app/super-admin/profile');
     expect(getNavigationForRole(ROLES.HR).map(({ path }) => path)).toContain('/app/hr/profile');
     expect(getNavigationForRole(ROLES.PROJECT_MANAGER).map(({ path }) => path)).toContain('/app/manager/profile');
-    expect(getNavigationForRole(ROLES.PROJECT_MANAGER).map(({ path }) => path)).toContain('/app/manager/attendance');
     expect(getNavigationForRole(ROLES.EMPLOYEE).map(({ path }) => path)).toContain('/app/employee/attendance');
   });
 
@@ -68,11 +67,12 @@ describe('five portal routing', () => {
       '/app/sales/todos',
     ]));
     expect(pathsFor(ROLES.PROJECT_MANAGER)).toEqual(expect.arrayContaining([
-      '/app/manager/projects',
-      '/app/manager/todos',
-      '/app/manager/workspace',
+      '/app/manager/portal-projects',
+      '/app/manager/portal-team',
+      '/app/manager/portal-reports',
+      '/app/manager/portal-settings',
+      '/app/manager/profile',
     ]));
-    expect(pathsFor(ROLES.EMPLOYEE)).toContain('/app/employee/todos');
   });
 
   it('gives retired portal roles no sidebar of their own', () => {

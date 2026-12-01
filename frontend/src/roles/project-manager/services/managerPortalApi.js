@@ -55,9 +55,19 @@ export const managerPortalApi = {
     return unwrap(res) || [];
   },
 
+  addTaskComment: async (taskId, body) => {
+    const res = await axiosInstance.post(`/v1/task-collaboration/tasks/${encodeURIComponent(taskId)}/comments`, { body });
+    return unwrap(res);
+  },
+
   getTaskAttachments: async (taskId) => {
     const res = await axiosInstance.get(`/v1/task-collaboration/tasks/${encodeURIComponent(taskId)}/attachments`);
     return unwrap(res) || [];
+  },
+
+  addTaskAttachment: async (taskId, payload) => {
+    const res = await axiosInstance.post(`/v1/task-collaboration/tasks/${encodeURIComponent(taskId)}/attachments`, payload);
+    return unwrap(res);
   },
 
   createTask: async (payload) => {

@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import AdminPage from '../../../common/components/AdminPage/AdminPage.jsx';
 import employeePortalApi from '../../../services/api/employeePortalApi.js';
+import companyProjectApi from '../../../services/api/companyProjectApi.js';
 import { EmptyState } from '../components/StatCard.jsx';
 import DetailModal, { DetailRow, DetailSection, DetailBadge } from '../components/DetailModal.jsx';
 
@@ -78,22 +79,75 @@ export default function Projects() {
   const [search, setSearch] = useState('');
   const [showArchived, setShowArchived] = useState(false);
 
-  const loadProjects = useCallback(async () => {
-    setLoading(true);
+  const loadProjects = useCallback(async (silent = false) => {
+    if (!silent) setLoading(true);
     setError(null);
     try {
-      const res = await employeePortalApi.getMyProjects();
-      const list = res?.data || (Array.isArray(res) ? res : []);
-      setProjects(Array.isArray(list) ? list : []);
+      const [memberRes, companyRes] = await Promise.allSettled([
+        employeePortalApi.getMyProjects(),
+        companyProjectApi.listProjects(),
+      ]);
+
+      const memberList = memberRes.status === 'fulfilled'
+        ? (memberRes.value?.data || (Array.isArray(memberRes.value) ? memberRes.value : []))
+        : [];
+      const companyList = companyRes.status === 'fulfilled'
+        ? (Array.isArray(companyRes.value) ? companyRes.value : [])
+        : [];
+
+      if (memberRes.status === 'rejected' && companyRes.status === 'rejected') {
+        const err = memberRes.reason || companyRes.reason;
+        throw err;
+      }
+
+      const byId = new Map();
+      for (const item of Array.isArray(memberList) ? memberList : []) {
+        const key = item.project_id || item.id;
+        if (!key) continue;
+        byId.set(key, {
+          ...item,
+          project_id: key,
+          is_active: item.is_active !== undefined ? Boolean(item.is_active) : true,
+        });
+      }
+
+      for (const item of Array.isArray(companyList) ? companyList : []) {
+        const key = item.id || item.project_id;
+        if (!key) continue;
+        const existing = byId.get(key) || {};
+        const isActive = item.status
+          ? !['COMPLETED', 'CANCELLED'].includes(String(item.status).toUpperCase())
+          : (item.is_active !== undefined ? Boolean(item.is_active) : true);
+        byId.set(key, {
+          ...existing,
+          ...item,
+          project_id: key,
+          project_role: existing.project_role || 'ASSIGNED_MEMBER',
+          joined_at: existing.joined_at || item.created_at,
+          is_active: isActive,
+        });
+      }
+
+      setProjects(Array.from(byId.values()));
     } catch (err) {
-      setError(err.response?.data?.message || err.message || 'Failed to load projects');
+      setError(err?.response?.data?.message || err?.message || 'Failed to load projects');
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   }, []);
 
   useEffect(() => {
     loadProjects();
+  }, [loadProjects]);
+
+  useEffect(() => {
+    const refresh = () => loadProjects(true);
+    window.addEventListener('ethiroli:task-event', refresh);
+    window.addEventListener('ethiroli:socket-reconnected', refresh);
+    return () => {
+      window.removeEventListener('ethiroli:task-event', refresh);
+      window.removeEventListener('ethiroli:socket-reconnected', refresh);
+    };
   }, [loadProjects]);
 
   const activeCount = useMemo(() => projects.filter((p) => p.is_active).length, [projects]);
@@ -103,7 +157,7 @@ export default function Projects() {
     return projects.filter((p) => {
       if (!showArchived && !p.is_active) return false;
       if (!term) return true;
-      return [p.name, p.description, p.project_role, p.repo_name, p.branch]
+      return [p.name, p.project_code, p.description, p.project_role, p.manager_name, p.status, p.repo_name, p.branch]
         .filter(Boolean)
         .some((v) => String(v).toLowerCase().includes(term));
     });
@@ -211,10 +265,20 @@ export default function Projects() {
                       </p>
 
                       <div className="border-top pt-3 mt-3">
-                        <div className="d-flex align-items-center justify-content-between text-muted small mb-2">
-                          <span><i className="bi bi-git me-1" aria-hidden="true"></i> Branch</span>
-                          <code className="text-dark bg-light px-2 py-0.5 rounded">{item.branch || 'main'}</code>
-                        </div>
+                        {item.project_type === 'COMPANY' ? (
+                          <div className="d-flex align-items-center justify-content-between text-muted small mb-2">
+                            <span><i className="bi bi-bar-chart me-1" aria-hidden="true"></i> Progress</span>
+                            <span className="fw-semibold text-dark">
+                              {Math.round(Number(item.progress_percent || 0))}%
+                              {item.task_count != null ? ` (${item.completed_tasks || 0}/${item.task_count} tasks)` : ''}
+                            </span>
+                          </div>
+                        ) : (
+                          <div className="d-flex align-items-center justify-content-between text-muted small mb-2">
+                            <span><i className="bi bi-git me-1" aria-hidden="true"></i> Branch</span>
+                            <code className="text-dark bg-light px-2 py-0.5 rounded">{item.branch || 'main'}</code>
+                          </div>
+                        )}
 
                         <div className="d-flex align-items-center justify-content-between text-muted small">
                           <span>
@@ -281,8 +345,14 @@ export default function Projects() {
             <DetailSection title="Assignment" icon="bi-person-badge">
               <dl className="emp-detail__row-list mb-0">
                 <DetailRow label="Your role" value={humanise(selectedProject.project_role)} />
+                <DetailRow label="Project code" value={selectedProject.project_code} mono />
+                <DetailRow label="Project manager" value={selectedProject.manager_name} />
+                <DetailRow label="Workflow status" value={selectedProject.status ? humanise(selectedProject.status) : (selectedProject.is_active ? 'Active' : 'Archived')} />
+                {selectedProject.progress_percent != null && (
+                  <DetailRow label="Completion" value={`${Math.round(Number(selectedProject.progress_percent || 0))}%`} />
+                )}
                 <DetailRow label="Added to project" value={formatDateTime(selectedProject.joined_at)} />
-                <DetailRow label="Status" value={selectedProject.is_active ? 'Active' : 'Archived'} />
+                <DetailRow label="Target end date" value={formatDate(selectedProject.expected_end_date || selectedProject.due_date)} />
                 <DetailRow label="Project ID" value={selectedProject.project_id} mono />
               </dl>
             </DetailSection>

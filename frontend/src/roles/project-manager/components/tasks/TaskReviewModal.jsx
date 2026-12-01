@@ -31,6 +31,8 @@ export function TaskReviewModal({ taskId, onClose }) {
   const [reviewError, setReviewError] = useState('');
   const [reviewNotice, setReviewNotice] = useState('');
   const [reviewing, setReviewing] = useState(false);
+  const [commentText, setCommentText] = useState('');
+  const [commentSubmitting, setCommentSubmitting] = useState(false);
 
   const backdropRef = useRef(null);
 
@@ -59,6 +61,19 @@ export function TaskReviewModal({ taskId, onClose }) {
   useEffect(() => {
     loadTaskDetail();
   }, [loadTaskDetail]);
+
+  useEffect(() => {
+    if (!taskId) return undefined;
+    const handleTaskEvent = (e) => {
+      const payload = e?.detail?.payload;
+      const targetId = payload?.taskId || payload?.id;
+      if (!targetId || String(targetId) === String(taskId)) {
+        loadTaskDetail();
+      }
+    };
+    window.addEventListener('ethiroli:task-event', handleTaskEvent);
+    return () => window.removeEventListener('ethiroli:task-event', handleTaskEvent);
+  }, [taskId, loadTaskDetail]);
 
   useEffect(() => {
     if (!taskId) return undefined;
@@ -94,6 +109,23 @@ export function TaskReviewModal({ taskId, onClose }) {
       setReviewError(err?.response?.data?.message || err?.message || 'Unable to submit review.');
     } finally {
       setReviewing(false);
+    }
+  };
+
+  const handleAddComment = async (e) => {
+    e.preventDefault();
+    const body = commentText.trim();
+    if (!body || commentSubmitting) return;
+    setCommentSubmitting(true);
+    setReviewError('');
+    try {
+      await managerPortalApi.addTaskComment(taskId, body);
+      setCommentText('');
+      await loadTaskDetail();
+    } catch (err) {
+      setReviewError(err?.response?.data?.message || err?.message || 'Unable to post comment.');
+    } finally {
+      setCommentSubmitting(false);
     }
   };
 
@@ -246,10 +278,10 @@ export function TaskReviewModal({ taskId, onClose }) {
                   </div>
                 )}
 
-                {comments.length > 0 && (
-                  <div>
-                    <div className="small fw-semibold mb-1">Comments ({comments.length})</div>
-                    <ul className="list-group list-group-flush">
+                <div>
+                  <div className="small fw-semibold mb-1">Comments ({comments.length})</div>
+                  {comments.length > 0 ? (
+                    <ul className="list-group list-group-flush mb-2">
                       {comments.map((c) => (
                         <li key={c.id} className="list-group-item px-0 small">
                           <strong>{c.author_name}:</strong> {c.body}{' '}
@@ -257,8 +289,27 @@ export function TaskReviewModal({ taskId, onClose }) {
                         </li>
                       ))}
                     </ul>
-                  </div>
-                )}
+                  ) : (
+                    <p className="text-secondary small mb-2">No comments yet.</p>
+                  )}
+                  <form className="d-flex gap-2" onSubmit={handleAddComment}>
+                    <input
+                      type="text"
+                      className="form-control form-control-sm"
+                      placeholder="Reply to employee…"
+                      value={commentText}
+                      onChange={(e) => setCommentText(e.target.value)}
+                      disabled={commentSubmitting}
+                    />
+                    <button
+                      type="submit"
+                      className="btn btn-sm btn-outline-primary"
+                      disabled={commentSubmitting || !commentText.trim()}
+                    >
+                      {commentSubmitting ? 'Posting…' : 'Send'}
+                    </button>
+                  </form>
+                </div>
               </section>
 
               <section className="fdm-section">

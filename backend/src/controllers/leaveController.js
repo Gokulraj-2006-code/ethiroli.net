@@ -30,7 +30,23 @@ const toDateKey = (value) => {
 
 export const listLeaves = asyncHandler(async (req, res) => {
   const user_id = ['EMPLOYEE', 'INTERN'].includes(req.user.role) ? req.user.id : req.query.user_id;
-  const list = await Leave.list({ status: req.query.status, user_id });
+  let scopeClauses = [];
+  let scopeParams = [];
+  if (req.user.role === 'HR') {
+    const [scopes] = await pool.execute(
+      'SELECT branch_id, department_id FROM manager_scopes WHERE manager_user_id = ?',
+      [req.user.id]
+    );
+    if (scopes.length > 0) {
+      scopeClauses = scopes.map((s) => {
+        scopeParams.push(s.branch_id);
+        if (s.department_id === null) return 'COALESCE(e.branch_id, i.branch_id) = ?';
+        scopeParams.push(s.department_id);
+        return '(COALESCE(e.branch_id, i.branch_id) = ? AND COALESCE(e.department_id, i.department_id) = ?)';
+      });
+    }
+  }
+  const list = await Leave.list({ status: req.query.status, user_id, scopeClauses, scopeParams, limit: 200 });
   return success(res, 200, list);
 });
 
@@ -78,12 +94,20 @@ export const applyLeave = asyncHandler(async (req, res) => {
     ip_address: req.ip || req.headers['x-forwarded-for'] || 'unknown',
     user_agent: req.headers['user-agent']
   });
-  broadcastToRole('HR', 'leave_applied', { user_id: req.user.id, name: req.user.full_name });
+  broadcastToRole('HR', 'leave_applied', { id: leaveId, user_id: req.user.id, name: req.user.full_name, leave_type, start_date, end_date, status: 'PENDING' });
   const [hrUsers] = await pool.execute("SELECT id FROM users WHERE role='HR' AND is_active=1");
   for (const u of hrUsers) {
-    await createNotification(u.id, 'LEAVE_REQUEST', 'New leave request', `${req.user.full_name} submitted a ${leave_type} leave request`, 'LEAVE', leaveId);
+    await createNotification(
+      u.id,
+      'LEAVE_REQUEST',
+      'New leave request',
+      `${decrypt(req.user.full_name) || req.user.full_name || 'An employee'} submitted a ${leave_type} leave request`,
+      'LEAVE',
+      leaveId,
+      { senderUserId: req.user.id, actionUrl: '/app/hr/leaves' }
+    );
   }
-  return success(res, 201, null, 'Leave request submitted successfully');
+  return success(res, 201, { id: leaveId }, 'Leave request submitted successfully');
 });
 
 export const updateLeaveStatus = asyncHandler(async (req, res) => {
@@ -92,13 +116,24 @@ export const updateLeaveStatus = asyncHandler(async (req, res) => {
   const leave = await Leave.findById(req.params.id);
   if (!leave) throw new NotFoundError('Leave not found');
 
+  if (req.user.role === 'HR') {
+    const [scopes] = await pool.execute(
+      'SELECT branch_id, department_id FROM manager_scopes WHERE manager_user_id = ?',
+      [req.user.id]
+    );
+    if (scopes.length > 0) {
+      const { assertManagerTargetInScope } = await import('./organizationController.js');
+      await assertManagerTargetInScope(req.user.id, leave.user_id);
+    }
+  }
+
   const VALID = ['PENDING', 'APPROVED', 'REJECTED', 'CANCELLED'];
   if (!VALID.includes(String(status).toUpperCase())) {
     throw new BadRequestError(`Invalid status. Must be one of: ${VALID.join(', ')}`);
   }
 
   const decision = String(status).toUpperCase();
-  if (!['APPROVED', 'REJECTED', 'CANCELLED', 'PENDING'].includes(decision)) throw new BadRequestError('Invalid leave decision');
+  if (!['APPROVED', 'REJECTED'].includes(decision)) throw new BadRequestError('Leave decision must be APPROVED or REJECTED');
   if (decision === 'REJECTED' && !String(reviewNote || '').trim()) throw new BadRequestError('Please provide a reason when rejecting a leave request');
   if (String(reviewNote || '').length > 500) throw new BadRequestError('Leave review reason must be 500 characters or fewer');
   const connection = await pool.getConnection();
@@ -107,13 +142,23 @@ export const updateLeaveStatus = asyncHandler(async (req, res) => {
     const [reference] = await connection.execute('SELECT user_id FROM leaves WHERE id=?', [req.params.id]);
     if (!reference.length) throw new NotFoundError('Leave not found');
     await connection.execute('SELECT id FROM users WHERE id=? FOR UPDATE', [reference[0].user_id]);
-    const [locked] = await connection.execute('SELECT id,status,start_date,end_date,user_id FROM leaves WHERE id=? FOR UPDATE', [req.params.id]);
+    const [locked] = await connection.execute('SELECT id,status,leave_type,start_date,end_date,user_id FROM leaves WHERE id=? FOR UPDATE', [req.params.id]);
     if (!locked.length) throw new NotFoundError('Leave not found');
     if (locked[0].status !== 'PENDING') throw new BadRequestError('This leave request has already been reviewed');
     if (decision === 'APPROVED') {
       const [overlaps] = await connection.execute(`SELECT id FROM leaves WHERE user_id=? AND id<>? AND status='APPROVED'
         AND start_date <= ? AND end_date >= ? LIMIT 1`, [locked[0].user_id, req.params.id, locked[0].end_date, locked[0].start_date]);
       if (overlaps.length) throw new BadRequestError('An approved leave already overlaps these dates');
+      const startKey = toDateKey(locked[0].start_date);
+      const endKey = toDateKey(locked[0].end_date);
+      const days = startKey && endKey
+        ? Math.max(1, Math.round((new Date(`${endKey}T00:00:00`) - new Date(`${startKey}T00:00:00`)) / 86400000) + 1)
+        : 1;
+      const fy = startKey ? startKey.slice(0, 4) : String(new Date().getFullYear());
+      await connection.execute(
+        'UPDATE leave_balances SET consumed = consumed + ? WHERE user_id = ? AND leave_type = ? AND financial_year = ?',
+        [days, locked[0].user_id, locked[0].leave_type, fy]
+      );
     }
     await connection.execute(`UPDATE leaves SET status=?, approved_by=?, review_note=? WHERE id=? AND status='PENDING'`,
       [decision, req.user.id, reviewNote || null, req.params.id]);
@@ -122,7 +167,7 @@ export const updateLeaveStatus = asyncHandler(async (req, res) => {
   finally { connection.release(); }
 
   if (leave) {
-    broadcastToUser(leave.user_id, 'leave_status_updated', { id: req.params.id, status });
+    broadcastToUser(leave.user_id, 'leave_status_updated', { id: req.params.id, status: decision, review_note: reviewNote || null });
   }
 
   // Post a feed row so the decision actually reaches the employee.
@@ -166,7 +211,15 @@ export const updateLeaveStatus = asyncHandler(async (req, res) => {
         review_note: reviewNote || null
       }
     });
-    await createNotification(leave.user_id, `LEAVE_${decision}`, `Leave ${decision.toLowerCase()}`, message, 'LEAVE', req.params.id);
+    await createNotification(
+      leave.user_id,
+      `LEAVE_${decision}`,
+      `Leave ${decision.toLowerCase()}`,
+      message,
+      'LEAVE',
+      req.params.id,
+      { senderUserId: req.user.id, actionUrl: '/app/employee/leave-calendar' }
+    );
   } catch (feedErr) {
     // Never fail an approval because the notification could not be written.
     console.error('Failed to record leave decision notification:', feedErr.message);
@@ -224,6 +277,9 @@ export const cancelLeave = asyncHandler(async (req, res) => {
   }
   if (!['HR', 'ADMIN', 'SUPER_ADMIN'].includes(req.user.role) && leave.status !== 'PENDING') {
     throw new ForbiddenError('Only pending leave requests may be cancelled by the requester');
+  }
+  if (leave.status === 'CANCELLED') {
+    throw new BadRequestError('This leave request is already cancelled');
   }
   await Leave.update(req.params.id, { status: 'CANCELLED' });
   await AuditLog.create({

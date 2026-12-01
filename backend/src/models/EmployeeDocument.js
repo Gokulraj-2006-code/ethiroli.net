@@ -27,15 +27,15 @@ export default class EmployeeDocument {
     const [rows] = await pool.execute(
       `SELECT ed.*, u.full_name, u.email, e.employee_code, e.department, e.designation 
        FROM employee_documents ed 
-       JOIN employees e ON ed.employee_id = e.id 
-       JOIN users u ON e.user_id = u.id 
+       LEFT JOIN employees e ON ed.employee_id = e.id 
+       LEFT JOIN users u ON COALESCE(e.user_id, ed.uploaded_by) = u.id 
        WHERE ed.id = ?`,
       [id]
     );
     return rows.length > 0 ? this.format(rows[0]) : null;
   }
 
-  static async create({ id = crypto.randomUUID(), employee_id, document_type, title, file_url, file_size_bytes = null, mime_type = null, uploaded_by, status = 'PENDING' }) {
+  static async create({ id = crypto.randomUUID(), employee_id = null, document_type, title, file_url, file_size_bytes = null, mime_type = null, uploaded_by, status = 'PENDING' }) {
     await pool.execute(
       `INSERT INTO employee_documents (id, employee_id, document_type, title, file_url, file_size_bytes, mime_type, uploaded_by, status)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
@@ -62,17 +62,18 @@ export default class EmployeeDocument {
     await pool.execute('DELETE FROM employee_documents WHERE id = ?', [id]);
   }
 
-  static async list({ employee_id, document_type, status, limit = 50, offset = 0 } = {}) {
+  static async list({ employee_id, uploaded_by, document_type, status, limit = 50, offset = 0 } = {}) {
     let query = `
       SELECT ed.*, u.full_name, u.email, e.employee_code, e.department, e.designation 
       FROM employee_documents ed 
-      JOIN employees e ON ed.employee_id = e.id 
-      JOIN users u ON e.user_id = u.id 
+      LEFT JOIN employees e ON ed.employee_id = e.id 
+      LEFT JOIN users u ON COALESCE(e.user_id, ed.uploaded_by) = u.id 
       WHERE 1=1
     `;
     const values = [];
 
     if (employee_id) { query += ' AND ed.employee_id = ?'; values.push(employee_id); }
+    if (uploaded_by) { query += ' AND ed.uploaded_by = ?'; values.push(uploaded_by); }
     if (document_type) { query += ' AND ed.document_type = ?'; values.push(document_type); }
     if (status) { query += ' AND ed.status = ?'; values.push(status); }
 
@@ -83,11 +84,12 @@ export default class EmployeeDocument {
     return rows.map(row => this.format(row));
   }
 
-  static async count({ employee_id, document_type, status } = {}) {
+  static async count({ employee_id, uploaded_by, document_type, status } = {}) {
     let query = 'SELECT COUNT(*) as total FROM employee_documents ed WHERE 1=1';
     const values = [];
 
     if (employee_id) { query += ' AND ed.employee_id = ?'; values.push(employee_id); }
+    if (uploaded_by) { query += ' AND ed.uploaded_by = ?'; values.push(uploaded_by); }
     if (document_type) { query += ' AND ed.document_type = ?'; values.push(document_type); }
     if (status) { query += ' AND ed.status = ?'; values.push(status); }
 

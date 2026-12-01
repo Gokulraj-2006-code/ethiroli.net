@@ -10,9 +10,9 @@ export const listReviews = asyncHandler(async (req, res) => {
   const { employee_id, reviewer_id, page = 1, limit = 50 } = req.query;
   const offset = (parseInt(page) - 1) * parseInt(limit);
 
-  // EMPLOYEE may only view their own reviews — ignore any supplied employee_id.
+  // EMPLOYEE / INTERN may only view their own reviews — ignore any supplied employee_id.
   let targetEmployeeId = employee_id;
-  if (req.user.role === 'EMPLOYEE') {
+  if (['EMPLOYEE', 'INTERN'].includes(req.user.role)) {
     const emp = await Employee.findByUserId(req.user.id);
     if (!emp) {
       return success(res, 200, [], 'Performance reviews retrieved', {
@@ -54,9 +54,9 @@ export const getReview = asyncHandler(async (req, res) => {
   const review = await PerformanceReview.findById(req.params.id);
   if (!review) throw new NotFoundError('Performance review not found');
 
-  // EMPLOYEE may only view their own reviews. Return 404 (not 403) to avoid
+  // EMPLOYEE / INTERN may only view their own reviews. Return 404 (not 403) to avoid
   // leaking the existence of other employees' reviews.
-  if (req.user.role === 'EMPLOYEE') {
+  if (['EMPLOYEE', 'INTERN'].includes(req.user.role)) {
     const emp = await Employee.findByUserId(req.user.id);
     if (!emp || review.employee_id !== emp.id) {
       throw new NotFoundError('Performance review not found');

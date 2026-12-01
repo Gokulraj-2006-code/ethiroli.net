@@ -7,9 +7,12 @@ import { useAppDispatch } from '../../store/hooks.js';
 import { toggleSidebar } from '../../store/slices/uiSlice.js';
 import RoleAvatar from '../components/RoleAvatar/RoleAvatar.jsx';
 import NotificationBell from '../components/NotificationBell.jsx';
+import { useTheme } from '../contexts/ThemeContext.jsx';
 
 export default function Navbar({ role, onSearchClick, onToggleFeed, unreadFeedCount = 0 }) {
   const { logout, user, activeRole } = useAuth();
+  const themeCtx = useTheme();
+  const isEmpDark = (themeCtx?.employeeTheme || 'light') === 'dark';
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const location = useLocation();
@@ -106,21 +109,52 @@ export default function Navbar({ role, onSearchClick, onToggleFeed, unreadFeedCo
         )}
 
         {/* Activity feed is not part of the CEO read-only monitoring surface. */}
-        <button
-          type="button"
-          className="portalNotificationBtn"
-          onClick={onToggleFeed || (() => navigate(`/app/${navSlug}/notifications`))}
-          title="Notifications"
-          aria-label="View notifications"
-          style={currentRole === ROLES.INTERN ? { border: 'none', background: 'transparent', fontSize: '18px', color: '#1e293b', width: '32px', height: '32px' } : undefined}
-        >
-          <i className="bi bi-bell"></i>
-          {unreadFeedCount > 0 && (
-            <span className="portalNotificationBadge">
-              {unreadFeedCount > 99 ? '99+' : unreadFeedCount}
-            </span>
-          )}
-        </button>
+        {['EMPLOYEE', 'INTERN'].includes(String(currentRole || '').toUpperCase()) ? (
+          <>
+            <button
+              type="button"
+              className="portalNotificationBtn empThemeToggleBtn"
+              onClick={() => themeCtx?.toggleEmployeeTheme?.()}
+              title={isEmpDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+              aria-label={isEmpDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+              aria-pressed={isEmpDark}
+            >
+              <i className={`bi ${isEmpDark ? 'bi-sun-fill' : 'bi-moon-stars-fill'}`} aria-hidden="true"></i>
+            </button>
+            <NotificationBell />
+            <button
+              type="button"
+              className="portalNotificationBtn"
+              onClick={onToggleFeed || (() => navigate(`/app/${navSlug}/notifications`))}
+              title="Activity Feed"
+              aria-label="View activity feed"
+              style={currentRole === ROLES.INTERN ? { border: 'none', background: 'transparent', fontSize: '18px', color: '#1e293b', width: '32px', height: '32px' } : undefined}
+            >
+              <i className="bi bi-activity"></i>
+              {unreadFeedCount > 0 && (
+                <span className="portalNotificationBadge">
+                  {unreadFeedCount > 99 ? '99+' : unreadFeedCount}
+                </span>
+              )}
+            </button>
+          </>
+        ) : (
+          <button
+            type="button"
+            className="portalNotificationBtn"
+            onClick={onToggleFeed || (() => navigate(`/app/${navSlug}/notifications`))}
+            title="Notifications"
+            aria-label="View notifications"
+            style={currentRole === ROLES.INTERN ? { border: 'none', background: 'transparent', fontSize: '18px', color: '#1e293b', width: '32px', height: '32px' } : undefined}
+          >
+            <i className="bi bi-bell"></i>
+            {unreadFeedCount > 0 && (
+              <span className="portalNotificationBadge">
+                {unreadFeedCount > 99 ? '99+' : unreadFeedCount}
+              </span>
+            )}
+          </button>
+        )}
 
           <div className="dropdown" style={{ position: 'relative' }}>
             <button

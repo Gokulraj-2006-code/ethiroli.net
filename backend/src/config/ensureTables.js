@@ -126,6 +126,11 @@ export const ensureEssentialTables = async () => {
       }
     } catch (_) {}
 
+    // Allow employee_documents.employee_id to be NULL so INTERN users (who live in `interns`, not `employees`) can upload personal documents scoped by uploaded_by.
+    try {
+      await pool.query('ALTER TABLE employee_documents MODIFY COLUMN employee_id CHAR(36) NULL');
+    } catch (_) {}
+
     // 6. In-app notification inbox.
     //    pushNotificationService.js and projectNotificationService.js both
     //    INSERT here, but no schema file ever declared the table, so every
@@ -291,7 +296,26 @@ export const ensureEssentialTables = async () => {
       ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
     `);
 
-    console.log('Essential tables (contact_messages, career_applications, candidates, contact_inquiries, contact workflow columns, users.avatar_url, users.is_intern_head, push_notifications, notifications, student_projects ownership, attendance.status LEAVE, leaves, leave_balances, hr_requests) verified/created.');
+    // 14. Ensure task feature & submission evidence columns (mirrors 030_task_feature_and_evidence.sql)
+    for (const ddl of [
+      `ALTER TABLE tasks ADD COLUMN IF NOT EXISTS feature_id VARCHAR(64) NULL DEFAULT NULL`,
+      `ALTER TABLE tasks ADD COLUMN IF NOT EXISTS feature_name VARCHAR(255) NULL DEFAULT NULL`,
+      `ALTER TABLE tasks ADD COLUMN IF NOT EXISTS expected_deliverables TEXT NULL DEFAULT NULL`,
+      `ALTER TABLE tasks ADD COLUMN IF NOT EXISTS submission_evidence JSON NULL DEFAULT NULL`
+    ]) {
+      try {
+        await pool.execute(ddl);
+      } catch (colErr) {
+        try {
+          await pool.execute(ddl.replace('ADD COLUMN IF NOT EXISTS', 'ADD COLUMN'));
+        } catch (_) {}
+      }
+    }
+    try {
+      await pool.execute('CREATE INDEX idx_tasks_feature_id ON tasks (feature_id)');
+    } catch (_) {}
+
+    console.log('Essential tables (contact_messages, career_applications, candidates, contact_inquiries, contact workflow columns, users.avatar_url, users.is_intern_head, push_notifications, notifications, student_projects ownership, attendance.status LEAVE, leaves, leave_balances, hr_requests, tasks feature/evidence) verified/created.');
 
   } catch (err) {
     console.warn('Warning checking essential tables on startup:', err.message);

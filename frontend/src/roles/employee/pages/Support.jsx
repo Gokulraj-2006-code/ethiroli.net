@@ -9,6 +9,8 @@ export default function Support() {
   const [error, setError] = useState(null);
   const [showModal, setShowModal] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [formError, setFormError] = useState('');
+  const [successMsg, setSuccessMsg] = useState('');
 
   const [formData, setFormData] = useState({
     category: 'IT_SUPPORT',
@@ -37,15 +39,18 @@ export default function Support() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (submitting) return;
     setSubmitting(true);
-    setError(null);
+    setFormError('');
+    setSuccessMsg('');
     try {
       await employeePortalApi.createSupportTicket(formData);
       setShowModal(false);
       setFormData({ category: 'IT_SUPPORT', priority: 'MEDIUM', subject: '', description: '' });
+      setSuccessMsg('Support ticket submitted successfully.');
       await loadTickets();
     } catch (err) {
-      setError(err.message || 'Failed to submit support ticket');
+      setFormError(err.response?.data?.message || err.message || 'Failed to submit support ticket');
     } finally {
       setSubmitting(false);
     }
@@ -85,12 +90,23 @@ export default function Support() {
       error={error}
       onRetry={loadTickets}
     >
+      {successMsg && (
+        <div className="alert alert-success alert-dismissible fade show d-flex align-items-center mb-3" role="status">
+          <i className="bi bi-check-circle-fill me-2 fs-5"></i>
+          <div>{successMsg}</div>
+          <button type="button" className="btn-close" onClick={() => setSuccessMsg('')}></button>
+        </div>
+      )}
+
       <div className="d-flex justify-content-between align-items-center mb-2">
         <div>
           <h5 className="mb-0 fw-bold">My Support Tickets</h5>
           <small className="text-muted">Track resolutions and support ticket status</small>
         </div>
-        <button className="btn btn-primary d-flex align-items-center gap-2" onClick={() => setShowModal(true)}>
+        <button
+          className="btn btn-primary d-flex align-items-center gap-2"
+          onClick={() => { setFormError(''); setShowModal(true); }}
+        >
           <i className="bi bi-plus-circle"></i>
           <span>Create Ticket</span>
         </button>
@@ -151,10 +167,16 @@ export default function Support() {
             <div className="modal-content border-0 shadow">
               <div className="modal-header">
                 <h5 className="modal-title fw-bold">Open Support Ticket</h5>
-                <button type="button" className="btn-close" onClick={() => setShowModal(false)}></button>
+                <button type="button" className="btn-close" onClick={() => { setFormError(''); setShowModal(false); }} disabled={submitting}></button>
               </div>
               <form onSubmit={handleSubmit}>
                 <div className="modal-body">
+                  {formError && (
+                    <div className="alert alert-danger d-flex align-items-center mb-3" role="alert">
+                      <i className="bi bi-exclamation-triangle-fill me-2"></i>
+                      <div>{formError}</div>
+                    </div>
+                  )}
                   <div className="mb-3">
                     <label className="form-label fw-semibold">Category</label>
                     <select

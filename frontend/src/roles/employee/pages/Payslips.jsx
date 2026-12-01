@@ -1,10 +1,14 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import AdminPage from '../../../common/components/AdminPage/AdminPage.jsx';
 import employeePortalApi from '../../../services/api/employeePortalApi.js';
+import axiosInstance from '../../../services/api/axiosInstance.js';
 import { EmptyState } from '../components/StatCard.jsx';
 
 export default function Payslips() {
+  const [tab, setTab] = useState('payslips');
   const [payslips, setPayslips] = useState([]);
+  const [salary, setSalary] = useState(null);
+  const [extraDuty, setExtraDuty] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [selectedSlip, setSelectedSlip] = useState(null);
@@ -13,11 +17,23 @@ export default function Payslips() {
     setLoading(true);
     setError(null);
     try {
-      const res = await employeePortalApi.getMyPayslips();
-      const list = res?.data || (Array.isArray(res) ? res : []);
-      setPayslips(list);
+      const [slipsRes, salRes, extraRes] = await Promise.allSettled([
+        employeePortalApi.getMyPayslips(),
+        axiosInstance.get('/v1/earnings/salary'),
+        axiosInstance.get('/v1/earnings/extra-duty'),
+      ]);
+      if (slipsRes.status === 'rejected' && salRes.status === 'rejected') {
+        throw slipsRes.reason;
+      }
+      const list = slipsRes.status === 'fulfilled'
+        ? (slipsRes.value?.data || (Array.isArray(slipsRes.value) ? slipsRes.value : []))
+        : [];
+      setPayslips(Array.isArray(list) ? list : []);
+      setSalary(salRes.status === 'fulfilled' ? (salRes.value?.data?.data ?? salRes.value?.data ?? null) : null);
+      const extraList = extraRes.status === 'fulfilled' ? (extraRes.value?.data?.data ?? extraRes.value?.data ?? []) : [];
+      setExtraDuty(Array.isArray(extraList) ? extraList : []);
     } catch (err) {
-      setError(err.message || 'Failed to load payslips');
+      setError(err.response?.data?.message || err.message || 'Failed to load payslips');
     } finally {
       setLoading(false);
     }
@@ -58,14 +74,99 @@ export default function Payslips() {
     }
   };
 
+  const totalExtra = extraDuty.reduce((sum, item) => sum + Number(item.amount || 0), 0);
+
   return (
     <AdminPage
-      title="Salary & Payslips"
-      subtitle="View your itemized compensation statements, tax withholdings, and salary credits"
+      title="Payslips & Salary"
+      subtitle="View your salary structure, extra-duty payments, and monthly compensation statements"
       loading={loading}
       error={error}
       onRetry={fetchPayslips}
+      actions={
+        <div className="btn-group" role="tablist" aria-label="Payslips and Salary sections">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={tab === 'payslips'}
+            className={`btn btn-sm ${tab === 'payslips' ? 'btn-dark' : 'btn-outline-secondary'}`}
+            onClick={() => setTab('payslips')}
+          >
+            Payslips ({payslips.length})
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={tab === 'salary'}
+            className={`btn btn-sm ${tab === 'salary' ? 'btn-dark' : 'btn-outline-secondary'}`}
+            onClick={() => setTab('salary')}
+          >
+            Salary &amp; Extra-Duty
+          </button>
+        </div>
+      }
     >
+      {tab === 'salary' ? (
+        <div className="card shadow-sm border-0">
+          <div className="card-header bg-white py-3">
+            <h6 className="mb-0 fw-bold">Salary Configuration &amp; Extra-Duty Payments</h6>
+          </div>
+          <div className="card-body">
+            {salary ? (
+              <div className="row g-3 mb-3">
+                <div className="col-sm-4">
+                  <div className="p-3 bg-light rounded-3">
+                    <small className="text-muted d-block">Monthly Salary</small>
+                    <strong className="fs-5 text-dark">₹{Number(salary.monthly_salary || 0).toLocaleString()}</strong>
+                  </div>
+                </div>
+                <div className="col-sm-4">
+                  <div className="p-3 bg-light rounded-3">
+                    <small className="text-muted d-block">Stipend</small>
+                    <strong className="fs-5 text-dark">₹{Number(salary.stipend || 0).toLocaleString()}</strong>
+                  </div>
+                </div>
+                <div className="col-sm-4">
+                  <div className="p-3 bg-light rounded-3">
+                    <small className="text-muted d-block">Extra-Duty Total</small>
+                    <strong className="fs-5 text-success">₹{totalExtra.toLocaleString()}</strong>
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <p className="text-muted small mb-3">No salary configuration on record yet. Contact HR for details.</p>
+            )}
+            <div className="table-responsive">
+              <table className="table table-hover align-middle mb-0">
+                <thead className="table-light text-muted small text-uppercase">
+                  <tr>
+                    <th>Work Date</th>
+                    <th>Hours</th>
+                    <th>Amount</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {extraDuty.length === 0 ? (
+                    <tr>
+                      <td colSpan="4"><EmptyState icon="bi-cash-coin" text="No extra-duty payment records yet." compact /></td>
+                    </tr>
+                  ) : (
+                    extraDuty.map((item) => (
+                      <tr key={item.id}>
+                        <td>{item.work_date ? String(item.work_date).slice(0, 10) : '—'}</td>
+                        <td>{item.hours}</td>
+                        <td>₹{Number(item.amount || 0).toLocaleString()}</td>
+                        <td><span className="badge bg-light text-dark border">{item.status}</span></td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      ) : (
       <div className="card shadow-sm border-0">
         <div className="card-header bg-white py-3 d-flex justify-content-between align-items-center">
           <h6 className="mb-0 fw-bold">Issued Compensation Statements</h6>
@@ -121,6 +222,7 @@ export default function Payslips() {
           </table>
         </div>
       </div>
+      )}
 
       {/* Payslip Detail Modal */}
       {selectedSlip && (

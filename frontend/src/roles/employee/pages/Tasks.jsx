@@ -1,6 +1,8 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
 import AdminPage from '../../../common/components/AdminPage/AdminPage.jsx';
 import employeePortalApi from '../../../services/api/employeePortalApi.js';
+import companyProjectApi from '../../../services/api/companyProjectApi.js';
 import { EmptyState } from '../components/StatCard.jsx';
 import DetailModal, { DetailBodyText, DetailRow, DetailSection, DetailBadge } from '../components/DetailModal.jsx';
 
@@ -197,7 +199,10 @@ function ProgressControl({ task, value, saving, onDraftChange, onSave }) {
 }
 
 export default function Tasks() {
+  const { id: routeTaskId } = useParams();
+  const navigate = useNavigate();
   const [tasks, setTasks] = useState([]);
+  const [projects, setProjects] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [updateError, setUpdateError] = useState('');
@@ -230,9 +235,32 @@ export default function Tasks() {
     if (!silent) setLoading(true);
     setError(null);
     try {
-      const res = await employeePortalApi.getTasks();
-      const list = Array.isArray(res?.data) ? res.data : (Array.isArray(res) ? res : []);
+      const [res, memberProjRes, companyProjRes] = await Promise.allSettled([
+        employeePortalApi.getTasks(),
+        employeePortalApi.getMyProjects(),
+        companyProjectApi.listProjects(),
+      ]);
+      if (res.status === 'rejected') throw res.reason;
+      const list = Array.isArray(res.value?.data) ? res.value.data : (Array.isArray(res.value) ? res.value : []);
       setTasks(list);
+
+      const projById = new Map();
+      const memberList = memberProjRes.status === 'fulfilled'
+        ? (memberProjRes.value?.data || (Array.isArray(memberProjRes.value) ? memberProjRes.value : []))
+        : [];
+      for (const p of Array.isArray(memberList) ? memberList : []) {
+        const key = p.project_id || p.id;
+        if (key) projById.set(key, { ...p, id: key });
+      }
+      const companyList = companyProjRes.status === 'fulfilled' && Array.isArray(companyProjRes.value)
+        ? companyProjRes.value
+        : [];
+      for (const p of companyList) {
+        const key = p.id || p.project_id;
+        if (key) projById.set(key, { ...(projById.get(key) || {}), ...p, id: key });
+      }
+      setProjects(Array.from(projById.values()));
+
       if (syncTaskId) {
         setSelectedTask((prev) => (
           prev && prev.id === syncTaskId
@@ -250,6 +278,37 @@ export default function Tasks() {
   useEffect(() => {
     fetchTasks();
   }, [fetchTasks]);
+
+  useEffect(() => {
+    const handleTaskEvent = (e) => {
+      const { event, payload } = e?.detail || {};
+      if (!event || !payload) return;
+      const syncId = selectedTask?.id || routeTaskId || null;
+      fetchTasks(syncId, true);
+      const label = payload.description ? `“${payload.description}”` : 'your task';
+      if (event === 'task_assigned') {
+        showSuccess(`New task assigned: ${label}`);
+      } else if (event === 'task_approved') {
+        showSuccess(`Task approved by manager: ${label}`);
+      } else if (event === 'task_rejected') {
+        setSuccessMsg('');
+        setUpdateError(
+          payload.review_note
+            ? `Correction requested on ${label}: ${payload.review_note}`
+            : `Correction requested on ${label}.`
+        );
+      }
+    };
+    const handleReconnect = () => {
+      fetchTasks(selectedTask?.id || routeTaskId || null, true);
+    };
+    window.addEventListener('ethiroli:task-event', handleTaskEvent);
+    window.addEventListener('ethiroli:socket-reconnected', handleReconnect);
+    return () => {
+      window.removeEventListener('ethiroli:task-event', handleTaskEvent);
+      window.removeEventListener('ethiroli:socket-reconnected', handleReconnect);
+    };
+  }, [fetchTasks, selectedTask?.id, routeTaskId]);
 
   const showSuccess = (message) => {
     setUpdateError('');
@@ -417,7 +476,22 @@ export default function Tasks() {
     setDetailHistory([]);
     setDetailComments([]);
     setDetailAttachments([]);
-  }, []);
+    if (routeTaskId) {
+      navigate('/app/employee/tasks', { replace: true });
+    }
+  }, [routeTaskId, navigate]);
+
+  useEffect(() => {
+    if (!routeTaskId || loading) return;
+    const matched = tasks.find((task) => String(task.id) === String(routeTaskId));
+    if (matched) {
+      openDetails(matched);
+      setUpdateError('');
+    } else if (!error) {
+      setSelectedTask(null);
+      setUpdateError('The requested task could not be found or is not assigned to you.');
+    }
+  }, [routeTaskId, tasks, loading, error, openDetails]);
 
   const handleAddComment = async (e) => {
     e.preventDefault();
@@ -571,6 +645,22 @@ export default function Tasks() {
           <i className="bi bi-check-circle-fill me-2 fs-5"></i>
           <div>{successMsg}</div>
           <button type="button" className="btn-close" onClick={() => setSuccessMsg('')}></button>
+        </div>
+      )}
+
+      {projects.length > 0 && (
+        <div className="card shadow-sm border-0 mb-3">
+          <div className="card-body py-2 px-3 d-flex align-items-center flex-wrap gap-2">
+            <span className="text-muted small fw-semibold me-1">
+              <i className="bi bi-kanban me-1" aria-hidden="true"></i>Assigned Projects:
+            </span>
+            {projects.map((proj) => (
+              <span key={proj.id} className="badge bg-light text-dark border fw-normal px-2 py-1">
+                {proj.project_code ? `${proj.project_code} · ` : ''}{proj.name}
+                {proj.progress_percent != null ? ` (${Math.round(Number(proj.progress_percent || 0))}%)` : ''}
+              </span>
+            ))}
+          </div>
         </div>
       )}
 

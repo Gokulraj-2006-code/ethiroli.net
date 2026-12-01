@@ -59,6 +59,23 @@ function mapOrgPerson(row) {
   };
 }
 
+function mapAssignablePerson(row) {
+  return {
+    id: row.id,
+    profileId: null,
+    employeeCode: '—',
+    name: row.full_name || row.email || 'Team member',
+    email: row.email || '',
+    designation: row.designation || row.role || 'Employee',
+    department: row.department || 'General',
+    branchName: '—',
+    branchId: row.branch_id || null,
+    employmentType: row.role === 'INTERN' ? 'Intern' : 'Employee',
+    role: row.role,
+    status: 'Active',
+  };
+}
+
 export function ManagerPortalProvider({ children }) {
   const [projects, setProjects] = useState([]);
   const [tasks, setTasks] = useState([]);
@@ -71,13 +88,27 @@ export function ManagerPortalProvider({ children }) {
     if (!silent) setLoading(true);
     setError('');
     try {
-      const [projectRows, directoryRows, taskRows] = await Promise.all([
+      const [projectRows, directoryRows, assignableRows, taskRows] = await Promise.all([
         managerPortalApi.getCompanyProjects(),
-        managerPortalApi.getOrgDirectory(),
+        managerPortalApi.getOrgDirectory().catch(() => []),
+        managerPortalApi.getAssignableStaff().catch(() => []),
         managerPortalApi.getTasks(),
       ]);
       setProjects((Array.isArray(projectRows) ? projectRows : []).map(mapBackendProject));
-      setMembers((Array.isArray(directoryRows) ? directoryRows : []).map(mapOrgPerson));
+      const dirList = Array.isArray(directoryRows) ? directoryRows : [];
+      const staffList = Array.isArray(assignableRows) ? assignableRows : [];
+      const mergedById = new Map();
+      for (const s of staffList) {
+        const mapped = mapAssignablePerson(s);
+        if (mapped.id) mergedById.set(mapped.id, mapped);
+      }
+      for (const d of dirList) {
+        const mapped = mapOrgPerson(d);
+        if (mapped.id) {
+          mergedById.set(mapped.id, { ...(mergedById.get(mapped.id) || {}), ...mapped });
+        }
+      }
+      setMembers(Array.from(mergedById.values()));
       setTasks(Array.isArray(taskRows) ? taskRows : []);
     } catch (err) {
       setError(err?.response?.data?.message || err?.message || 'Unable to load Manager Portal data.');
@@ -88,6 +119,18 @@ export function ManagerPortalProvider({ children }) {
 
   useEffect(() => {
     refreshPortalData();
+  }, [refreshPortalData]);
+
+  useEffect(() => {
+    const handleRealtimeRefresh = () => {
+      refreshPortalData(true);
+    };
+    window.addEventListener('ethiroli:task-event', handleRealtimeRefresh);
+    window.addEventListener('ethiroli:socket-reconnected', handleRealtimeRefresh);
+    return () => {
+      window.removeEventListener('ethiroli:task-event', handleRealtimeRefresh);
+      window.removeEventListener('ethiroli:socket-reconnected', handleRealtimeRefresh);
+    };
   }, [refreshPortalData]);
 
   // Map backend tasks to the feature-like shape expected by analytics/workload helpers
