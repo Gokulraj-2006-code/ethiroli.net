@@ -194,6 +194,7 @@ export const ROLE_NAVIGATION = Object.freeze({
   ],
   SALES: [
     { label: 'Dashboard', path: '/app/sales/dashboard', icon: 'dashboard' },
+    { label: 'Accountance', path: '/app/sales/accountance', icon: 'cash-coin' },
     { label: 'CRM Contacts', path: '/app/sales/contacts', icon: 'contact_mail' },
     { label: 'Opportunities', path: '/app/sales/opportunities', icon: 'trending_up' },
     { label: 'Deals', path: '/app/sales/deals', icon: 'deal' },

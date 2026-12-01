@@ -100,6 +100,7 @@ export const ROLE_NAVIGATION = Object.freeze({
   [ROLES.SALES]: [
     { label: 'Dashboard', path: '/app/sales/dashboard', icon: 'dashboard' },
     { label: 'Budget', path: '/app/sales/budget', icon: 'wallet2' },
+    { label: 'Accountance', path: '/app/sales/accountance', icon: 'cash-coin' },
     { label: 'Client Orders', path: '/app/sales/client-orders', icon: 'clipboard2' },
     {
       label: 'Projects',
@@ -215,6 +216,7 @@ export const getNavigationForRole = (role) => {
   if (normalized === 'SALES') return [
     { label: 'Dashboard', path: '/app/sales/dashboard', icon: 'dashboard' },
     { label: 'Budget', path: '/app/sales/budget', icon: 'wallet2' },
+    { label: 'Accountance', path: '/app/sales/accountance', icon: 'cash-coin' },
     { label: 'Client Orders', path: '/app/sales/client-orders', icon: 'clipboard2' },
     { label: 'Company Projects', path: '/app/sales/projects', icon: 'folder2' },
     { label: 'Project Expenses', path: '/app/sales/expenses', icon: 'receipt' },

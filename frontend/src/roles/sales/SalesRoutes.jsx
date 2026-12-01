@@ -12,6 +12,7 @@ const Expenses = lazy(() => import('./pages/Expenses.jsx'));
 const ToDos = lazy(() => import('./pages/ToDos.jsx'));
 const Notifications = lazy(() => import('./pages/Notifications.jsx'));
 const Profile = lazy(() => import('./pages/Profile.jsx'));
+const Accountance = lazy(() => import('./pages/Accountance.jsx'));
 
 export default function SalesRoutes() {
   return (
@@ -25,6 +26,8 @@ export default function SalesRoutes() {
           <Route path="projects" element={<Projects />} />
           <Route path="projects/:id" element={<ProjectDetail />} />
           <Route path="expenses" element={<Expenses />} />
+          <Route path="accountance" element={<Accountance />} />
+          <Route path="accounting" element={<Accountance />} />
           <Route path="todos" element={<ToDos />} />
           <Route path="notifications" element={<Notifications />} />
           <Route path="profile" element={<Profile />} />
