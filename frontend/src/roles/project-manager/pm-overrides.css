@@ -139,9 +139,17 @@ body,
   color: #f1f5f9 !important;
 }
 
-:root[data-theme="dark"] .bg-light {
+:root[data-theme="dark"] .bg-light,
+:root[data-theme="dark"] .bg-white {
   background-color: #182b49 !important;
   color: #f1f5f9 !important;
+}
+
+:root[data-theme="dark"] .table-light,
+:root[data-theme="dark"] .table-light th {
+  background-color: #182b49 !important;
+  color: #cbd5e1 !important;
+  border-color: #294168 !important;
 }
 
 :root[data-theme="dark"] .text-dark {

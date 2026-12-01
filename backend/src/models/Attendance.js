@@ -225,19 +225,25 @@ export default class Attendance {
     await pool.execute('DELETE FROM attendance WHERE id = ?', [id]);
   }
 
-  static async list({ user_id, role, start_date, end_date, limit = 50, offset = 0 } = {}) {
+  static async list({ user_id, role, branch_id, department, start_date, end_date, limit = 50, offset = 0 } = {}) {
     let query = `
       SELECT a.*, DATE_FORMAT(a.date, '%Y-%m-%d') AS work_date,
-             u.full_name, u.email, u.role as user_role, e.department, e.employee_code
+             u.full_name, u.email, u.role as user_role,
+             COALESCE(d.department_name, e.department) AS department,
+             e.department_id, e.branch_id, b.name AS branch_name, e.employee_code
       FROM attendance a
       JOIN users u ON a.user_id = u.id
       LEFT JOIN employees e ON a.user_id = e.user_id
+      LEFT JOIN branches b ON b.id = e.branch_id
+      LEFT JOIN departments d ON d.department_id = e.department_id
       WHERE 1=1
     `;
     const values = [];
 
     if (user_id) { query += ' AND a.user_id = ?'; values.push(user_id); }
     if (role) { query += ' AND u.role = ?'; values.push(role); }
+    if (branch_id) { query += ' AND e.branch_id = ?'; values.push(branch_id); }
+    if (department) { query += ' AND COALESCE(d.department_name, e.department) = ?'; values.push(department); }
     if (start_date && end_date) { query += ' AND a.date BETWEEN ? AND ?'; values.push(start_date, end_date); }
 
     query += ' ORDER BY a.date DESC, a.check_in_time DESC LIMIT ? OFFSET ?';
@@ -247,17 +253,21 @@ export default class Attendance {
     return rows.map(row => this.format(row));
   }
 
-  static async count({ user_id, role, start_date, end_date } = {}) {
+  static async count({ user_id, role, branch_id, department, start_date, end_date } = {}) {
     let query = `
       SELECT COUNT(*) as total 
       FROM attendance a
       JOIN users u ON a.user_id = u.id
+      LEFT JOIN employees e ON a.user_id = e.user_id
+      LEFT JOIN departments d ON d.department_id = e.department_id
       WHERE 1=1
     `;
     const values = [];
 
     if (user_id) { query += ' AND a.user_id = ?'; values.push(user_id); }
     if (role) { query += ' AND u.role = ?'; values.push(role); }
+    if (branch_id) { query += ' AND e.branch_id = ?'; values.push(branch_id); }
+    if (department) { query += ' AND COALESCE(d.department_name, e.department) = ?'; values.push(department); }
     if (start_date && end_date) { query += ' AND a.date BETWEEN ? AND ?'; values.push(start_date, end_date); }
 
     const [rows] = await pool.execute(query, values);
