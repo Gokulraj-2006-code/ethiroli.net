@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import AdminPage from '../../../common/components/AdminPage/AdminPage.jsx';
 import salesPortalApi, { salesErrorMessage } from '../../../services/api/salesPortalApi.js';
-import { EmptyState } from '../components/SalesUi.jsx';
+import { EmptyState, StatusBadge } from '../components/SalesUi.jsx';
 import { asArray, formatDate, formatMoney, labelize, progressPercent } from '../utils/salesFormat.js';
 
 const Stat = ({ label, value, tone = '' }) => (
@@ -34,6 +34,11 @@ export default function Budget() {
   const configured = Boolean(budget?.configured);
   const currency = budget?.currency;
   const money = (value) => (configured ? formatMoney(value, currency) : '—');
+  const annualBudget = budget?.annual_budget || (budget?.fiscal_year || budget?.total_budget ? budget : null);
+  const hasAnnualBudget = Boolean(annualBudget && (annualBudget.id || annualBudget.fiscal_year || annualBudget.total_amount || annualBudget.total_budget));
+  const annualCurrency = annualBudget?.currency || currency;
+  const annualTotal = Number(annualBudget?.total_amount ?? annualBudget?.total_budget ?? budget?.total_budget ?? 0);
+  const annualStatus = annualBudget?.status || budget?.status || (hasAnnualBudget ? 'APPROVED' : null);
   const allocations = asArray(budget?.allocations);
   const usage = configured && Number(budget?.allocated) > 0
     ? (Math.max(Number(budget?.committed) || 0, Number(budget?.spent) || 0) / Number(budget.allocated)) * 100
@@ -47,6 +52,28 @@ export default function Budget() {
       error={error}
       onRetry={load}
     >
+      <div className="card border-0 shadow-sm mb-3">
+        <div className="card-header bg-white d-flex justify-content-between align-items-center flex-wrap gap-2">
+          <div>
+            <h6 className="sales-section-title mb-0">Annual budget</h6>
+            <small className="text-muted">Connected to the CEO panel annual budget record</small>
+          </div>
+          {hasAnnualBudget ? <StatusBadge status={annualStatus || 'APPROVED'} /> : null}
+        </div>
+        <div className="card-body">
+          {hasAnnualBudget ? (
+            <div className="row g-3">
+              <div className="col-12 col-sm-6 col-lg-3"><Stat label="Annual budget" value={formatMoney(annualTotal, annualCurrency)} tone="sales-stat--accent" /></div>
+              <div className="col-12 col-sm-6 col-lg-3"><Stat label="Fiscal year" value={`FY ${annualBudget.fiscal_year || budget?.fiscal_year || '—'}`} tone="sales-stat--info" /></div>
+              <div className="col-12 col-sm-6 col-lg-3"><Stat label="Status" value={labelize(annualStatus || 'APPROVED')} /></div>
+              <div className="col-12 col-sm-6 col-lg-3"><Stat label="Budget ID" value={annualBudget.id || budget?.annual_budget_id || '—'} /></div>
+            </div>
+          ) : (
+            <EmptyState icon="bi-wallet2" title="No annual budget" message="Create and approve an annual budget in the CEO panel Annual budgets page." />
+          )}
+        </div>
+      </div>
+
       {!configured ? (
         <div className="card border-0 shadow-sm">
           <EmptyState
@@ -105,12 +132,6 @@ export default function Budget() {
               </div>
             )}
           </div>
-
-          {budget.total_budget !== undefined && (
-            <p className="small text-muted mt-3 mb-0">
-              Annual budget: {formatMoney(budget.total_budget, currency)} · {labelize(budget.status || 'APPROVED')}
-            </p>
-          )}
         </>
       )}
     </AdminPage>

@@ -6,6 +6,29 @@ export const BUDGET_PANELS = ['SALES'];
 
 const num = (value) => Number(value || 0);
 
+const mapAnnualBudget = (row) => row ? {
+  id: row.id,
+  fiscal_year: row.fiscal_year,
+  total_amount: num(row.total_amount),
+  total_budget: num(row.total_amount),
+  currency: row.currency,
+  status: row.status,
+  description: row.description || null,
+  created_at: row.created_at,
+  approved_at: row.approved_at || null
+} : null;
+
+/** Latest CEO/admin annual budget record; used for display and connection. */
+export const getAnnualBudgetSnapshot = async (connection = pool) => {
+  const [rows] = await connection.execute(
+    `SELECT * FROM annual_budgets
+      ORDER BY CASE WHEN status = 'APPROVED' THEN 0 ELSE 1 END,
+               fiscal_year DESC, created_at DESC, id DESC
+      LIMIT 1`
+  );
+  return mapAnnualBudget(rows[0]);
+};
+
 /**
  * The approved budget that currently funds the Sales panel, with real usage
  * figures. `committed` is the sum of estimated costs on live company projects,
@@ -80,6 +103,8 @@ export const getSalesBudget = async (connection = pool, { forUpdate = false, exc
     // it, so the larger of the two is the amount of the allocation already in
     // use. This prevents both double counting and concurrent overspend.
     available: allocated - Math.max(committed, spent),
+    annual_budget: mapAnnualBudget(budget),
+    annual_budget_id: budget.id,
     configured: true,
     allocations: allocationRows,
     latest_allocation_date: allocationRows[0]?.allocation_date || null
@@ -106,4 +131,4 @@ export const assertSalesBudgetAvailable = async (amount, connection = pool, excl
   return budget;
 };
 
-export default { SALES_PANEL, BUDGET_PANELS, getSalesBudget, assertSalesBudgetAvailable };
+export default { SALES_PANEL, BUDGET_PANELS, getSalesBudget, getAnnualBudgetSnapshot, assertSalesBudgetAvailable };

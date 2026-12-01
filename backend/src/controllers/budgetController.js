@@ -4,7 +4,7 @@ import AuditLog from '../models/AuditLog.js';
 import { asyncHandler } from '../middleware/errorHandler.js';
 import { success } from '../utils/response.js';
 import { ConflictError, NotFoundError, ValidationError } from '../utils/errors.js';
-import { getSalesBudget, SALES_PANEL } from '../services/budgetService.js';
+import { getAnnualBudgetSnapshot, getSalesBudget, SALES_PANEL } from '../services/budgetService.js';
 
 const number = (value, label) => {
   const parsed = Number(value);
@@ -242,9 +242,17 @@ export const listBudgetHistory = asyncHandler(async (req, res) => {
 
 export const salesBudget = asyncHandler(async (req, res) => {
   const budget = await getSalesBudget();
-  return success(res, 200, budget || {
-    fiscal_year: null,
-    total_budget: 0,
+  if (budget) return success(res, 200, budget);
+
+  const annualBudget = await getAnnualBudgetSnapshot();
+  return success(res, 200, {
+    id: annualBudget?.id || null,
+    fiscal_year: annualBudget?.fiscal_year || null,
+    currency: annualBudget?.currency || null,
+    status: annualBudget?.status || null,
+    total_budget: annualBudget?.total_budget || 0,
+    annual_budget: annualBudget,
+    annual_budget_id: annualBudget?.id || null,
     allocated: 0,
     committed: 0,
     spent: 0,
