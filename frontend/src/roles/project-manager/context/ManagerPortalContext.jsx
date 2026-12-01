@@ -29,6 +29,7 @@ function mapBackendProject(row) {
     id: row.id,
     name: row.name || 'Untitled Project',
     description: row.description || '',
+    clientName: row.client_name || row.client_record_name || '',
     manager: row.manager_name || 'Assigned Manager',
     startDate: row.start_date ? String(row.start_date).slice(0, 10) : '',
     dueDate: (row.expected_end_date || row.due_date)
@@ -37,6 +38,8 @@ function mapBackendProject(row) {
     priority: PRIORITY_LABEL_MAP[String(row.priority || 'MEDIUM').toUpperCase()] || 'Medium',
     status: PROJECT_STATUS_MAP[String(row.status || 'ACTIVE').toUpperCase()] || 'In Progress',
     progress: Math.round(Number(row.progress_percent ?? 0)),
+    moduleCount: Number(row.module_count ?? 0),
+    assignedEmployeeCount: Number(row.assigned_employee_count ?? 0),
     raw: row,
   };
 }
@@ -135,6 +138,12 @@ export function ManagerPortalProvider({ children }) {
     return result;
   };
 
+  const createProject = async (payload) => {
+    const result = await managerPortalApi.createCompanyProject(payload);
+    await refreshPortalData(true);
+    return result;
+  };
+
   const approveTask = async (id, payload) => {
     const result = await managerPortalApi.approveTask(id, payload);
     await refreshPortalData(true);
@@ -166,6 +175,7 @@ export function ManagerPortalProvider({ children }) {
         loading,
         error,
         refreshPortalData,
+        createProject,
         createTask,
         approveTask,
         rejectTask,

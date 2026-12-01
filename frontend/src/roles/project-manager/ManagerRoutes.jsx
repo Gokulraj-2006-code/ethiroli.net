@@ -8,6 +8,7 @@ const ManagerPortalDashboard = lazy(() => import('./pages/DashboardPage.jsx'));
 const ManagerWorkspace = lazy(() => import('./pages/Workspace.jsx'));
 const ManagerCompanyProjects = lazy(() => import('./pages/CompanyProjects.jsx'));
 const ManagerPortalProjects = lazy(() => import('./pages/PortalProjects.jsx'));
+const ProjectWorkspacePage = lazy(() => import('./pages/ProjectWorkspacePage.jsx'));
 const ManagerPortalModules = lazy(() => import('./pages/ProjectModulesPage.jsx'));
 const ManagerPortalFeatures = lazy(() => import('./pages/ProjectFeaturesPage.jsx'));
 const ManagerPortalTeam = lazy(() => import('./pages/TeamMembersPage.jsx'));
@@ -31,6 +32,7 @@ export default function ManagerRoutes() {
           <Route path="workspace" element={<ManagerWorkspace />} />
           <Route path="projects" element={<ManagerCompanyProjects />} />
           <Route path="portal-projects" element={<ManagerPortalProjects />} />
+          <Route path="projects/:projectId" element={<ProjectWorkspacePage />} />
           <Route path="portal-projects/:projectId/modules" element={<ManagerPortalModules />} />
           <Route path="portal-projects/:projectId/features" element={<ManagerPortalFeatures />} />
           <Route path="portal-team" element={<ManagerPortalTeam />} />

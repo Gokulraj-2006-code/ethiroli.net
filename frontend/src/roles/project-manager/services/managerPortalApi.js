@@ -25,6 +25,75 @@ export const managerPortalApi = {
     return unwrap(res) || [];
   },
 
+  createCompanyProject: async (payload) => {
+    const res = await axiosInstance.post('/v1/company-projects', payload);
+    return unwrap(res);
+  },
+
+  getCompanyProject: async (projectId) => {
+    const res = await axiosInstance.get(`/v1/company-projects/${encodeURIComponent(projectId)}`);
+    return unwrap(res);
+  },
+
+  getProjectActivity: async (projectId) => {
+    const res = await axiosInstance.get(`/v1/company-projects/${encodeURIComponent(projectId)}/activity`);
+    return unwrap(res) || [];
+  },
+
+  getProjectTasks: async (projectId) => {
+    const res = await axiosInstance.get(`/v1/company-projects/${encodeURIComponent(projectId)}/tasks`);
+    return unwrap(res) || [];
+  },
+
+  getProjectModules: async (projectId) => {
+    const res = await axiosInstance.get(`/v1/company-projects/${encodeURIComponent(projectId)}/modules`);
+    return unwrap(res) || [];
+  },
+
+  createProjectModule: async (projectId, payload) => {
+    const res = await axiosInstance.post(`/v1/company-projects/${encodeURIComponent(projectId)}/modules`, payload);
+    return unwrap(res);
+  },
+
+  updateProjectModule: async (projectId, moduleId, payload) => {
+    const res = await axiosInstance.put(
+      `/v1/company-projects/${encodeURIComponent(projectId)}/modules/${encodeURIComponent(moduleId)}`,
+      payload
+    );
+    return unwrap(res);
+  },
+
+  assignProjectModule: async (projectId, moduleId, payload) => {
+    const res = await axiosInstance.post(
+      `/v1/company-projects/${encodeURIComponent(projectId)}/modules/${encodeURIComponent(moduleId)}/assign`,
+      payload
+    );
+    return unwrap(res);
+  },
+
+  getProjectFeatures: async (projectId, moduleId) => {
+    const res = await axiosInstance.get(`/v1/company-projects/${encodeURIComponent(projectId)}/features`, {
+      params: moduleId ? { module_id: moduleId } : undefined
+    });
+    return unwrap(res) || [];
+  },
+
+  createModuleFeature: async (projectId, moduleId, payload) => {
+    const res = await axiosInstance.post(
+      `/v1/company-projects/${encodeURIComponent(projectId)}/modules/${encodeURIComponent(moduleId)}/features`,
+      payload
+    );
+    return unwrap(res);
+  },
+
+  updateModuleFeature: async (projectId, moduleId, featureId, payload) => {
+    const res = await axiosInstance.put(
+      `/v1/company-projects/${encodeURIComponent(projectId)}/modules/${encodeURIComponent(moduleId)}/features/${encodeURIComponent(featureId)}`,
+      payload
+    );
+    return unwrap(res);
+  },
+
   getAssignableStaff: async () => {
     const res = await axiosInstance.get('/v1/company-projects/assignable-staff');
     return unwrap(res) || [];
