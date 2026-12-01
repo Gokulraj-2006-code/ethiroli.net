@@ -57,7 +57,8 @@ const projectSql = `
          o.id AS client_order_id,
          o.order_number AS client_order_number,
          o.order_value AS client_order_value,
-         o.status AS client_order_status
+         o.status AS client_order_status,
+         o.currency AS client_order_currency
     FROM student_projects p
     LEFT JOIN clients c ON c.id = p.client_id
     LEFT JOIN users m ON m.id = p.manager_id
@@ -194,7 +195,8 @@ export const getCompanyProject = asyncHandler(async (req, res) => {
   const [expenses] = await pool.execute(
     `SELECT e.*, u.full_name AS logged_by_name,
             p.name AS project_name, p.project_value,
-            o.id AS client_order_id, o.order_number AS client_order_number, o.order_value AS client_order_value
+            o.id AS client_order_id, o.order_number AS client_order_number, o.order_value AS client_order_value,
+            o.currency AS client_order_currency
        FROM project_expenses e
        LEFT JOIN users u ON u.id = e.logged_by
        LEFT JOIN student_projects p ON p.id = e.project_id
@@ -408,7 +410,8 @@ export const listProjectExpenses = asyncHandler(async (req, res) => {
   const [rows] = await pool.execute(
     `SELECT e.*, u.full_name AS logged_by_name, a.full_name AS approved_by_name,
             p.name AS project_name, p.project_value,
-            o.id AS client_order_id, o.order_number AS client_order_number, o.order_value AS client_order_value
+            o.id AS client_order_id, o.order_number AS client_order_number, o.order_value AS client_order_value,
+            o.currency AS client_order_currency
        FROM project_expenses e
        LEFT JOIN users u ON u.id = e.logged_by
        LEFT JOIN users a ON a.id = e.approved_by

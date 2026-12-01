@@ -219,19 +219,25 @@ export default function Expenses() {
             <table className="table table-hover align-middle mb-0">
               <thead className="table-light">
                 <tr>
-                  <th>Date</th><th>Client order</th><th>Project</th><th>Description</th><th>Category</th>
-                  <th>Amount</th><th>Logged by</th><th>Status</th>
+                  <th>Date</th><th>Client order</th><th>Project</th><th>Project value</th><th>Description</th><th>Category</th>
+                  <th>Expense amount</th><th>Logged by</th><th>Status</th>
                 </tr>
               </thead>
               <tbody>
                 {visibleExpenses.map((expense) => (
                   <tr key={expense.id}>
                     <td>{formatDate(expense.expense_date)}</td>
-                    <td>{expense.client_order_number || '—'}</td>
                     <td>
-                      <Link to={`/app/sales/projects/${expense.project_id}`}>{expense.project_name}</Link>
+                      {expense.client_order_number || '—'}
+                      {expense.client_order_value !== undefined && expense.client_order_value !== null ? (
+                        <small className="text-muted d-block">Order {formatMoney(expense.client_order_value, expense.client_order_currency || expense.currency)}</small>
+                      ) : null}
+                    </td>
+                    <td>
+                      <Link to={`/app/sales/projects/${expense.project_id}`}>{expense.project_name || 'Untitled project'}</Link>
                       <small className="text-muted d-block">{expense.project_code || ''}</small>
                     </td>
+                    <td>{formatMoney(expense.project_value, expense.client_order_currency || expense.currency)}</td>
                     <td>{expense.description}</td>
                     <td>{labelize(expense.category)}</td>
                     <td className="fw-semibold">{formatMoney(expense.amount, expense.currency)}</td>

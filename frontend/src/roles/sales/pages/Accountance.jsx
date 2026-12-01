@@ -102,7 +102,7 @@ export default function Accountance() {
       totalExpenses: expenses.length ? totalExpenses : approvedExpenses,
       projectValue,
       profitAfterExpenses,
-      currency: project.currency || project.project_currency || null,
+      currency: project.currency || project.project_currency || project.client_order_currency || null,
     };
   }).sort((a, b) => toNumber(b.profitAfterExpenses) - toNumber(a.profitAfterExpenses)), [projects]);
 
@@ -220,7 +220,7 @@ export default function Accountance() {
                       <td>
                         {project.client_order_number || '—'}
                         {project.client_order_value !== undefined && project.client_order_value !== null ? (
-                          <small className="text-muted d-block">{formatMoney(project.client_order_value, project.currency)}</small>
+                          <small className="text-muted d-block">{formatMoney(project.client_order_value, project.client_order_currency || project.currency)}</small>
                         ) : null}
                       </td>
                       <td>{project.client_name || project.client_record_name || '—'}</td>
