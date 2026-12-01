@@ -324,7 +324,13 @@ export default function ClientOrders() {
                       <div className="btn-group btn-group-sm">
                         <button className="btn btn-outline-secondary" onClick={() => openView(order)} title="View order">View</button>
                         {!convertible(order) ? (
-                          order.converted_project_id && <Link className="btn btn-outline-primary" to={`/app/sales/projects/${order.converted_project_id}`}>Project</Link>
+                          order.converted_project_id && (
+                            <>
+                              <Link className="btn btn-outline-primary" to={`/app/sales/projects/${order.converted_project_id}`}>Project</Link>
+                              <Link className="btn btn-outline-secondary" to={`/app/sales/expenses?project=${order.converted_project_id}`}>Expenses</Link>
+                              <Link className="btn btn-outline-success" to="/app/sales/accountance">Accountance</Link>
+                            </>
+                          )
                         ) : (
                           <>
                             <button className="btn btn-outline-primary" onClick={() => openEdit(order)}>Edit</button>

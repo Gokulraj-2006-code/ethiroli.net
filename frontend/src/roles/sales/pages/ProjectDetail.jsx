@@ -80,6 +80,8 @@ export default function ProjectDetail() {
       actions={
         <div className="d-flex gap-2 flex-wrap">
           <Link className="btn btn-outline-secondary" to="/app/sales/projects">Back to projects</Link>
+          <Link className="btn btn-outline-secondary" to={`/app/sales/expenses?project=${id}`}>Project expenses</Link>
+          <Link className="btn btn-outline-success" to="/app/sales/accountance">Accountance</Link>
           {canConfirmDelivery && (
             <button type="button" className="btn btn-success" onClick={confirmDelivery} disabled={busy}>
               <i className="bi bi-check2-circle me-2" aria-hidden="true"></i>

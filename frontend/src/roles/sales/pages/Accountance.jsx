@@ -141,7 +141,12 @@ export default function Accountance() {
       loading={loading}
       error={error}
       onRetry={load}
-      actions={<Link className="btn btn-outline-secondary" to="/app/sales/expenses">Project expenses</Link>}
+      actions={
+        <>
+          <Link className="btn btn-outline-secondary" to="/app/sales/client-orders">Client orders</Link>
+          <Link className="btn btn-outline-secondary" to="/app/sales/expenses">Project expenses</Link>
+        </>
+      }
     >
       {warnings.length > 0 && (
         <div className="alert alert-warning py-2 small" role="status">
@@ -191,6 +196,7 @@ export default function Accountance() {
               <thead className="table-light">
                 <tr>
                   <th>Project</th>
+                  <th>Client order</th>
                   <th>Client</th>
                   <th>Status</th>
                   <th className="text-end">Project value</th>
@@ -210,6 +216,12 @@ export default function Accountance() {
                           {project.name || 'Untitled project'}
                         </Link>
                         <small className="text-muted d-block">{project.project_code || '—'}</small>
+                      </td>
+                      <td>
+                        {project.client_order_number || '—'}
+                        {project.client_order_value !== undefined && project.client_order_value !== null ? (
+                          <small className="text-muted d-block">{formatMoney(project.client_order_value, project.currency)}</small>
+                        ) : null}
                       </td>
                       <td>{project.client_name || project.client_record_name || '—'}</td>
                       <td><StatusBadge status={project.status} /></td>

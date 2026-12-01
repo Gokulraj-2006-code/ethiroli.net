@@ -86,8 +86,6 @@ export default function Expenses() {
     setFilters((current) => ({ ...current, project_id: projectParam }));
   }, [projectParam]);
 
-  const projectName = (id) => projects.find((project) => String(project.id) === String(id))?.name || '—';
-
   const visibleExpenses = useMemo(() => expenses.filter((expense) => (
     (!filters.project_id || String(expense.project_id) === String(filters.project_id)) &&
     (!filters.status || String(expense.status).toUpperCase() === filters.status) &&
@@ -151,7 +149,12 @@ export default function Expenses() {
       loading={loading}
       error={error}
       onRetry={load}
-      actions={<button type="button" className="btn btn-primary" onClick={openForm}><i className="bi bi-plus-lg me-2"></i>Log expense</button>}
+      actions={
+        <>
+          <Link className="btn btn-outline-secondary" to="/app/sales/accountance">Accountance</Link>
+          <button type="button" className="btn btn-primary" onClick={openForm}><i className="bi bi-plus-lg me-2"></i>Log expense</button>
+        </>
+      }
     >
       <SuccessAlert message={notice} onDismiss={() => setNotice('')} />
       {warnings.length > 0 && (
@@ -216,7 +219,7 @@ export default function Expenses() {
             <table className="table table-hover align-middle mb-0">
               <thead className="table-light">
                 <tr>
-                  <th>Date</th><th>Project</th><th>Description</th><th>Category</th>
+                  <th>Date</th><th>Client order</th><th>Project</th><th>Description</th><th>Category</th>
                   <th>Amount</th><th>Logged by</th><th>Status</th>
                 </tr>
               </thead>
@@ -224,6 +227,7 @@ export default function Expenses() {
                 {visibleExpenses.map((expense) => (
                   <tr key={expense.id}>
                     <td>{formatDate(expense.expense_date)}</td>
+                    <td>{expense.client_order_number || '—'}</td>
                     <td>
                       <Link to={`/app/sales/projects/${expense.project_id}`}>{expense.project_name}</Link>
                       <small className="text-muted d-block">{expense.project_code || ''}</small>

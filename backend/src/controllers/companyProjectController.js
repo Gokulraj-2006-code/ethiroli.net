@@ -53,11 +53,16 @@ const projectSql = `
          (SELECT COUNT(DISTINCT pm.assigned_to) FROM project_modules pm WHERE pm.project_id = p.id AND pm.assigned_to IS NOT NULL) AS assigned_employee_count,
          (SELECT COUNT(*) FROM tasks t WHERE t.project_id = p.id AND t.is_checklist_item = 0 AND t.status <> 'CANCELLED') AS task_count,
          (SELECT COUNT(*) FROM tasks t WHERE t.project_id = p.id AND t.is_checklist_item = 0 AND t.status = 'COMPLETED') AS completed_tasks,
-         (SELECT COALESCE(SUM(e.amount), 0) FROM project_expenses e WHERE e.project_id = p.id AND e.status = 'APPROVED') AS approved_expenses
+         (SELECT COALESCE(SUM(e.amount), 0) FROM project_expenses e WHERE e.project_id = p.id AND e.status = 'APPROVED') AS approved_expenses,
+         o.id AS client_order_id,
+         o.order_number AS client_order_number,
+         o.order_value AS client_order_value,
+         o.status AS client_order_status
     FROM student_projects p
     LEFT JOIN clients c ON c.id = p.client_id
     LEFT JOIN users m ON m.id = p.manager_id
     LEFT JOIN users s ON s.id = p.sales_owner_id
+    LEFT JOIN client_orders o ON o.converted_project_id = p.id
    WHERE p.project_type = 'COMPANY'`;
 
 /**
@@ -187,8 +192,13 @@ export const getCompanyProject = asyncHandler(async (req, res) => {
     'SELECT * FROM project_milestones WHERE project_id = ? ORDER BY target_date ASC', [req.params.id]
   );
   const [expenses] = await pool.execute(
-    `SELECT e.*, u.full_name AS logged_by_name FROM project_expenses e
+    `SELECT e.*, u.full_name AS logged_by_name,
+            p.name AS project_name, p.project_value,
+            o.id AS client_order_id, o.order_number AS client_order_number, o.order_value AS client_order_value
+       FROM project_expenses e
        LEFT JOIN users u ON u.id = e.logged_by
+       LEFT JOIN student_projects p ON p.id = e.project_id
+       LEFT JOIN client_orders o ON o.converted_project_id = e.project_id
       WHERE e.project_id = ? ORDER BY e.expense_date DESC`, [req.params.id]
   );
   const [activity] = await pool.execute(
@@ -396,10 +406,14 @@ export const listProjectExpenses = asyncHandler(async (req, res) => {
   const project = await getProject(req.params.id);
   await assertProjectAccess(req.user, project);
   const [rows] = await pool.execute(
-    `SELECT e.*, u.full_name AS logged_by_name, a.full_name AS approved_by_name
+    `SELECT e.*, u.full_name AS logged_by_name, a.full_name AS approved_by_name,
+            p.name AS project_name, p.project_value,
+            o.id AS client_order_id, o.order_number AS client_order_number, o.order_value AS client_order_value
        FROM project_expenses e
        LEFT JOIN users u ON u.id = e.logged_by
        LEFT JOIN users a ON a.id = e.approved_by
+       LEFT JOIN student_projects p ON p.id = e.project_id
+       LEFT JOIN client_orders o ON o.converted_project_id = e.project_id
       WHERE e.project_id = ? ORDER BY e.expense_date DESC, e.created_at DESC`,
     [project.id]
   );
