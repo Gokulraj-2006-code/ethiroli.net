@@ -1,0 +1,486 @@
+/* ============================================================
+   ETHIROLI MARKETING SITE — FLUID RESPONSIVE TUNING
+   Keeps the public site readable and balanced from 320px phones
+   through 2560px+ desktop and ultrawide screens.
+
+   Selectors are scoped with `html body` so these overrides win
+   over the legacy rules in global.css regardless of CSS order.
+   ============================================================ */
+
+:root {
+    --site-max: clamp(1180px, 92vw, 2048px);
+    --site-gutter: clamp(16px, 3vw, 72px);
+    --site-gap: clamp(16px, 2vw, 44px);
+    --site-card-pad: clamp(20px, 2.4vw, 52px);
+    --site-section-y: clamp(40px, 5vw, 110px);
+    --site-nav-h: clamp(64px, 7.2vw, 96px);
+    --site-logo-h: clamp(40px, 5.6vw, 76px);
+    --site-footer-logo: clamp(88px, 10vw, 180px);
+    --site-hero-title: clamp(2rem, 4.8vw, 5.25rem);
+    --site-section-title: clamp(1.75rem, 2.8vw, 3.5rem);
+    --site-body-lg: clamp(0.95rem, 0.85vw + 0.65rem, 1.35rem);
+    --site-body: clamp(0.88rem, 0.65vw + 0.62rem, 1.12rem);
+    --site-small: clamp(0.76rem, 0.5vw + 0.6rem, 0.98rem);
+}
+
+:root {
+    --fs-hero: clamp(3rem, 6.2vw, 7rem);
+    --fs-h1: clamp(2rem, 4.2vw, 4rem);
+    --fs-h2: clamp(1.75rem, 3.2vw, 3.25rem);
+    --fs-h3: clamp(1.25rem, 2.2vw, 2rem);
+    --fs-body: clamp(0.9rem, 0.55vw + 0.72rem, 1.3rem);
+    --fs-small: clamp(0.78rem, 0.4vw + 0.62rem, 1rem);
+    --space-section: clamp(36px, 5vw, 96px);
+    --space-lg: clamp(2rem, 4vw, 5rem);
+    --space-md: clamp(1rem, 2vw, 2.5rem);
+    --space-sm: clamp(0.5rem, 1vw, 1.25rem);
+    --header-height: var(--site-nav-h);
+    --container-width: var(--site-max);
+}
+
+html body {
+    font-size: var(--fs-body);
+}
+
+/* ------------------------------------------------------------
+   Shared containers — fluid instead of hard 1180/1200/1240 caps
+   ------------------------------------------------------------ */
+html body .replica-container,
+html body .et-srv-container,
+html body .ab-container,
+html body .et-footer-container,
+html body .et-footer-bottom,
+html body .legal-shell,
+html body .sitemap-shell,
+html body .contact-info-grid,
+html body .contact-premium,
+html body .et-map-frame {
+    width: min(94vw, var(--site-max));
+    max-width: var(--site-max);
+    margin-left: auto;
+    margin-right: auto;
+    padding-left: var(--site-gutter);
+    padding-right: var(--site-gutter);
+}
+
+html body section {
+    padding-left: clamp(16px, 5vw, 80px);
+    padding-right: clamp(16px, 5vw, 80px);
+}
+
+html body .et-srv-container,
+html body .replica-container {
+    padding-left: var(--site-gutter);
+    padding-right: var(--site-gutter);
+}
+
+/* ------------------------------------------------------------
+   Header, logo and navigation
+   ------------------------------------------------------------ */
+html body .main-nav {
+    height: var(--site-nav-h);
+    min-height: var(--site-nav-h);
+}
+
+html body .nav-container {
+    width: min(94vw, var(--site-max));
+    max-width: none;
+    gap: var(--site-gutter);
+}
+
+html body .nav-container .logo img {
+    height: var(--site-logo-h);
+    width: auto;
+    max-width: min(30vw, 220px);
+    object-fit: contain;
+}
+
+html body .nav-links {
+    gap: clamp(14px, 1.6vw, 42px);
+}
+
+html body .nav-links a {
+    font-size: var(--site-small);
+    white-space: nowrap;
+}
+
+html body .nav-actions .btn {
+    font-size: var(--site-small);
+    padding: clamp(8px, 0.8vw, 14px) clamp(14px, 1.4vw, 28px);
+}
+
+html body .mobile-menu-brand img {
+    height: clamp(38px, 5vw, 60px);
+    width: auto;
+}
+
+html body .mobile-link,
+html body .mobile-menu-contact,
+html body .mobile-menu-cta {
+    font-size: var(--site-body);
+}
+
+/* ------------------------------------------------------------
+   Home hero
+   ------------------------------------------------------------ */
+html body .replica-hero-section,
+html body .replica-logos-section,
+html body .replica-services-section,
+html body .replica-portfolio-section,
+html body .replica-why-section,
+html body .replica-testimonials-section,
+html body .replica-strong-cta-section {
+    padding-top: var(--site-section-y);
+    padding-bottom: var(--site-section-y);
+}
+
+html body .replica-hero-section {
+    padding-top: calc(var(--site-nav-h) + var(--site-gutter));
+}
+
+html body .replica-hero-grid {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    gap: var(--site-gap);
+}
+
+html body .replica-hero-eyebrow,
+html body .replica-cta-eyebrow {
+    font-size: var(--site-small);
+}
+
+html body .replica-hero-title {
+    font-size: var(--site-hero-title);
+}
+
+html body .replica-hero-desc {
+    font-size: var(--site-body-lg);
+    max-width: min(100%, 44rem);
+}
+
+html body .replica-hero-ctas {
+    gap: clamp(10px, 1.2vw, 20px);
+    margin-bottom: clamp(28px, 3.5vw, 60px);
+}
+
+html body .replica-btn-gold,
+html body .replica-btn-dark-outline {
+    font-size: var(--site-body);
+    padding: clamp(10px, 0.9vw, 16px) clamp(18px, 1.8vw, 34px);
+}
+
+html body .replica-hero-stats {
+    gap: var(--site-gap);
+    padding-top: clamp(20px, 2vw, 36px);
+}
+
+html body .replica-stat-val {
+    font-size: clamp(1.7rem, 2.6vw, 3.25rem);
+}
+
+html body .replica-stat-lbl {
+    font-size: var(--site-small);
+}
+
+html body .replica-laptop-img {
+    height: clamp(220px, 26vw, 560px);
+}
+
+html body .replica-hero-ambient-text {
+    font-size: var(--site-small);
+    padding: clamp(6px, 0.6vw, 10px) clamp(10px, 1vw, 16px);
+}
+
+/* Client logo marquee */
+html body .replica-logo-img {
+    height: clamp(30px, 3.2vw, 54px);
+    max-width: clamp(140px, 16vw, 240px);
+}
+
+html body .replica-logos-section {
+    overflow: hidden;
+}
+
+/* ------------------------------------------------------------
+   Home sections — headings, grids and cards
+   ------------------------------------------------------------ */
+html body .replica-services-title,
+html body .replica-portfolio-title,
+html body .replica-why-title,
+html body .replica-test-title,
+html body .replica-cta-heading,
+html body .et-srv-section-title {
+    font-size: var(--site-section-title);
+}
+
+html body .replica-services-sub,
+html body .replica-why-sub,
+html body .replica-cta-sub,
+html body .et-srv-section-desc {
+    font-size: var(--site-body-lg);
+}
+
+html body .replica-services-grid,
+html body .replica-why-grid,
+html body .replica-test-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+    gap: var(--site-gap);
+}
+
+html body .replica-service-card,
+html body .replica-test-card,
+html body .et-srv-discipline-card,
+html body .et-srv-showcase-card {
+    padding: var(--site-card-pad);
+}
+
+html body .replica-service-badge {
+    width: clamp(38px, 3.6vw, 58px);
+    height: clamp(38px, 3.6vw, 58px);
+    font-size: clamp(1rem, 1.4vw, 1.5rem);
+}
+
+html body .replica-service-name,
+html body .replica-why-heading,
+html body .et-srv-card-name {
+    font-size: clamp(1rem, 1.35vw, 1.55rem);
+}
+
+html body .replica-service-bullets li,
+html body .replica-why-text,
+html body .replica-quote-text,
+html body .replica-portfolio-viewall,
+html body .replica-service-learn {
+    font-size: var(--site-body);
+}
+
+html body .replica-portfolio-header,
+html body .replica-test-header {
+    gap: var(--site-gap);
+    margin-bottom: clamp(28px, 3vw, 52px);
+}
+
+html body .replica-project-card {
+    width: clamp(260px, 24vw, 420px);
+}
+
+html body .replica-project-img {
+    height: clamp(150px, 16vw, 300px);
+}
+
+html body .replica-test-track .replica-test-card {
+    width: clamp(280px, 30vw, 460px);
+}
+
+html body .replica-why-icon {
+    font-size: clamp(2rem, 3.2vw, 3.5rem);
+}
+
+html body .replica-cta-banner {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+}
+
+html body .replica-cta-content {
+    padding: var(--site-card-pad);
+}
+
+html body .replica-cta-backdrop {
+    min-height: clamp(220px, 24vw, 480px);
+}
+
+html body .replica-cta-script {
+    font-size: clamp(1.2rem, 2vw, 2.4rem);
+}
+
+/* Services page containers/cards */
+html body .et-srv-hero-title {
+    font-size: var(--site-hero-title);
+}
+
+html body .et-srv-hero-desc {
+    font-size: var(--site-body-lg);
+}
+
+html body .et-srv-hero-left {
+    max-width: min(100%, 48rem);
+}
+
+html body .et-srv-section-intro {
+    max-width: min(100%, 36rem);
+}
+
+/* ------------------------------------------------------------
+   Footer
+   ------------------------------------------------------------ */
+html body .et-footer-container {
+    gap: var(--site-gap);
+}
+
+html body .et-footer-logo img {
+    width: var(--site-footer-logo);
+    height: auto;
+}
+
+html body .et-footer-title {
+    font-size: clamp(1rem, 1.3vw, 1.5rem);
+}
+
+html body .et-footer-container p,
+html body .et-footer-links a,
+html body .et-footer-contact a {
+    font-size: var(--site-body);
+}
+
+html body .et-social-icon {
+    width: clamp(34px, 3vw, 52px);
+    height: clamp(34px, 3vw, 52px);
+}
+
+/* ------------------------------------------------------------
+   Other pages
+   ------------------------------------------------------------ */
+html body .contact-hero-content,
+html body .et-projects-header,
+html body .et-faq-body,
+html body .career-apply-shell {
+    width: min(94vw, var(--site-max));
+    max-width: var(--site-max);
+}
+
+html body .contact-hero h1,
+html body .ab-hero-content h1,
+html body .career-hero .ab-hero-content h1 {
+    font-size: var(--site-section-title);
+}
+
+html body .contact-hero p {
+    font-size: var(--site-body-lg);
+}
+
+html body .contact-panel,
+html body .contact-info-card {
+    padding: var(--site-card-pad);
+}
+
+html body .et-map-iframe {
+    height: clamp(240px, 28vw, 520px);
+}
+
+html body .et-projects-grid,
+html body .sitemap-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+    gap: var(--site-gap);
+}
+
+html body .legal-layout {
+    grid-template-columns: clamp(200px, 18vw, 280px) minmax(0, 1fr);
+}
+
+html body .legal-section p,
+html body .sitemap-card p,
+html body .sitemap-links a {
+    font-size: var(--site-body);
+}
+
+/* ------------------------------------------------------------
+   Tablet and phone adjustments
+   ------------------------------------------------------------ */
+@media (max-width: 1024px) {
+    html body .replica-hero-grid,
+    html body .replica-cta-banner,
+    html body .et-srv-hero-grid,
+    html body .legal-layout {
+        grid-template-columns: 1fr;
+    }
+
+    html body .replica-hero-media {
+        max-width: min(100%, 720px);
+        margin-inline: auto;
+    }
+
+    html body .legal-toc {
+        position: static;
+    }
+}
+
+@media (max-width: 768px) {
+    html body .et-footer-container {
+        gap: clamp(20px, 4vw, 40px);
+    }
+
+    html body .contact-premium,
+    html body .contact-info-grid,
+    html body .et-projects-grid,
+    html body .sitemap-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 640px) {
+    html body .replica-hero-section {
+        padding-bottom: 32px;
+    }
+
+    html body .replica-hero-title {
+        font-size: clamp(1.9rem, 8vw, 2.5rem);
+    }
+
+    html body .replica-laptop-img {
+        height: clamp(200px, 56vw, 320px);
+    }
+
+    html body .replica-hero-ctas {
+        gap: 10px;
+        margin-bottom: 28px;
+    }
+
+    html body .replica-hero-ctas a {
+        width: 100%;
+        max-width: 100%;
+        justify-content: center;
+    }
+
+    html body .replica-hero-stats {
+        gap: 12px;
+        padding-top: 20px;
+    }
+
+    html body .replica-service-card,
+    html body .replica-test-card,
+    html body .contact-panel,
+    html body .contact-info-card,
+    html body .career-apply-form {
+        padding: 20px;
+    }
+
+    html body .replica-test-track .replica-test-card {
+        width: min(86vw, 320px);
+    }
+
+    html body .replica-portfolio-header,
+    html body .replica-test-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    html body .et-footer-logo img {
+        width: clamp(88px, 32vw, 130px);
+    }
+}
+
+@media (max-width: 400px) {
+    html body .nav-container {
+        width: calc(100% - 24px);
+        gap: 8px;
+    }
+
+    html body .nav-container .logo img {
+        height: 38px;
+        max-width: 38vw;
+    }
+
+    html body .hamburger {
+        width: 40px;
+        height: 40px;
+        padding: 10px 8px;
+    }
+}

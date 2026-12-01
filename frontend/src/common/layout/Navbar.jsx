@@ -5,11 +5,13 @@ import { ROLES } from '../utils/roleRouting.js';
 import { formatRoleName } from '../hooks/useDocumentTitle.js';
 import { useAppDispatch } from '../../store/hooks.js';
 import { toggleSidebar } from '../../store/slices/uiSlice.js';
+import { useTheme } from '../contexts/ThemeContext.jsx';
 import RoleAvatar from '../components/RoleAvatar/RoleAvatar.jsx';
 import NotificationBell from '../components/NotificationBell.jsx';
 
 export default function Navbar({ role, onSearchClick, onToggleFeed, unreadFeedCount = 0 }) {
   const { logout, user, activeRole } = useAuth();
+  const { theme, toggle: toggleTheme } = useTheme();
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const location = useLocation();
@@ -105,6 +107,17 @@ export default function Navbar({ role, onSearchClick, onToggleFeed, unreadFeedCo
           </button>
         )}
 
+        <button
+          type="button"
+          className="portalThemeToggle"
+          onClick={toggleTheme}
+          title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+          aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+          aria-pressed={theme === 'dark'}
+        >
+          <i className={theme === 'dark' ? 'bi bi-sun-fill' : 'bi bi-moon-stars-fill'} aria-hidden="true"></i>
+        </button>
+
         {/* Activity feed is not part of the CEO read-only monitoring surface. */}
         <button
           type="button"
@@ -141,14 +154,14 @@ export default function Navbar({ role, onSearchClick, onToggleFeed, unreadFeedCo
                 email={user.email}
                 title={user.email}
               />
-              <div className="d-none d-md-block text-start ms-2" style={{ lineHeight: '1.25' }}>
-                <div style={{ fontSize: '13px', fontWeight: 700, color: '#0f172a' }}>
+              <div className="portalUserMeta d-none d-md-block text-start ms-2">
+                <div className="portalUserName">
                   {profileDisplayName}
                   {currentRole === ROLES.INTERN && (
                     <span className="badge rounded-pill text-bg-info ms-2">Intern</span>
                   )}
                 </div>
-                <div style={{ fontSize: '11px', color: '#64748b' }}>
+                <div className="portalUserEmail">
                   {user.email}
                 </div>
               </div>

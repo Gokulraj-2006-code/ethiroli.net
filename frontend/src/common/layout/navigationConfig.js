@@ -179,9 +179,13 @@ export const ROLE_NAVIGATION = Object.freeze({
 
   [ROLES.PROJECT_MANAGER]: [
     { label: 'Dashboard', path: '/app/manager/dashboard', icon: 'dashboard' },
-    { label: 'Projects', path: '/app/manager/portal-projects', icon: 'kanban' },
+    { label: 'Workspace', path: '/app/manager/workspace', icon: 'kanban' },
+    { label: 'Company Projects', path: '/app/manager/projects', icon: 'folder2' },
+    { label: 'Project Board', path: '/app/manager/portal-projects', icon: 'columns-gap' },
     { label: 'Team Members', path: '/app/manager/portal-team', icon: 'people' },
     { label: 'Reports & Analytics', path: '/app/manager/portal-reports', icon: 'bar-chart-line' },
+    { label: 'To-Dos', path: '/app/manager/todos', icon: 'check2-square' },
+    { label: 'Attendance', path: '/app/manager/attendance', icon: 'clock' },
     { label: 'Settings', path: '/app/manager/portal-settings', icon: 'gear' },
     { label: 'My Profile', path: '/app/manager/profile', icon: 'person' },
   ],
@@ -222,9 +226,13 @@ export const getNavigationForRole = (role) => {
   ];
   if (normalized === 'PROJECT_MANAGER') return [
     { label: 'Dashboard', path: '/app/manager/dashboard', icon: 'dashboard' },
-    { label: 'Projects', path: '/app/manager/portal-projects', icon: 'kanban' },
+    { label: 'Workspace', path: '/app/manager/workspace', icon: 'kanban' },
+    { label: 'Company Projects', path: '/app/manager/projects', icon: 'folder2' },
+    { label: 'Project Board', path: '/app/manager/portal-projects', icon: 'columns-gap' },
     { label: 'Team Members', path: '/app/manager/portal-team', icon: 'people' },
     { label: 'Reports & Analytics', path: '/app/manager/portal-reports', icon: 'bar-chart-line' },
+    { label: 'To-Dos', path: '/app/manager/todos', icon: 'check2-square' },
+    { label: 'Attendance', path: '/app/manager/attendance', icon: 'clock' },
     { label: 'Settings', path: '/app/manager/portal-settings', icon: 'gear' },
     { label: 'My Profile', path: '/app/manager/profile', icon: 'person' }
   ];
