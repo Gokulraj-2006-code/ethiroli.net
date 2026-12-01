@@ -1,3 +1,4 @@
+import { randomUUID } from 'crypto';
 import pool from '../config/database.js';
 import { getRedisClient } from '../config/redis.js';
 import { logger } from '../config/logger.js';
@@ -109,9 +110,9 @@ export default class Session {
 
   static async create({ user_id, token, expires_at, user_agent = null, ip_address = null, portal_slug = 'app', impersonated_by = null, impersonation_origin_token = null }) {
     await pool.execute(
-      `INSERT INTO sessions (user_id, token, portal_slug, expires_at, user_agent, ip_address, impersonated_by, impersonation_origin_token)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-      [user_id, token, portal_slug, expires_at, user_agent, ip_address, impersonated_by, impersonation_origin_token]
+      `INSERT INTO sessions (id, user_id, token, portal_slug, expires_at, user_agent, ip_address, impersonated_by, impersonation_origin_token)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [randomUUID(), user_id, token, portal_slug, expires_at, user_agent, ip_address, impersonated_by, impersonation_origin_token]
     );
   }
 

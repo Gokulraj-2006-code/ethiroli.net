@@ -79,7 +79,7 @@ export const ensureEssentialTables = async () => {
     // 4. contact_inquiries
     await pool.execute(`
       CREATE TABLE IF NOT EXISTS contact_inquiries (
-        inquiry_id CHAR(36) PRIMARY KEY DEFAULT (UUID()),
+        inquiry_id CHAR(36) PRIMARY KEY,
         first_name VARCHAR(100) NOT NULL,
         last_name VARCHAR(100) NOT NULL,
         email VARCHAR(255) NOT NULL,
@@ -245,7 +245,7 @@ export const ensureEssentialTables = async () => {
     // 10. Ensure leaves table exists
     await pool.execute(`
       CREATE TABLE IF NOT EXISTS leaves (
-        id CHAR(36) PRIMARY KEY DEFAULT (UUID()),
+        id CHAR(36) PRIMARY KEY,
         user_id CHAR(36) NOT NULL,
         leave_type ENUM('CASUAL','SICK','EARNED') NOT NULL,
         start_date DATE NOT NULL,
@@ -266,7 +266,7 @@ export const ensureEssentialTables = async () => {
     // 11. Ensure leave_balances table exists
     await pool.execute(`
       CREATE TABLE IF NOT EXISTS leave_balances (
-        id CHAR(36) PRIMARY KEY DEFAULT (UUID()),
+        id CHAR(36) PRIMARY KEY,
         user_id CHAR(36) NOT NULL,
         leave_type ENUM('CASUAL','SICK','EARNED') NOT NULL,
         total_credited INT NOT NULL DEFAULT 12,
