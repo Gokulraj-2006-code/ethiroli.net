@@ -110,17 +110,6 @@ export default function Navbar({ role, onSearchClick, onToggleFeed, unreadFeedCo
           </button>
         )}
 
-        <button
-          type="button"
-          className="portalThemeToggle"
-          onClick={toggleTheme}
-          title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-          aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-          aria-pressed={theme === 'dark'}
-        >
-          <i className={theme === 'dark' ? 'bi bi-sun-fill' : 'bi bi-moon-stars-fill'} aria-hidden="true"></i>
-        </button>
-
         {/* Activity feed is not part of the CEO read-only monitoring surface. */}
         {['EMPLOYEE', 'INTERN'].includes(String(currentRole || '').toUpperCase()) ? (
           <>
@@ -152,21 +141,32 @@ export default function Navbar({ role, onSearchClick, onToggleFeed, unreadFeedCo
             </button>
           </>
         ) : (
-          <button
-            type="button"
-            className="portalNotificationBtn"
-            onClick={onToggleFeed || (() => navigate(`/app/${navSlug}/notifications`))}
-            title="Notifications"
-            aria-label="View notifications"
-            style={currentRole === ROLES.INTERN ? { border: 'none', background: 'transparent', fontSize: '18px', color: '#1e293b', width: '32px', height: '32px' } : undefined}
-          >
-            <i className="bi bi-bell"></i>
-            {unreadFeedCount > 0 && (
-              <span className="portalNotificationBadge">
-                {unreadFeedCount > 99 ? '99+' : unreadFeedCount}
-              </span>
-            )}
-          </button>
+          <>
+            <button
+              type="button"
+              className="portalThemeToggle"
+              onClick={toggleTheme}
+              title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+              aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+              aria-pressed={theme === 'dark'}
+            >
+              <i className={theme === 'dark' ? 'bi bi-sun-fill' : 'bi bi-moon-stars-fill'} aria-hidden="true"></i>
+            </button>
+            <button
+              type="button"
+              className="portalNotificationBtn"
+              onClick={onToggleFeed || (() => navigate(`/app/${navSlug}/notifications`))}
+              title="Notifications"
+              aria-label="View notifications"
+            >
+              <i className="bi bi-bell"></i>
+              {unreadFeedCount > 0 && (
+                <span className="portalNotificationBadge">
+                  {unreadFeedCount > 99 ? '99+' : unreadFeedCount}
+                </span>
+              )}
+            </button>
+          </>
         )}
 
           <div className="dropdown" style={{ position: 'relative' }}>

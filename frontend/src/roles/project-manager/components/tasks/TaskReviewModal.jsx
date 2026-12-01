@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import managerPortalApi, { getDisplayTaskStatus } from '../../services/managerPortalApi.js';
 import { useManagerPortal } from '../../context/useManagerPortal.js';
+import TaskEvidenceView, { LinkifiedText } from '../../../../common/components/TaskEvidenceView.jsx';
 import '../projects/ProjectModal.css';
 import '../features/FeatureDetailsModal.css';
 
@@ -49,8 +50,10 @@ export function TaskReviewModal({ taskId, onClose }) {
       ]);
       setTask(detail);
       setHistory(Array.isArray(hist) ? hist : []);
-      setComments(Array.isArray(comm) ? comm : (detail?.comments || []));
-      setAttachments(Array.isArray(att) ? att : (detail?.attachments || []));
+      const detailComments = Array.isArray(detail?.comments) ? detail.comments : [];
+      const detailAttachments = Array.isArray(detail?.attachments) ? detail.attachments : [];
+      setComments(Array.isArray(comm) && comm.length > 0 ? comm : detailComments);
+      setAttachments(Array.isArray(att) && att.length > 0 ? att : detailAttachments);
     } catch (err) {
       setError(err?.response?.data?.message || err?.message || 'Unable to load task details.');
     } finally {
@@ -260,50 +263,17 @@ export function TaskReviewModal({ taskId, onClose }) {
                 {task.submission_note ? (
                   <div className="p-3 rounded bg-light mb-3">
                     <div className="small text-secondary fw-semibold mb-1">Employee Submission Note</div>
-                    <div>{task.submission_note}</div>
+                    <div><LinkifiedText text={task.submission_note} /></div>
                   </div>
                 ) : (
                   <p className="text-secondary small mb-2">No work submission note yet.</p>
                 )}
 
-                {evidence && (
-                  <div className="p-3 rounded border mb-3 small">
-                    {evidence.github_url && (
-                      <div className="mb-1">
-                        <strong>GitHub / PR:</strong>{' '}
-                        <a href={evidence.github_url} target="_blank" rel="noopener noreferrer">{evidence.github_url}</a>
-                      </div>
-                    )}
-                    {evidence.demo_url && (
-                      <div className="mb-1">
-                        <strong>Live Demo:</strong>{' '}
-                        <a href={evidence.demo_url} target="_blank" rel="noopener noreferrer">{evidence.demo_url}</a>
-                      </div>
-                    )}
-                    {evidence.deliverables && (
-                      <div className="mb-1"><strong>Deliverables:</strong> {evidence.deliverables}</div>
-                    )}
-                    {evidence.testing_details && (
-                      <div><strong>Testing Details:</strong> {evidence.testing_details}</div>
-                    )}
-                  </div>
-                )}
-
-                {attachments.length > 0 && (
-                  <div className="mb-3">
-                    <div className="small fw-semibold mb-1">Attachments ({attachments.length})</div>
-                    <ul className="list-group list-group-flush">
-                      {attachments.map((att) => (
-                        <li key={att.id} className="list-group-item px-0 d-flex justify-content-between align-items-center small">
-                          <span>{att.file_name}</span>
-                          <a href={att.file_url} target="_blank" rel="noopener noreferrer" className="btn btn-sm btn-outline-primary">
-                            Open
-                          </a>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
+                <TaskEvidenceView
+                  evidence={evidence}
+                  attachments={attachments}
+                  emptyMessage="No URLs, documents, or attachments were submitted with this task."
+                />
 
                 <div>
                   <div className="small fw-semibold mb-1">Comments ({comments.length})</div>

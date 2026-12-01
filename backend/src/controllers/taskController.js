@@ -11,6 +11,7 @@ import { assertManagerTargetInScope } from './organizationController.js';
 import { canEmployeeTransition, canManagerTransition } from '../services/taskWorkflow.js';
 import { getProject, assertProjectAccess, assertProjectManager, logProjectActivity, recomputeProjectProgress, safeName } from '../services/companyProjectService.js';
 import { notifyOversight } from '../services/notificationTargets.js';
+import { insertTaskAttachment } from './taskCollaborationController.js';
 
 const ALLOWED_STATUSES = ['PENDING', 'IN_PROGRESS', 'UNDER_REVIEW', 'COMPLETED', 'BLOCKED', 'CANCELLED'];
 const isAdmin = (user) => ['ADMIN', 'SUPER_ADMIN'].includes(user?.role);
@@ -629,6 +630,7 @@ export const submitTaskForReview = asyncHandler(async (req, res) => {
   const note = String(req.body.submission_note || '').trim() || null;
   const rawEvidence = req.body.submission_evidence;
   const evidenceJson = rawEvidence && typeof rawEvidence === 'object' ? JSON.stringify(rawEvidence) : null;
+  const rawAttachments = Array.isArray(req.body.attachments) ? req.body.attachments.slice(0, 10) : [];
   const hasProgress = req.body.progress_percent !== undefined && req.body.progress_percent !== null;
   const nextProgress = hasProgress ? Math.max(0, Math.min(100, Number(req.body.progress_percent) || 0)) : task.progress_percent;
   const connection = await pool.getConnection();
@@ -641,6 +643,18 @@ export const submitTaskForReview = asyncHandler(async (req, res) => {
         WHERE id = ?`,
       [note, evidenceJson, nextProgress, task.id]
     );
+    for (const att of rawAttachments) {
+      if (!att || !att.file_name) continue;
+      await insertTaskAttachment(connection, {
+        taskId: task.id,
+        uploadedBy: req.user.id,
+        fileName: att.file_name,
+        fileUrl: att.file_url,
+        fileBase64: att.file_base64,
+        mimeType: att.mime_type,
+        fileSizeBytes: att.file_size_bytes
+      });
+    }
     await writeHistory(connection, task.id, req.user.id, 'TASK_SUBMITTED', task.status, 'UNDER_REVIEW', note);
     await connection.commit();
   } catch (error) {

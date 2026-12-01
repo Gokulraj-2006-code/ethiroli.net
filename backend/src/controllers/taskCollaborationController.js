@@ -1,4 +1,6 @@
 import crypto from 'crypto';
+import fs from 'fs';
+import path from 'path';
 import pool from '../config/database.js';
 import { asyncHandler } from '../middleware/errorHandler.js';
 import { success } from '../utils/response.js';
@@ -161,19 +163,108 @@ export const listTaskAttachments = asyncHandler(async (req, res) => {
   return success(res, 200, rows.map((row) => ({ ...row, uploader_name: safeName(row.uploader_name, 'Team member') })));
 });
 
-export const createTaskAttachment = asyncHandler(async (req, res) => {
-  const task = await assertTaskAccess(req.user, req.params.taskId, { write: true });
-  const fileName = String(req.body.file_name || '').trim();
-  const fileUrl = String(req.body.file_url || '').trim();
-  if (!fileName || !fileUrl) throw new ValidationError('file_name and file_url are required.');
+const ATTACHMENT_STORAGE_DIR = path.resolve(
+  process.env.PRIVATE_TASK_ATTACHMENTS_DIR || path.join(process.cwd(), 'private-task-attachments')
+);
+const MAX_ATTACHMENT_BYTES = 7 * 1024 * 1024;
+
+const sanitizeFileName = (name) => path.basename(String(name || '')).replace(/[\r\n\0]/g, '').trim().slice(0, 255);
+
+const parseBase64Attachment = (rawBase64, explicitMime) => {
+  const raw = String(rawBase64 || '').trim();
+  const dataUrlMatch = raw.match(/^data:([^;]+);base64,(.+)$/i);
+  const mimeType = (explicitMime || dataUrlMatch?.[1] || 'application/octet-stream').slice(0, 100);
+  const encoded = (dataUrlMatch ? dataUrlMatch[2] : raw).replace(/\s+/g, '');
+  if (!encoded || !/^[A-Za-z0-9+/]+={0,2}$/.test(encoded) || encoded.length > Math.ceil(MAX_ATTACHMENT_BYTES * 4 / 3) + 4) {
+    throw new ValidationError('Attached file is invalid or exceeds the 7 MB limit.');
+  }
+  const buffer = Buffer.from(encoded, 'base64');
+  if (buffer.length === 0 || buffer.length > MAX_ATTACHMENT_BYTES) {
+    throw new ValidationError('Attached file must be non-empty and at most 7 MB.');
+  }
+  return { buffer, mimeType };
+};
+
+export const insertTaskAttachment = async (connection, { taskId, uploadedBy, fileName, fileUrl, fileBase64, mimeType, fileSizeBytes }) => {
+  const cleanName = sanitizeFileName(fileName);
+  if (!cleanName) throw new ValidationError('Attachment file_name is required.');
   const id = crypto.randomUUID();
-  await pool.execute(
+
+  if (fileBase64) {
+    const { buffer, mimeType: resolvedMime } = parseBase64Attachment(fileBase64, mimeType);
+    const ext = path.extname(cleanName).replace(/[^a-zA-Z0-9.]/g, '').slice(0, 16);
+    const storageName = `${id}${ext}`;
+    await fs.promises.mkdir(ATTACHMENT_STORAGE_DIR, { recursive: true });
+    const targetPath = path.join(ATTACHMENT_STORAGE_DIR, storageName);
+    await fs.promises.writeFile(targetPath, buffer, { flag: 'wx', mode: 0o600 });
+    const downloadUrl = `/api/v1/task-collaboration/attachments/${id}/download`;
+    try {
+      await connection.execute(
+        `INSERT INTO task_attachments (id, task_id, uploaded_by, file_name, file_url, mime_type, file_size_bytes)
+         VALUES (?, ?, ?, ?, ?, ?, ?)`,
+        [id, taskId, uploadedBy, cleanName, downloadUrl, resolvedMime, buffer.length]
+      );
+    } catch (err) {
+      await fs.promises.unlink(targetPath).catch(() => {});
+      throw err;
+    }
+    return { id, file_name: cleanName, file_url: downloadUrl, mime_type: resolvedMime, file_size_bytes: buffer.length };
+  }
+
+  const cleanUrl = String(fileUrl || '').trim();
+  if (!/^https?:\/\/\S+$/i.test(cleanUrl)) {
+    throw new ValidationError('Attachment URL must start with http:// or https://, or upload a file.');
+  }
+  await connection.execute(
     `INSERT INTO task_attachments (id, task_id, uploaded_by, file_name, file_url, mime_type, file_size_bytes)
      VALUES (?, ?, ?, ?, ?, ?, ?)`,
-    [id, task.id, req.user.id, fileName, fileUrl, req.body.mime_type || 'application/octet-stream', Number(req.body.file_size_bytes || 0)]
+    [id, taskId, uploadedBy, cleanName, cleanUrl.slice(0, 500), String(mimeType || 'text/uri-list').slice(0, 100), Number(fileSizeBytes || 0)]
   );
+  return { id, file_name: cleanName, file_url: cleanUrl, mime_type: mimeType || 'text/uri-list', file_size_bytes: Number(fileSizeBytes || 0) };
+};
+
+export const createTaskAttachment = asyncHandler(async (req, res) => {
+  const task = await assertTaskAccess(req.user, req.params.taskId, { write: true });
+  const created = await insertTaskAttachment(pool, {
+    taskId: task.id,
+    uploadedBy: req.user.id,
+    fileName: req.body.file_name,
+    fileUrl: req.body.file_url,
+    fileBase64: req.body.file_base64,
+    mimeType: req.body.mime_type,
+    fileSizeBytes: req.body.file_size_bytes
+  });
   await emitTaskLifecycleEvent('task_updated', task, req.user.id);
-  return success(res, 201, { id }, 'Attachment added');
+  return success(res, 201, created, 'Attachment added');
+});
+
+export const downloadTaskAttachment = asyncHandler(async (req, res) => {
+  const [rows] = await pool.execute('SELECT * FROM task_attachments WHERE id = ? LIMIT 1', [req.params.id]);
+  const attachment = rows[0];
+  if (!attachment) throw new NotFoundError('Attachment not found');
+  await assertTaskAccess(req.user, attachment.task_id);
+  const expectedUrl = `/api/v1/task-collaboration/attachments/${attachment.id}/download`;
+  if (attachment.file_url !== expectedUrl) {
+    return res.redirect(attachment.file_url);
+  }
+  const ext = path.extname(attachment.file_name || '').replace(/[^a-zA-Z0-9.]/g, '').slice(0, 16);
+  const filePath = path.resolve(ATTACHMENT_STORAGE_DIR, `${attachment.id}${ext}`);
+  if (path.dirname(filePath) !== ATTACHMENT_STORAGE_DIR) throw new NotFoundError('Attachment not found');
+  try {
+    await fs.promises.access(filePath, fs.constants.R_OK);
+  } catch {
+    throw new NotFoundError('Attached file is no longer available on disk');
+  }
+  const downloadName = sanitizeFileName(attachment.file_name).replace(/[^a-zA-Z0-9._-]/g, '_').replace(/^\.+/, '') || 'attachment';
+  const disposition = req.query.download === '1' ? 'attachment' : 'inline';
+  res.set({
+    'Content-Type': attachment.mime_type || 'application/octet-stream',
+    'Content-Length': String(attachment.file_size_bytes || 0),
+    'Content-Disposition': `${disposition}; filename="${downloadName}"`,
+    'X-Content-Type-Options': 'nosniff',
+    'Cache-Control': 'private, no-store'
+  });
+  return fs.createReadStream(filePath).pipe(res);
 });
 
 export const deleteTaskAttachment = asyncHandler(async (req, res) => {
@@ -184,6 +275,11 @@ export const deleteTaskAttachment = asyncHandler(async (req, res) => {
     throw new AuthorizationError('Only the uploader can remove this attachment.');
   }
   await pool.execute('DELETE FROM task_attachments WHERE id = ?', [rows[0].id]);
+  const ext = path.extname(rows[0].file_name || '').replace(/[^a-zA-Z0-9.]/g, '').slice(0, 16);
+  const filePath = path.resolve(ATTACHMENT_STORAGE_DIR, `${rows[0].id}${ext}`);
+  if (path.dirname(filePath) === ATTACHMENT_STORAGE_DIR) {
+    await fs.promises.unlink(filePath).catch(() => {});
+  }
   return success(res, 200, null, 'Attachment removed');
 });
 

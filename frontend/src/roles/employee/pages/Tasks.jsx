@@ -5,6 +5,13 @@ import employeePortalApi from '../../../services/api/employeePortalApi.js';
 import companyProjectApi from '../../../services/api/companyProjectApi.js';
 import { EmptyState } from '../components/StatCard.jsx';
 import DetailModal, { DetailBodyText, DetailRow, DetailSection, DetailBadge } from '../components/DetailModal.jsx';
+import TaskEvidenceView from '../../../common/components/TaskEvidenceView.jsx';
+import {
+  isValidHttpUrl,
+  normalizeHttpUrl,
+  readFileAsBase64,
+  formatBytes,
+} from '../../../common/utils/taskEvidenceUtils.js';
 
 /**
  * My Assigned Tasks.
@@ -61,16 +68,6 @@ const FILTERS = [
   { key: 'COMPLETED', label: 'Completed' },
   { key: 'CANCELLED', label: 'Cancelled' }
 ];
-
-const isValidHttpUrl = (val) => {
-  if (!val || !String(val).trim()) return true;
-  try {
-    const parsed = new URL(String(val).trim());
-    return parsed.protocol === 'http:' || parsed.protocol === 'https:';
-  } catch {
-    return false;
-  }
-};
 
 const humanise = (value) =>
   String(value || '')
@@ -226,8 +223,12 @@ export default function Tasks() {
   const [submissionNote, setSubmissionNote] = useState('');
   const [submissionGithub, setSubmissionGithub] = useState('');
   const [submissionDemo, setSubmissionDemo] = useState('');
+  const [submissionDocUrl, setSubmissionDocUrl] = useState('');
   const [submissionDeliverables, setSubmissionDeliverables] = useState('');
   const [submissionTesting, setSubmissionTesting] = useState('');
+  const [submissionAttachments, setSubmissionAttachments] = useState([]);
+  const [submitLinkLabel, setSubmitLinkLabel] = useState('');
+  const [submitLinkUrl, setSubmitLinkUrl] = useState('');
   const [submissionError, setSubmissionError] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
@@ -374,14 +375,19 @@ export default function Tasks() {
 
   const openSubmit = (task) => {
     if (!isTaskEditable(task)) return;
+    const prevEvidence = task?.submission_evidence || {};
     setUpdateError('');
     setSuccessMsg('');
     setSubmissionError('');
     setSubmissionNote('');
-    setSubmissionGithub('');
-    setSubmissionDemo('');
-    setSubmissionDeliverables('');
-    setSubmissionTesting('');
+    setSubmissionGithub(prevEvidence.github_url || '');
+    setSubmissionDemo(prevEvidence.demo_url || '');
+    setSubmissionDocUrl(prevEvidence.document_url || '');
+    setSubmissionDeliverables(prevEvidence.deliverables || '');
+    setSubmissionTesting(prevEvidence.testing_details || '');
+    setSubmissionAttachments([]);
+    setSubmitLinkLabel('');
+    setSubmitLinkUrl('');
     setSubmitTask(task);
   };
 
@@ -390,10 +396,66 @@ export default function Tasks() {
     setSubmissionNote('');
     setSubmissionGithub('');
     setSubmissionDemo('');
+    setSubmissionDocUrl('');
     setSubmissionDeliverables('');
     setSubmissionTesting('');
+    setSubmissionAttachments([]);
+    setSubmitLinkLabel('');
+    setSubmitLinkUrl('');
     setSubmissionError('');
   }, []);
+
+  const handleQueueSubmitFiles = async (e) => {
+    const files = Array.from(e.target.files || []);
+    e.target.value = '';
+    if (!files.length) return;
+    setSubmissionError('');
+    const maxBytes = 7 * 1024 * 1024;
+    const added = [];
+    for (const file of files) {
+      if (file.size === 0 || file.size > maxBytes) {
+        setSubmissionError(`${file.name} must be non-empty and under 7 MB.`);
+        return;
+      }
+      try {
+        const dataUrl = await readFileAsBase64(file);
+        added.push({
+          id: `${Date.now()}-${Math.random().toString(36).slice(2)}`,
+          file_name: file.name,
+          file_base64: dataUrl,
+          mime_type: file.type || 'application/octet-stream',
+          file_size_bytes: file.size,
+        });
+      } catch (err) {
+        setSubmissionError(err.message || `Could not read ${file.name}.`);
+        return;
+      }
+    }
+    setSubmissionAttachments((prev) => [...prev, ...added].slice(0, 10));
+  };
+
+  const handleQueueSubmitLink = () => {
+    const rawUrl = submitLinkUrl.trim();
+    if (!rawUrl) return;
+    const normalized = normalizeHttpUrl(rawUrl);
+    if (!isValidHttpUrl(normalized)) {
+      setSubmissionError('Additional URL must be a valid http:// or https:// link.');
+      return;
+    }
+    setSubmissionError('');
+    setSubmissionAttachments((prev) => [
+      ...prev,
+      {
+        id: `${Date.now()}-${Math.random().toString(36).slice(2)}`,
+        file_name: submitLinkLabel.trim() || normalized,
+        file_url: normalized,
+        mime_type: 'text/uri-list',
+        file_size_bytes: 0,
+      },
+    ].slice(0, 10));
+    setSubmitLinkLabel('');
+    setSubmitLinkUrl('');
+  };
 
   const handleSubmitForReview = async (e) => {
     e.preventDefault();
@@ -403,31 +465,66 @@ export default function Tasks() {
       setSubmissionError('Please add a submission note before sending your work for review.');
       return;
     }
-    if (!isValidHttpUrl(submissionGithub)) {
+    const githubUrl = normalizeHttpUrl(submissionGithub);
+    const demoUrl = normalizeHttpUrl(submissionDemo);
+    const docUrl = normalizeHttpUrl(submissionDocUrl);
+    if (!isValidHttpUrl(githubUrl)) {
       setSubmissionError('GitHub / PR link must start with http:// or https://');
       return;
     }
-    if (!isValidHttpUrl(submissionDemo)) {
+    if (!isValidHttpUrl(demoUrl)) {
       setSubmissionError('Live demo link must start with http:// or https://');
       return;
     }
+    if (!isValidHttpUrl(docUrl)) {
+      setSubmissionError('Document URL must start with http:// or https://');
+      return;
+    }
+
+    const pendingAttachments = [...submissionAttachments];
+    if (submitLinkUrl.trim()) {
+      const extraUrl = normalizeHttpUrl(submitLinkUrl);
+      if (!isValidHttpUrl(extraUrl)) {
+        setSubmissionError('Additional URL must start with http:// or https://');
+        return;
+      }
+      pendingAttachments.push({
+        file_name: submitLinkLabel.trim() || extraUrl,
+        file_url: extraUrl,
+        mime_type: 'text/uri-list',
+        file_size_bytes: 0,
+      });
+    }
+
     setSubmitting(true);
     setSubmissionError('');
     try {
       const evidencePayload = {};
-      if (submissionGithub.trim()) evidencePayload.github_url = submissionGithub.trim();
-      if (submissionDemo.trim()) evidencePayload.demo_url = submissionDemo.trim();
+      if (githubUrl) evidencePayload.github_url = githubUrl;
+      if (demoUrl) evidencePayload.demo_url = demoUrl;
+      if (docUrl) evidencePayload.document_url = docUrl;
       if (submissionDeliverables.trim()) evidencePayload.deliverables = submissionDeliverables.trim();
       if (submissionTesting.trim()) evidencePayload.testing_details = submissionTesting.trim();
 
       await employeePortalApi.submitTaskForReview(submitTask.id, {
         submission_note: note,
-        ...(Object.keys(evidencePayload).length > 0 ? { submission_evidence: evidencePayload } : {})
+        ...(Object.keys(evidencePayload).length > 0 ? { submission_evidence: evidencePayload } : {}),
+        ...(pendingAttachments.length > 0
+          ? {
+              attachments: pendingAttachments.map(({ file_name, file_url, file_base64, mime_type, file_size_bytes }) => ({
+                file_name,
+                file_url,
+                file_base64,
+                mime_type,
+                file_size_bytes,
+              })),
+            }
+          : {}),
       });
       const submittedId = submitTask.id;
       closeSubmit();
       await fetchTasks(submittedId, true);
-      showSuccess('Task submitted for review. Your manager will see it shortly.');
+      showSuccess('Task submitted for review. Your manager will see your notes, links, and documents.');
     } catch (err) {
       const message = getErrorMessage(err, 'Failed to submit task for review');
       setSubmissionError(message);
@@ -453,8 +550,10 @@ export default function Tasks() {
         setSelectedTask((prev) => (prev && prev.id === taskId ? { ...prev, ...detail } : prev));
       }
       setDetailHistory(histRes?.data?.data ?? histRes?.data ?? []);
-      setDetailComments(commRes?.data?.data ?? commRes?.data ?? detail?.comments ?? []);
-      setDetailAttachments(attRes?.data?.data ?? attRes?.data ?? detail?.attachments ?? []);
+      const commList = commRes?.data?.data ?? commRes?.data;
+      const attList = attRes?.data?.data ?? attRes?.data;
+      setDetailComments(Array.isArray(commList) && commList.length > 0 ? commList : (detail?.comments || []));
+      setDetailAttachments(Array.isArray(attList) && attList.length > 0 ? attList : (detail?.attachments || []));
     } catch {
       // Keep base task visible even if collaboration fetch fails
     } finally {
@@ -514,7 +613,7 @@ export default function Tasks() {
     e.preventDefault();
     if (!selectedTask || evidenceSubmitting) return;
     const name = evidenceTitle.trim();
-    const url = evidenceUrl.trim();
+    const url = normalizeHttpUrl(evidenceUrl);
     if (!name || !url) {
       setEvidenceError('Please provide both an evidence label and URL.');
       return;
@@ -536,6 +635,32 @@ export default function Tasks() {
       await loadTaskCollaboration(selectedTask.id);
     } catch (err) {
       setEvidenceError(getErrorMessage(err, 'Failed to attach evidence link'));
+    } finally {
+      setEvidenceSubmitting(false);
+    }
+  };
+
+  const handleUploadEvidenceFile = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file || !selectedTask || evidenceSubmitting) return;
+    if (file.size === 0 || file.size > 7 * 1024 * 1024) {
+      setEvidenceError('File must be non-empty and under 7 MB.');
+      return;
+    }
+    setEvidenceSubmitting(true);
+    setEvidenceError('');
+    try {
+      const dataUrl = await readFileAsBase64(file);
+      await employeePortalApi.addTaskAttachment(selectedTask.id, {
+        file_name: file.name,
+        file_base64: dataUrl,
+        mime_type: file.type || 'application/octet-stream',
+        file_size_bytes: file.size
+      });
+      await loadTaskCollaboration(selectedTask.id);
+    } catch (err) {
+      setEvidenceError(getErrorMessage(err, 'Failed to upload document'));
     } finally {
       setEvidenceSubmitting(false);
     }
@@ -1001,70 +1126,59 @@ export default function Tasks() {
             </DetailSection>
 
             <DetailSection title="Work evidence & links" icon="bi-link-45deg">
-              {selectedTask.submission_evidence && (
-                <div className="p-2 rounded bg-light small mb-3">
-                  {selectedTask.submission_evidence.github_url && (
-                    <div><strong>GitHub / PR:</strong> <a href={selectedTask.submission_evidence.github_url} target="_blank" rel="noopener noreferrer">{selectedTask.submission_evidence.github_url}</a></div>
-                  )}
-                  {selectedTask.submission_evidence.demo_url && (
-                    <div><strong>Live Demo:</strong> <a href={selectedTask.submission_evidence.demo_url} target="_blank" rel="noopener noreferrer">{selectedTask.submission_evidence.demo_url}</a></div>
-                  )}
-                  {selectedTask.submission_evidence.deliverables && (
-                    <div><strong>Deliverables:</strong> {selectedTask.submission_evidence.deliverables}</div>
-                  )}
-                  {selectedTask.submission_evidence.testing_details && (
-                    <div><strong>Testing Details:</strong> {selectedTask.submission_evidence.testing_details}</div>
-                  )}
-                </div>
-              )}
+              <TaskEvidenceView
+                evidence={selectedTask.submission_evidence}
+                attachments={detailAttachments}
+                emptyMessage="No evidence links or documents attached yet."
+              />
 
-              {detailAttachments.length > 0 ? (
-                <ul className="list-group list-group-flush mb-3">
-                  {detailAttachments.map((att) => (
-                    <li key={att.id} className="list-group-item px-0 d-flex justify-content-between align-items-center small">
-                      <span><i className="bi bi-link-45deg me-1" aria-hidden="true"></i>{att.file_name}</span>
-                      <a href={att.file_url} target="_blank" rel="noopener noreferrer" className="btn btn-sm btn-outline-primary">
-                        Open Link
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <p className="text-muted small mb-2">No evidence links attached yet.</p>
-              )}
-
-              {isTaskEditable(selectedTask) && (
-                <form onSubmit={handleAddEvidenceLink} className="border-top pt-2">
-                  <div className="small fw-semibold mb-2">Add Evidence Link (URL)</div>
-                  {evidenceError && <div className="alert alert-danger py-1 px-2 small mb-2" role="alert">{evidenceError}</div>}
-                  <div className="row g-2">
-                    <div className="col-sm-4">
-                      <input
-                        type="text"
-                        className="form-control form-control-sm"
-                        placeholder="Label (e.g. PR #12)"
-                        value={evidenceTitle}
-                        onChange={(e) => setEvidenceTitle(e.target.value)}
-                        disabled={evidenceSubmitting}
-                      />
+              {(isTaskEditable(selectedTask) || selectedTask.status === 'UNDER_REVIEW') && (
+                <div className="border-top pt-2">
+                  <form onSubmit={handleAddEvidenceLink} className="mb-2">
+                    <div className="small fw-semibold mb-2">Add Evidence Link (URL)</div>
+                    {evidenceError && <div className="alert alert-danger py-1 px-2 small mb-2" role="alert">{evidenceError}</div>}
+                    <div className="row g-2">
+                      <div className="col-sm-4">
+                        <input
+                          type="text"
+                          className="form-control form-control-sm"
+                          placeholder="Label (e.g. PR #12)"
+                          value={evidenceTitle}
+                          onChange={(e) => setEvidenceTitle(e.target.value)}
+                          disabled={evidenceSubmitting}
+                        />
+                      </div>
+                      <div className="col-sm-6">
+                        <input
+                          type="text"
+                          className="form-control form-control-sm"
+                          placeholder="https://..."
+                          value={evidenceUrl}
+                          onChange={(e) => setEvidenceUrl(e.target.value)}
+                          disabled={evidenceSubmitting}
+                        />
+                      </div>
+                      <div className="col-sm-2">
+                        <button type="submit" className="btn btn-sm btn-outline-primary w-100" disabled={evidenceSubmitting}>
+                          {evidenceSubmitting ? '…' : 'Attach'}
+                        </button>
+                      </div>
                     </div>
-                    <div className="col-sm-6">
-                      <input
-                        type="url"
-                        className="form-control form-control-sm"
-                        placeholder="https://..."
-                        value={evidenceUrl}
-                        onChange={(e) => setEvidenceUrl(e.target.value)}
-                        disabled={evidenceSubmitting}
-                      />
-                    </div>
-                    <div className="col-sm-2">
-                      <button type="submit" className="btn btn-sm btn-outline-primary w-100" disabled={evidenceSubmitting}>
-                        {evidenceSubmitting ? '…' : 'Attach'}
-                      </button>
-                    </div>
+                  </form>
+                  <div className="d-flex align-items-center justify-content-between gap-2 flex-wrap">
+                    <label className="small fw-semibold mb-0" htmlFor="task-detail-file-upload">
+                      Or Upload Document / Screenshot (max 7 MB):
+                    </label>
+                    <input
+                      id="task-detail-file-upload"
+                      type="file"
+                      className="form-control form-control-sm"
+                      style={{ maxWidth: 280 }}
+                      onChange={handleUploadEvidenceFile}
+                      disabled={evidenceSubmitting}
+                    />
                   </div>
-                </form>
+                </div>
               )}
             </DetailSection>
 
@@ -1167,7 +1281,7 @@ export default function Tasks() {
                       <label className="form-label small fw-semibold" htmlFor="taskSubmissionGithub">GitHub / PR URL (optional)</label>
                       <input
                         id="taskSubmissionGithub"
-                        type="url"
+                        type="text"
                         className="form-control form-control-sm"
                         placeholder="https://github.com/..."
                         value={submissionGithub}
@@ -1179,7 +1293,7 @@ export default function Tasks() {
                       <label className="form-label small fw-semibold" htmlFor="taskSubmissionDemo">Live Demo URL (optional)</label>
                       <input
                         id="taskSubmissionDemo"
-                        type="url"
+                        type="text"
                         className="form-control form-control-sm"
                         placeholder="https://..."
                         value={submissionDemo}
@@ -1187,6 +1301,18 @@ export default function Tasks() {
                         disabled={submitting}
                       />
                     </div>
+                  </div>
+                  <div className="mb-3">
+                    <label className="form-label small fw-semibold" htmlFor="taskSubmissionDocUrl">Document / Reference URL (optional)</label>
+                    <input
+                      id="taskSubmissionDocUrl"
+                      type="text"
+                      className="form-control form-control-sm"
+                      placeholder="https://docs.google.com/... or Figma / Drive link"
+                      value={submissionDocUrl}
+                      onChange={(e) => setSubmissionDocUrl(e.target.value)}
+                      disabled={submitting}
+                    />
                   </div>
                   <div className="mb-3">
                     <label className="form-label small fw-semibold" htmlFor="taskSubmissionDeliverables">Deliverables (optional)</label>
@@ -1211,6 +1337,70 @@ export default function Tasks() {
                       onChange={(e) => setSubmissionTesting(e.target.value)}
                       disabled={submitting}
                     />
+                  </div>
+                  <div className="border rounded p-2 mb-3 bg-light">
+                    <div className="small fw-semibold mb-2">Attach Other URLs &amp; Documents (optional)</div>
+                    <div className="row g-2 mb-2">
+                      <div className="col-sm-4">
+                        <input
+                          type="text"
+                          className="form-control form-control-sm"
+                          placeholder="Label (e.g. Design Doc)"
+                          value={submitLinkLabel}
+                          onChange={(e) => setSubmitLinkLabel(e.target.value)}
+                          disabled={submitting}
+                        />
+                      </div>
+                      <div className="col-sm-6">
+                        <input
+                          type="text"
+                          className="form-control form-control-sm"
+                          placeholder="https://..."
+                          value={submitLinkUrl}
+                          onChange={(e) => setSubmitLinkUrl(e.target.value)}
+                          disabled={submitting}
+                        />
+                      </div>
+                      <div className="col-sm-2">
+                        <button
+                          type="button"
+                          className="btn btn-sm btn-outline-primary w-100"
+                          onClick={handleQueueSubmitLink}
+                          disabled={submitting || !submitLinkUrl.trim()}
+                        >
+                          Add
+                        </button>
+                      </div>
+                    </div>
+                    <input
+                      type="file"
+                      multiple
+                      className="form-control form-control-sm"
+                      onChange={handleQueueSubmitFiles}
+                      disabled={submitting}
+                      aria-label="Attach documents or screenshots"
+                    />
+                    {submissionAttachments.length > 0 && (
+                      <ul className="list-group list-group-flush mt-2">
+                        {submissionAttachments.map((att) => (
+                          <li key={att.id} className="list-group-item px-1 py-1 bg-transparent d-flex justify-content-between align-items-center small">
+                            <span className="text-truncate">
+                              <i className={`bi ${att.file_base64 ? 'bi-file-earmark-text' : 'bi-link-45deg'} me-1`} aria-hidden="true" />
+                              {att.file_name}
+                              {att.file_size_bytes ? ` (${formatBytes(att.file_size_bytes)})` : ''}
+                            </span>
+                            <button
+                              type="button"
+                              className="btn btn-sm btn-link text-danger p-0 ms-2"
+                              onClick={() => setSubmissionAttachments((prev) => prev.filter((item) => item.id !== att.id))}
+                              disabled={submitting}
+                            >
+                              Remove
+                            </button>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
                   </div>
                   {submissionError && (
                     <div className="alert alert-danger d-flex align-items-center mb-0" role="alert">
