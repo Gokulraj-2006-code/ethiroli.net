@@ -86,7 +86,7 @@ const AdminPage = ({ title, subtitle, loading, error, onRetry, actions, children
             <i className="bi bi-exclamation-triangle-fill" style={{ color: '#dc2626' }}></i>
           </div>
           <div>
-            <h3 style={{ margin: '0 0 6px 0', fontSize: '1.15rem', fontWeight: 600 }}>Unable to Load Data</h3>
+            <h3 style={{ margin: '0 0 6px 0', fontSize: '1.15rem', fontWeight: 600, color: '#991b1b' }}>Unable to Load Data</h3>
             <p style={{ margin: 0, fontSize: '0.9rem', color: '#7f1d1d', maxWidth: '480px' }}>
               {typeof error === 'string' ? error : error?.message || 'An unexpected error occurred while communicating with the service.'}
             </p>

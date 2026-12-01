@@ -313,7 +313,26 @@ export const ensureEssentialTables = async () => {
       ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
     `);
 
-    // 14. Ensure task feature & submission evidence columns (mirrors 030_task_feature_and_evidence.sql)
+    // 14. Ensure hr_issued_documents table exists (mirrors 026_hr_issued_documents.sql)
+    await pool.execute(`
+      CREATE TABLE IF NOT EXISTS hr_issued_documents (
+        id CHAR(36) PRIMARY KEY,
+        recipient_user_id CHAR(36) NOT NULL,
+        recipient_role ENUM('EMPLOYEE','INTERN') NOT NULL,
+        title VARCHAR(255) NOT NULL,
+        document_type ENUM('OFFER_LETTER','APPOINTMENT_LETTER','INTERNSHIP_CERTIFICATE','EMPLOYMENT_CERTIFICATE','EXPERIENCE_LETTER','OTHER') NOT NULL,
+        original_filename VARCHAR(255) NOT NULL,
+        storage_key VARCHAR(100) NOT NULL UNIQUE,
+        file_size_bytes BIGINT UNSIGNED NOT NULL,
+        uploaded_by CHAR(36) NOT NULL,
+        created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        CONSTRAINT fk_hr_docs_recipient FOREIGN KEY (recipient_user_id) REFERENCES users(id) ON DELETE CASCADE,
+        CONSTRAINT fk_hr_docs_uploader FOREIGN KEY (uploaded_by) REFERENCES users(id) ON DELETE RESTRICT,
+        INDEX idx_hr_docs_recipient (recipient_user_id, created_at)
+      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+    `);
+
+    // 15. Ensure task feature & submission evidence columns (mirrors 030_task_feature_and_evidence.sql)
     for (const ddl of [
       `ALTER TABLE tasks ADD COLUMN IF NOT EXISTS feature_id VARCHAR(64) NULL DEFAULT NULL`,
       `ALTER TABLE tasks ADD COLUMN IF NOT EXISTS feature_name VARCHAR(255) NULL DEFAULT NULL`,
@@ -332,7 +351,7 @@ export const ensureEssentialTables = async () => {
       await pool.execute('CREATE INDEX idx_tasks_feature_id ON tasks (feature_id)');
     } catch (_) {}
 
-    console.log('Essential tables (contact_messages, career_applications, deactivation_requests, candidates, contact_inquiries, contact workflow columns, users.avatar_url, users.is_intern_head, push_notifications, notifications, student_projects ownership, attendance.status LEAVE, leaves, leave_balances, hr_requests, tasks feature/evidence) verified/created.');
+    console.log('Essential tables (contact_messages, career_applications, deactivation_requests, candidates, contact_inquiries, contact workflow columns, users.avatar_url, users.is_intern_head, push_notifications, notifications, student_projects ownership, attendance.status LEAVE, leaves, leave_balances, hr_requests, hr_issued_documents, tasks feature/evidence) verified/created.');
 
   } catch (err) {
     console.warn('Warning checking essential tables on startup:', err.message);
