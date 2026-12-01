@@ -254,9 +254,9 @@ export const getPeopleDirectory = asyncHandler(async (req, res) => {
   const internParams = req._internScopeParams || params;
   const [employees, interns] = await Promise.all([
     pool.execute(`SELECT u.id AS user_id, e.id AS profile_id, e.employee_code, u.full_name, u.role, u.is_active,
-        e.department, e.designation AS sub_role, DATE_FORMAT(e.date_of_joining,'%Y-%m-%d') AS start_date,
+        e.department, e.designation AS sub_role, e.department_id, e.sub_role_id, DATE_FORMAT(e.date_of_joining,'%Y-%m-%d') AS start_date,
         e.account_status, b.id AS branch_id, b.name AS branch_name, d.department_name,
-        e.reporting_manager_id, 'Employee' AS employment_type, a.status AS attendance_status,
+        e.reporting_manager_id, u.email, 'Employee' AS employment_type, a.status AS attendance_status,
         a.check_in_time, a.check_out_time, a.worked_minutes, a.total_hours, a.session_count
       FROM employees e JOIN users u ON u.id = e.user_id
       LEFT JOIN attendance a ON a.user_id=u.id AND a.date=DATE(CONVERT_TZ(UTC_TIMESTAMP(), '+00:00', '+05:30'))
@@ -266,8 +266,8 @@ export const getPeopleDirectory = asyncHandler(async (req, res) => {
       ORDER BY u.full_name`, employeeParams).then(([r]) => r),
     pool.execute(`SELECT u.id AS user_id, i.id AS profile_id, i.employee_code, u.full_name, u.role, u.is_active,
         'Intern' AS employment_type, DATE_FORMAT(i.start_date,'%Y-%m-%d') AS start_date, DATE_FORMAT(i.end_date,'%Y-%m-%d') AS end_date, i.account_status,
-        b.id AS branch_id, b.name AS branch_name, d.department_name,
-        sr.name AS sub_role, i.reporting_manager_id, a.status AS attendance_status,
+        b.id AS branch_id, b.name AS branch_name, d.department_name, i.department_id, i.sub_role_id,
+        sr.name AS sub_role, i.reporting_manager_id, u.email, a.status AS attendance_status,
         a.check_in_time, a.check_out_time, a.worked_minutes, a.total_hours, a.session_count
       FROM interns i JOIN users u ON u.id = i.user_id
       LEFT JOIN attendance a ON a.user_id=u.id AND a.date=DATE(CONVERT_TZ(UTC_TIMESTAMP(), '+00:00', '+05:30'))
