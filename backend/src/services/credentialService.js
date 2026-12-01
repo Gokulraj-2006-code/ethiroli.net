@@ -22,7 +22,7 @@ export class CredentialService {
           failed_login_attempts INT NOT NULL DEFAULT 0,
           lockout_until TIMESTAMP NULL DEFAULT NULL,
           requires_password_change BOOLEAN NOT NULL DEFAULT FALSE,
-          password_history JSON NULL,
+          password_history LONGTEXT NULL,
           two_factor_secret VARCHAR(255) NULL DEFAULT NULL,
           two_factor_enabled BOOLEAN NOT NULL DEFAULT FALSE,
           created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
