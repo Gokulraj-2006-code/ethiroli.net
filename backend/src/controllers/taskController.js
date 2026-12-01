@@ -90,7 +90,8 @@ const formatTaskRow = (row) => {
     assigned_to_name: row.assigned_to_name ? safeName(row.assigned_to_name, 'Team member') : null,
     created_by_name: row.created_by_name ? safeName(row.created_by_name, 'Manager') : null,
     reviewed_by_name: row.reviewed_by_name ? safeName(row.reviewed_by_name, 'Manager') : null,
-    submission_evidence: parseEvidence(row.submission_evidence)
+    submission_evidence: parseEvidence(row.submission_evidence),
+    module_features_snapshot: parseEvidence(row.module_features_snapshot)
   };
 };
 
@@ -184,6 +185,24 @@ const writeHistory = async (connection, taskId, actorId, eventType, from, to, no
 };
 
 const postTransition = async (task, previousStatus, nextStatus, actor) => {
+  if (task.module_id) {
+    const [[freshTask]] = await pool.execute('SELECT progress_percent FROM tasks WHERE id = ? LIMIT 1', [task.id]);
+    const pct = Number(freshTask?.progress_percent ?? task.progress_percent ?? 0);
+    const assignStatus = nextStatus === 'COMPLETED'
+      ? 'APPROVED'
+      : nextStatus === 'UNDER_REVIEW'
+        ? 'SUBMITTED'
+        : nextStatus === 'IN_PROGRESS' && previousStatus === 'UNDER_REVIEW'
+          ? 'CHANGES_REQUESTED'
+          : nextStatus === 'IN_PROGRESS'
+            ? 'IN_PROGRESS'
+            : 'ASSIGNED';
+    const modStatus = nextStatus === 'COMPLETED' && pct >= 100 ? 'COMPLETED' : 'IN_PROGRESS';
+    await pool.execute(
+      'UPDATE project_modules SET assignment_status = ?, status = ? WHERE id = ? AND assignment_task_id = ?',
+      [assignStatus, modStatus, task.module_id, task.id]
+    );
+  }
   if (task.project_id) {
     await recomputeProjectProgress(task.project_id);
     await logProjectActivity(
@@ -596,6 +615,9 @@ export const updateTaskProgress = asyncHandler(async (req, res) => {
   await emitTaskLifecycleEvent('task_progress_updated', { ...task, progress_percent: percent }, req.user.id, {
     progress_percent: percent
   });
+  if (task.project_id) {
+    await recomputeProjectProgress(task.project_id);
+  }
   return success(res, 200, { progress_percent: percent }, 'Progress updated');
 });
 

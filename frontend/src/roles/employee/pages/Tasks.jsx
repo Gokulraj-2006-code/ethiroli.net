@@ -767,9 +767,14 @@ export default function Tasks() {
                       <div className={`fw-semibold text-dark ${task.status === 'COMPLETED' && readProgress(task) >= 100 ? 'text-muted' : ''}`}>
                         {task.description}
                       </div>
-                      {(task.project_name || task.feature_name || task.sprint_name) && (
+                      {(task.project_name || task.module_name || task.feature_name || task.sprint_name) && (
                         <div className="text-muted small">
-                          {[task.project_name, task.feature_name, task.sprint_name].filter(Boolean).join(' · ')}
+                          {[
+                            task.project_name,
+                            task.module_name ? `Module: ${task.module_name}` : null,
+                            task.feature_name,
+                            task.sprint_name
+                          ].filter(Boolean).join(' · ')}
                         </div>
                       )}
                     </td>
@@ -896,6 +901,9 @@ export default function Tasks() {
             <DetailSection title="Work breakdown" icon="bi-diagram-3">
               <dl className="emp-detail__row-list mb-0">
                 <DetailRow label="Project" value={selectedTask.project_name} />
+                <DetailRow label="Module" value={selectedTask.module_name} />
+                <DetailRow label="Module description" value={selectedTask.module_description} />
+                <DetailRow label="Assignment instructions" value={selectedTask.assignment_instructions} />
                 <DetailRow label="Feature" value={selectedTask.feature_name} />
                 <DetailRow label="Expected deliverables" value={selectedTask.expected_deliverables} />
                 <DetailRow
@@ -919,6 +927,24 @@ export default function Tasks() {
                   value={Number(selectedTask.actual_hours) > 0 ? toHours(selectedTask.actual_hours) : null}
                 />
               </dl>
+              {Array.isArray(selectedTask.module_features_snapshot) && selectedTask.module_features_snapshot.length > 0 && (
+                <div className="mt-3 pt-2 border-top">
+                  <div className="small fw-semibold mb-2">
+                    Included Module Features ({selectedTask.module_features_snapshot.length})
+                  </div>
+                  <ul className="list-group list-group-flush">
+                    {selectedTask.module_features_snapshot.map((feat, idx) => (
+                      <li key={feat.id || idx} className="list-group-item px-0 small">
+                        <div className="fw-semibold">{feat.name}</div>
+                        {feat.description && <div className="text-muted">{feat.description}</div>}
+                        {feat.expected_deliverables && (
+                          <div className="mt-1"><strong>Expected deliverables:</strong> {feat.expected_deliverables}</div>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
             </DetailSection>
 
             <DetailSection title="Submission & manager feedback" icon="bi-chat-square-quote">

@@ -32,10 +32,10 @@ describe('five portal routing', () => {
       '/app/hr/projects',
       '/app/hr/leaves',
       '/app/hr/enquiries',
-      '/app/hr/organization',
       '/app/hr/career-applications',
       '/app/hr/documents',
       '/app/hr/deactivated',
+      '/app/hr/messages',
       '/app/hr/profile',
     ]);
   });

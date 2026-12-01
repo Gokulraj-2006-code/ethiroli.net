@@ -32,6 +32,8 @@ export const listAttendance = asyncHandler(async (req, res) => {
   const isSelfOnly = !isManager && !isTutorViewingStudents;
   const user_id = isSelfOnly ? req.user.id : req.query.user_id;
   const role = !isSelfOnly ? req.query.role : undefined;
+  const branch_id = !isSelfOnly ? req.query.branch_id : undefined;
+  const department = !isSelfOnly ? req.query.department : undefined;
   const limit = req.query.limit ? parseInt(req.query.limit) : 50;
   const page = req.query.page ? parseInt(req.query.page) : 1;
   const offset = (page - 1) * limit;
@@ -40,6 +42,8 @@ export const listAttendance = asyncHandler(async (req, res) => {
     Attendance.list({
       user_id,
       role,
+      branch_id,
+      department,
       start_date: req.query.start_date,
       end_date: req.query.end_date,
       limit,
@@ -48,6 +52,8 @@ export const listAttendance = asyncHandler(async (req, res) => {
     Attendance.count({
       user_id,
       role,
+      branch_id,
+      department,
       start_date: req.query.start_date,
       end_date: req.query.end_date
     })

@@ -15,15 +15,30 @@ export const readStoredEmployeeTheme = () => {
   }
 };
 
+/**
+ * Applies the selected theme to the document.
+ *
+ * `data-theme` drives the portal theme layer (styles/portal-theme.css) and
+ * `data-bs-theme` switches Bootstrap's own component variables. The legacy
+ * `dark` / `light` classes are kept for backwards compatibility, but are
+ * toggled with classList so other document classes are never clobbered.
+ */
+const applyTheme = (theme) => {
+  const root = document.documentElement;
+  root.setAttribute('data-theme', theme);
+  root.setAttribute('data-bs-theme', theme);
+  root.classList.remove('dark', 'light');
+  root.classList.add(theme);
+  root.style.colorScheme = theme;
+};
+
 export const ThemeProvider = ({ children }) => {
   const dispatch = useAppDispatch();
   const theme = useAppSelector((state) => state?.ui?.theme) || 'light';
   const [employeeTheme, setEmployeeThemeState] = useState(readStoredEmployeeTheme);
 
   useEffect(() => {
-    // Add theme class to body/html
-    document.documentElement.setAttribute('data-theme', theme);
-    document.documentElement.className = theme;
+    applyTheme(theme);
   }, [theme]);
 
   const toggle = () => {

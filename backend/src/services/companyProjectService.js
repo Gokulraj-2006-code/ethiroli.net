@@ -99,10 +99,18 @@ export const logProjectActivity = async (
  * reaching 100% only moves an active project to READY_FOR_DELIVERY.
  */
 export const recomputeProjectProgress = async (projectId, connection = pool) => {
-  const [[taskRow], [milestoneRow]] = await Promise.all([
+  const [[moduleRow], [taskRow], [milestoneRow]] = await Promise.all([
     connection.execute(
       `SELECT COUNT(*) AS total,
-              COALESCE(SUM(CASE WHEN status = 'COMPLETED' THEN 1 ELSE 0 END), 0) AS done
+              COALESCE(AVG(COALESCE(t.progress_percent, 0)), 0) AS avg_progress
+         FROM project_modules pm
+         LEFT JOIN tasks t ON t.id = pm.assignment_task_id AND t.status <> 'CANCELLED'
+        WHERE pm.project_id = ?`,
+      [projectId]
+    ),
+    connection.execute(
+      `SELECT COUNT(*) AS total,
+              COALESCE(AVG(COALESCE(progress_percent, CASE WHEN status = 'COMPLETED' THEN 100 ELSE 0 END)), 0) AS avg_progress
          FROM tasks
         WHERE project_id = ? AND is_checklist_item = 0 AND parent_task_id IS NULL
           AND status <> 'CANCELLED'`,
@@ -116,19 +124,21 @@ export const recomputeProjectProgress = async (projectId, connection = pool) => 
     )
   ]);
 
+  const moduleTotal = Number(moduleRow[0]?.total || 0);
   const taskTotal = Number(taskRow[0]?.total || 0);
-  const taskDone = Number(taskRow[0]?.done || 0);
   const milestoneTotal = Number(milestoneRow[0]?.total || 0);
   const milestoneDone = Number(milestoneRow[0]?.done || 0);
 
-  const taskPct = taskTotal ? (taskDone / taskTotal) * 100 : 0;
+  const workPct = moduleTotal > 0
+    ? Number(moduleRow[0]?.avg_progress || 0)
+    : (taskTotal > 0 ? Number(taskRow[0]?.avg_progress || 0) : 0);
   let percent;
-  if (milestoneTotal > 0 && taskTotal > 0) {
-    percent = (taskPct + (milestoneDone / milestoneTotal) * 100) / 2;
+  if (milestoneTotal > 0 && (moduleTotal > 0 || taskTotal > 0)) {
+    percent = (workPct + (milestoneDone / milestoneTotal) * 100) / 2;
   } else if (milestoneTotal > 0) {
     percent = (milestoneDone / milestoneTotal) * 100;
   } else {
-    percent = taskPct;
+    percent = workPct;
   }
   percent = Math.min(100, Math.max(0, Math.round(percent * 100) / 100));
 

@@ -1,0 +1,681 @@
+/* ============================================================
+   ETHIROLI — PORTAL SHELL THEME LAYER
+
+   Two jobs, both scoped to the authenticated portals:
+   1. Remove the marketing `section { padding: 5% }` rule from portal
+      content so dashboards use the full main-content width.
+   2. Provide a real light/dark theme driven by
+      <html data-theme="..."> plus Bootstrap's data-bs-theme.
+
+   The marketing site never sets data-portal, so none of this leaks.
+   ============================================================ */
+
+/* ------------------------------------------------------------
+   FULL-WIDTH PORTAL CANVAS
+   ------------------------------------------------------------ */
+/* global.css (shared with the marketing site) gives every <section> 5%
+   horizontal padding. AdminPage and several portal cards are <section>
+   elements, which inset the whole dashboard. Reset it inside the portal
+   main area only. Bootstrap spacing utilities still use !important. */
+.mainContent section {
+  padding: 0;
+}
+
+.mainContent > section.adminPageContainer,
+.mainContent section.adminPageContainer {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+}
+
+/* ------------------------------------------------------------
+   THEME TOGGLE + NAVBAR USER LABELS
+   ------------------------------------------------------------ */
+.portalThemeToggle {
+  display: inline-grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
+  border-radius: 999px;
+  border: 1px solid var(--admin-border, rgba(26, 75, 72, 0.14));
+  background: var(--color-surface, #fff);
+  color: var(--color-text-main, #2d2d2d);
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+  transition: transform 0.15s ease, background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.portalThemeToggle:hover,
+.portalThemeToggle:focus-visible {
+  transform: translateY(-1px);
+  background: var(--admin-bg-light, #e8e2da);
+  color: var(--color-accent, #1a4b48);
+  outline: none;
+}
+
+.portalThemeToggle:focus-visible {
+  box-shadow: 0 0 0 3px rgba(129, 158, 53, 0.28);
+}
+
+.portalUserMeta {
+  line-height: 1.25;
+}
+
+.portalUserName {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--color-text-main, #0f172a);
+}
+
+.portalUserEmail {
+  font-size: 11px;
+  color: var(--color-text-muted, #64748b);
+}
+
+/* ------------------------------------------------------------
+   DARK THEME TOKENS
+   ------------------------------------------------------------ */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --color-bg-main: #0b1211;
+  --color-bg-dark: #070d0c;
+  --color-bg-glass: rgba(17, 28, 26, 0.72);
+  --color-bg-card: rgba(255, 255, 255, 0.04);
+  --color-surface: #111c1a;
+  --color-text-main: #e8f0ed;
+  --color-text-muted: #9fb2ad;
+  --color-text-on-dark: rgba(255, 255, 255, 0.88);
+
+  --admin-bg: #0b1211;
+  --admin-bg-light: #16221f;
+  --admin-bg-card: #111c1a;
+  --admin-text-primary: #e8f0ed;
+  --admin-text-secondary: #a8bbb6;
+  --admin-text-muted: #8fa29d;
+  --admin-border: rgba(194, 220, 212, 0.14);
+  --admin-border-light: rgba(194, 220, 212, 0.08);
+  --admin-shadow: 0 8px 30px rgba(0, 0, 0, 0.35);
+  --admin-shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.28);
+  --admin-shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.45);
+
+  --bs-body-bg: #0b1211;
+  --bs-body-color: #e8f0ed;
+  --bs-border-color: rgba(194, 220, 212, 0.14);
+  --bs-secondary-color: #a8bbb6;
+  --bs-tertiary-bg: #16221f;
+  --bs-emphasis-color: #ffffff;
+  --bs-light: #111c1a;
+  --bs-light-rgb: 17, 28, 26;
+  --bs-dark: #e8f0ed;
+  --bs-dark-rgb: 232, 240, 237;
+}
+
+/* ------------------------------------------------------------
+   SHELL / PAGE CANVAS
+   ------------------------------------------------------------ */
+:root[data-theme="dark"] body {
+  background-color: var(--color-bg-main) !important;
+  color: var(--color-text-main) !important;
+}
+
+:root[data-theme="dark"] .layoutContainer,
+:root[data-theme="dark"] .mainWrapper,
+:root[data-theme="dark"] .contentArea,
+:root[data-theme="dark"] .mainContent,
+:root[data-theme="dark"] .adminPageContainer {
+  background-color: var(--color-bg-main) !important;
+  color: var(--color-text-main);
+}
+
+/* panel-visuals paints a white wash over the canvas; swap it for a subtle
+   light-on-dark sheen while keeping the per-role accent glow. */
+:root[data-portal][data-theme="dark"] .mainContent {
+  background:
+    radial-gradient(circle at 8% 0%, var(--panel-glow), transparent 30rem),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0) 260px) !important;
+}
+
+:root[data-theme="dark"] .portalNavbar {
+  background: linear-gradient(90deg, #0d1816, var(--panel-accent-soft, rgba(255, 255, 255, 0.04))) !important;
+  border-bottom-color: rgba(255, 255, 255, 0.08) !important;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+}
+
+:root[data-theme="dark"] .portalBrandTitle {
+  color: #f1f7f4 !important;
+}
+
+:root[data-theme="dark"] .portalThemeToggle {
+  background: #16221f;
+  border-color: rgba(255, 255, 255, 0.14);
+  color: #f3d97a;
+}
+
+:root[data-theme="dark"] .portalThemeToggle:hover,
+:root[data-theme="dark"] .portalThemeToggle:focus-visible {
+  background: #1d2d29;
+  color: #ffe89a;
+}
+
+:root[data-theme="dark"] .portalUserName {
+  color: #eef6f3;
+}
+
+:root[data-theme="dark"] .portalUserEmail {
+  color: #9fb2ad;
+}
+
+:root[data-theme="dark"] .portalSearchPill {
+  background: #16221f !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+  color: #cfdcd8 !important;
+}
+
+:root[data-theme="dark"] .portalSearchPill:hover {
+  background: #1d2d29 !important;
+  border-color: var(--panel-accent, #4f8c85) !important;
+}
+
+:root[data-theme="dark"] .portalSearchPill kbd {
+  background: #0e1816 !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
+  color: #a8bbb6 !important;
+}
+
+:root[data-theme="dark"] .portalNotificationBtn {
+  color: #cfdcd8;
+  background: #16221f;
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+:root[data-theme="dark"] .portalNotificationBtn:hover {
+  background: #1d2d29;
+  color: #ffffff;
+}
+
+/* The intern search pill uses inline light styles. */
+:root[data-theme="dark"] .internSearchPill {
+  background: #16221f !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+}
+
+:root[data-theme="dark"] .internSearchPill span,
+:root[data-theme="dark"] .internSearchPill i {
+  color: #a8bbb6 !important;
+}
+
+:root[data-theme="dark"] .internSearchPill kbd {
+  background: #0e1816 !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
+  color: #a8bbb6 !important;
+}
+
+:root[data-theme="dark"] .portalNavbarActions .portalNotificationBtn {
+  color: #cfdcd8 !important;
+}
+
+/* ------------------------------------------------------------
+   HEADINGS + TEXT
+   ------------------------------------------------------------ */
+:root[data-portal][data-theme="dark"] .mainContent h1,
+:root[data-portal][data-theme="dark"] .mainContent h2,
+:root[data-portal][data-theme="dark"] .mainContent h3,
+:root[data-portal][data-theme="dark"] .pageTitle,
+:root[data-portal][data-theme="dark"] .adminPageTitle,
+:root[data-portal][data-theme="dark"] .cardTitle,
+:root[data-portal][data-theme="dark"] .sectionTitle {
+  color: #eef6f3 !important;
+}
+
+:root[data-portal][data-theme="dark"] .pageSubtitle,
+:root[data-portal][data-theme="dark"] .adminPageSubtitle {
+  color: #a8bbb6 !important;
+}
+
+:root[data-theme="dark"] .text-secondary,
+:root[data-theme="dark"] .text-muted,
+:root[data-theme="dark"] .form-text {
+  color: #a8bbb6 !important;
+}
+
+:root[data-theme="dark"] .text-dark {
+  color: #e8f0ed !important;
+}
+
+:root[data-theme="dark"] .text-body,
+:root[data-theme="dark"] .text-body-secondary {
+  color: #cfdcd8 !important;
+}
+
+/* ------------------------------------------------------------
+   SURFACES: CARDS, TABLES, FORMS, MODALS, DROPDOWNS
+   ------------------------------------------------------------ */
+:root[data-theme="dark"] .card,
+:root[data-theme="dark"] .statCard,
+:root[data-theme="dark"] .modal-content,
+:root[data-theme="dark"] .dropdown-menu,
+:root[data-theme="dark"] .list-group-item,
+:root[data-theme="dark"] .accordion-item,
+:root[data-theme="dark"] .offcanvas,
+:root[data-theme="dark"] .popover,
+:root[data-theme="dark"] .toast,
+:root[data-theme="dark"] .table-responsive {
+  background-color: #111c1a !important;
+  color: #e8f0ed !important;
+  border-color: rgba(194, 220, 212, 0.14) !important;
+}
+
+:root[data-theme="dark"] .card-header,
+:root[data-theme="dark"] .cardHeader,
+:root[data-theme="dark"] .card-footer,
+:root[data-theme="dark"] .modal-header,
+:root[data-theme="dark"] .modal-footer {
+  background: #0e1816 !important;
+  color: #e8f0ed !important;
+  border-color: rgba(194, 220, 212, 0.12) !important;
+}
+
+:root[data-portal][data-theme="dark"] .card-header,
+:root[data-portal][data-theme="dark"] .cardHeader {
+  background: linear-gradient(135deg, var(--panel-accent-soft), rgba(255, 255, 255, 0.025)) !important;
+}
+
+:root[data-theme="dark"] .bg-white,
+:root[data-theme="dark"] .bg-light,
+:root[data-theme="dark"] .bg-body,
+:root[data-theme="dark"] .bg-body-tertiary {
+  background-color: #111c1a !important;
+}
+
+:root[data-theme="dark"] .table {
+  --bs-table-bg: transparent;
+  --bs-table-color: #e8f0ed;
+  --bs-table-striped-color: #e8f0ed;
+  --bs-table-active-color: #ffffff;
+  --bs-table-hover-color: #ffffff;
+  --bs-table-border-color: rgba(194, 220, 212, 0.12);
+  color: #e8f0ed;
+}
+
+:root[data-theme="dark"] .table tbody td,
+:root[data-theme="dark"] .table tbody th {
+  color: #e8f0ed !important;
+  border-color: rgba(194, 220, 212, 0.1) !important;
+}
+
+:root[data-portal][data-theme="dark"] .table tbody tr:nth-child(even) {
+  background: rgba(255, 255, 255, 0.028) !important;
+}
+
+:root[data-portal][data-theme="dark"] .table-hover tbody tr:hover,
+:root[data-portal][data-theme="dark"] .table tbody tr:hover {
+  background: var(--panel-accent-soft) !important;
+}
+
+:root[data-theme="dark"] .form-control,
+:root[data-theme="dark"] .form-select,
+:root[data-theme="dark"] .input-group-text {
+  background-color: #0f1a18 !important;
+  color: #e8f0ed !important;
+  border-color: rgba(194, 220, 212, 0.2) !important;
+}
+
+:root[data-theme="dark"] .form-control::placeholder {
+  color: #7f938e !important;
+}
+
+:root[data-theme="dark"] .form-select option {
+  background: #111c1a;
+  color: #e8f0ed;
+}
+
+:root[data-theme="dark"] .form-label {
+  color: #bdd2cc;
+}
+
+:root[data-theme="dark"] .btn-close {
+  filter: invert(1) grayscale(100%);
+}
+
+:root[data-theme="dark"] .dropdown-item {
+  color: #cfdcd8;
+}
+
+:root[data-theme="dark"] .dropdown-item:hover,
+:root[data-theme="dark"] .dropdown-item:focus {
+  background-color: #16221f;
+  color: #ffffff;
+}
+
+:root[data-theme="dark"] .dropdown-divider {
+  border-color: rgba(194, 220, 212, 0.12);
+}
+
+/* Soft / outline buttons keep their meaning but stop glowing white. */
+:root[data-theme="dark"] .btn-secondary,
+:root[data-theme="dark"] .btn-light {
+  background-color: #16221f !important;
+  color: #e8f0ed !important;
+  border-color: rgba(194, 220, 212, 0.2) !important;
+}
+
+:root[data-theme="dark"] .btn-secondary:hover,
+:root[data-theme="dark"] .btn-light:hover {
+  background-color: #1d2d29 !important;
+  color: #ffffff !important;
+}
+
+:root[data-theme="dark"] .btn-outline-secondary {
+  color: #b7c9c4 !important;
+  border-color: rgba(194, 220, 212, 0.32) !important;
+}
+
+:root[data-theme="dark"] .btn-outline-secondary:hover {
+  background-color: rgba(194, 220, 212, 0.12) !important;
+  color: #ffffff !important;
+}
+
+/* The Manager overrides hardcode dark-blue and dark-green outline buttons,
+   which fall below 3:1 on a near-black canvas. Keep the semantic hue but
+   lighten it enough to read. */
+:root[data-theme="dark"] .btn-outline-primary {
+  color: #8fb4ff !important;
+  border-color: #5b8def !important;
+}
+
+:root[data-theme="dark"] .btn-outline-primary:hover {
+  background-color: rgba(91, 141, 239, 0.18) !important;
+  color: #dbe8ff !important;
+}
+
+:root[data-theme="dark"] .btn-outline-success {
+  color: #6ee7a0 !important;
+  border-color: #34c477 !important;
+}
+
+:root[data-theme="dark"] .btn-outline-success:hover {
+  background-color: rgba(52, 196, 119, 0.18) !important;
+  color: #d5ffe6 !important;
+}
+
+:root[data-theme="dark"] .btn-outline-info {
+  color: #7fe6f2 !important;
+  border-color: #2eb8cc !important;
+}
+
+:root[data-theme="dark"] .btn-outline-info:hover {
+  background-color: rgba(46, 184, 204, 0.18) !important;
+  color: #dcfaff !important;
+}
+
+:root[data-theme="dark"] .btn-outline-danger {
+  color: #f6a189 !important;
+  border-color: #e2704f !important;
+}
+
+:root[data-theme="dark"] .btn-outline-danger:hover {
+  background-color: rgba(226, 112, 79, 0.2) !important;
+  color: #ffe5dc !important;
+}
+
+:root[data-theme="dark"] .btn-outline-warning {
+  color: #f5d76e !important;
+  border-color: #d4b53c !important;
+}
+
+:root[data-theme="dark"] .btn-outline-warning:hover {
+  background-color: rgba(212, 181, 60, 0.2) !important;
+  color: #fff6cc !important;
+}
+
+/* Alerts are tinted rather than solid, so they stay readable on dark. */
+:root[data-theme="dark"] .alert-success {
+  background-color: rgba(129, 158, 53, 0.16) !important;
+  border-color: rgba(129, 158, 53, 0.35) !important;
+  color: #d4e7a4 !important;
+}
+
+:root[data-theme="dark"] .alert-danger {
+  background-color: rgba(175, 67, 30, 0.2) !important;
+  border-color: rgba(230, 112, 76, 0.4) !important;
+  color: #f3b29e !important;
+}
+
+:root[data-theme="dark"] .alert-warning {
+  background-color: rgba(232, 214, 87, 0.14) !important;
+  border-color: rgba(232, 214, 87, 0.36) !important;
+  color: #f4e6a1 !important;
+}
+
+:root[data-theme="dark"] .alert-info {
+  background-color: rgba(13, 148, 136, 0.18) !important;
+  border-color: rgba(94, 210, 196, 0.34) !important;
+  color: #b6ece4 !important;
+}
+
+:root[data-theme="dark"] .badge.bg-light {
+  background-color: rgba(194, 220, 212, 0.12) !important;
+  color: #d7e6e1 !important;
+  border-color: rgba(194, 220, 212, 0.2) !important;
+}
+
+:root[data-theme="dark"] .badge.bg-success {
+  background-color: rgba(129, 158, 53, 0.22) !important;
+  color: #d4e7a4 !important;
+}
+
+:root[data-theme="dark"] .badge.bg-warning {
+  background-color: rgba(232, 214, 87, 0.22) !important;
+  color: #f4e6a1 !important;
+}
+
+:root[data-theme="dark"] .badge.bg-info {
+  background-color: rgba(13, 148, 136, 0.24) !important;
+  color: #b6ece4 !important;
+}
+
+:root[data-theme="dark"] .badge.text-bg-light {
+  background-color: #24312e !important;
+  color: #e8f0ed !important;
+}
+
+/* Bootstrap picks black ink for `text-bg-info` because its stock cyan is light,
+   but this design system remaps info to dark teal. Keep the badge readable in
+   both themes, and make the warning ink meet small-text contrast. */
+:root[data-portal] .badge.text-bg-info {
+  color: #ffffff !important;
+}
+
+:root[data-portal]:not([data-theme="dark"]) .text-warning {
+  color: #7a5a00 !important;
+}
+
+:root[data-theme="dark"] .badge.text-bg-info {
+  background-color: rgba(13, 148, 136, 0.28) !important;
+  color: #d8fbf5 !important;
+}
+
+/* ------------------------------------------------------------
+   SHARED PANEL VISUALS
+   ------------------------------------------------------------ */
+:root[data-portal][data-theme="dark"] .monitorCard,
+:root[data-portal][data-theme="dark"] .sales-empty,
+:root[data-portal][data-theme="dark"] .empty-state,
+:root[data-portal][data-theme="dark"] .emptyState,
+:root[data-portal][data-theme="dark"] .feedHeader {
+  background: linear-gradient(135deg, var(--panel-accent-soft), rgba(255, 255, 255, 0.03)) !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+:root[data-portal][data-theme="dark"] .monitorCardPill {
+  background: #16221f;
+  border-color: var(--panel-accent);
+  color: #e4f0ec;
+}
+
+:root[data-portal][data-theme="dark"] .feedHeader h3 {
+  color: #eef6f3 !important;
+}
+
+:root[data-portal][data-theme="dark"] .feedItem {
+  background: #111c1a;
+  border-color: rgba(194, 220, 212, 0.12);
+}
+
+:root[data-portal][data-theme="dark"] .feedItem.unreadItem {
+  background: #16221f;
+}
+
+:root[data-portal][data-theme="dark"] .feedText {
+  color: #e0ebe7;
+}
+
+:root[data-portal][data-theme="dark"] .feedTime {
+  color: #9fb2ad;
+}
+
+:root[data-portal][data-theme="dark"] .statValue {
+  color: #eef6f3 !important;
+}
+
+:root[data-portal][data-theme="dark"] .statLabel {
+  color: #9fb2ad !important;
+}
+
+/* ------------------------------------------------------------
+   EMPLOYEE PORTAL COMPONENTS
+   ------------------------------------------------------------ */
+:root[data-portal][data-theme="dark"] .emp-portal .pageTitle {
+  background: linear-gradient(120deg, #d7f1eb 0%, #c4df84 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent !important;
+}
+
+:root[data-portal][data-theme="dark"] .emp-portal .card-header {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(241, 236, 230, 0.02)) !important;
+  border-bottom-color: rgba(194, 220, 212, 0.1) !important;
+}
+
+:root[data-portal][data-theme="dark"] .emp-portal .card:hover {
+  border-color: rgba(129, 158, 53, 0.4);
+}
+
+:root[data-portal][data-theme="dark"] .emp-portal .emp-stat {
+  background: linear-gradient(145deg, #14211e, #0f1a18) !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+:root[data-portal][data-theme="dark"] .emp-portal .emp-stat__value {
+  color: #e6f7f1 !important;
+}
+
+:root[data-portal][data-theme="dark"] .emp-portal .emp-stat__label,
+:root[data-portal][data-theme="dark"] .emp-portal .emp-stat__hint {
+  color: #9fb2ad !important;
+}
+
+:root[data-theme="dark"] .emp-portal .emp-prof__cardHead,
+:root[data-theme="dark"] .emp-portal .emp-prof__payCard,
+:root[data-theme="dark"] .emp-portal .emp-prof__readField,
+:root[data-theme="dark"] .emp-portal .emp-prof__payField,
+:root[data-theme="dark"] .emp-portal .emp-prof__empHead,
+:root[data-theme="dark"] .emp-portal .emp-prof__payHead,
+:root[data-theme="dark"] .emp-portal .emp-detail__body,
+:root[data-theme="dark"] .emp-portal .emp-live-clock,
+:root[data-theme="dark"] .emp-portal .emp-msg--theirs,
+:root[data-theme="dark"] .emp-portal .emp-step {
+  background: #111c1a !important;
+  border-color: rgba(194, 220, 212, 0.12) !important;
+  color: #e8f0ed !important;
+}
+
+:root[data-theme="dark"] .emp-portal .emp-prof__value,
+:root[data-theme="dark"] .emp-portal .emp-prof__factValue,
+:root[data-theme="dark"] .emp-portal .emp-prof__empValue,
+:root[data-theme="dark"] .emp-portal .emp-prof__readField,
+:root[data-theme="dark"] .emp-portal .emp-detail__value,
+:root[data-theme="dark"] .emp-portal .emp-detail__prose,
+:root[data-theme="dark"] .emp-portal .emp-repo-tree__item,
+:root[data-theme="dark"] .emp-portal .emp-msg--theirs,
+:root[data-theme="dark"] .emp-portal .emp-live-clock__title,
+:root[data-theme="dark"] .emp-portal .emp-live-clock__date strong,
+:root[data-theme="dark"] .emp-portal .emp-live-clock__stats strong {
+  color: #e8f0ed !important;
+}
+
+:root[data-theme="dark"] .emp-portal .emp-prof__payLabel,
+:root[data-theme="dark"] .emp-portal .emp-prof__empLabel,
+:root[data-theme="dark"] .emp-portal .emp-prof__factLabel,
+:root[data-theme="dark"] .emp-portal .emp-prof__ro,
+:root[data-theme="dark"] .emp-portal .emp-prof__value--empty,
+:root[data-theme="dark"] .emp-portal .emp-prof__value--muted,
+:root[data-theme="dark"] .emp-portal .emp-detail__label,
+:root[data-theme="dark"] .emp-portal .emp-detail__section-title,
+:root[data-theme="dark"] .emp-portal .emp-detail__subtitle,
+:root[data-theme="dark"] .emp-portal .emp-decision__by,
+:root[data-theme="dark"] .emp-portal .emp-msg__time,
+:root[data-theme="dark"] .emp-portal .emp-live-clock__date,
+:root[data-theme="dark"] .emp-portal .emp-live-clock__stats span,
+:root[data-theme="dark"] .emp-portal .emp-live-clock__sessions h3,
+:root[data-theme="dark"] .emp-portal .emp-live-clock__session {
+  color: #a8bbb6 !important;
+}
+
+:root[data-theme="dark"] .emp-portal .emp-prof__notice {
+  background: rgba(232, 214, 87, 0.12) !important;
+  border-color: rgba(232, 214, 87, 0.32) !important;
+  color: #f1dfa0 !important;
+}
+
+:root[data-theme="dark"] .emp-portal .emp-live-clock__icon {
+  background: rgba(129, 158, 53, 0.18) !important;
+  color: #c7e07c !important;
+}
+
+:root[data-theme="dark"] .emp-portal .emp-live-clock__badge.is-idle {
+  background: #24312e !important;
+  color: #b7c9c4 !important;
+}
+
+:root[data-theme="dark"] .emp-portal .emp-live-clock__body {
+  border-top-color: rgba(194, 220, 212, 0.12) !important;
+  border-bottom-color: rgba(194, 220, 212, 0.12) !important;
+}
+
+:root[data-theme="dark"] .emp-portal .emp-live-clock__session-number {
+  background: #16221f !important;
+  border-color: rgba(194, 220, 212, 0.16) !important;
+  color: #b7c9c4 !important;
+}
+
+:root[data-theme="dark"] .emp-portal .emp-ring-stat::after {
+  background: #111c1a !important;
+}
+
+:root[data-theme="dark"] .emp-portal .emp-ring-stat span {
+  color: #e6f7f1 !important;
+}
+
+/* ------------------------------------------------------------
+   MANAGER PORTAL OVERRIDES
+   pm-overrides.css pins light sage surfaces with !important; match with a
+   more specific dark selector so the Manager portal follows the theme.
+   ------------------------------------------------------------ */
+:root[data-theme="dark"] body,
+:root[data-theme="dark"] .layoutContainer,
+:root[data-theme="dark"] .mainWrapper,
+:root[data-theme="dark"] .adminPageContainer {
+  background-color: var(--color-bg-main) !important;
+}
+
+:root[data-theme="dark"] .card-header {
+  background: #0e1816 !important;
+  border-bottom-color: rgba(194, 220, 212, 0.12) !important;
+}

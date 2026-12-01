@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import AdminPage from '../../../common/components/AdminPage/AdminPage.jsx';
 import axiosInstance from '../../../services/api/axiosInstance.js';
 import { useAuth } from '../../../common/hooks/useAuth.js';
+import { useConfirm } from '../../../common/components/ConfirmDialog/ConfirmContext.jsx';
 
 const unwrap = (r) => r?.data?.data ?? r?.data;
 
@@ -42,6 +43,7 @@ const formatDate = (value) => (value ? new Date(value).toLocaleDateString() : '�
  * (each member shown with their system role) to a project.
  */
 export default function HRProjects() {
+  const confirm = useConfirm();
   const { user } = useAuth();
   const [projects, setProjects] = useState([]);
   const [people, setPeople] = useState([]);
@@ -169,7 +171,11 @@ export default function HRProjects() {
   };
 
   const remove = async (project) => {
-    if (!window.confirm(`Delete “${project.name}”? This cannot be undone.`)) return;
+    if (!(await confirm({
+      title: 'Delete project?',
+      message: `Delete “${project.name || 'this project'}”? This cannot be undone.`,
+      confirmLabel: 'Delete project'
+    }))) return;
     try {
       await axiosInstance.delete(`/v1/projects/${encodeURIComponent(project.id)}`);
       setNotice(`Deleted “${project.name}”.`);

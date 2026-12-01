@@ -1,6 +1,7 @@
 import express from 'express';
 import {
   listCompanyProjects,
+  createCompanyProject,
   getCompanyProject,
   acceptCompanyProject,
   listAssignableStaff,
@@ -17,6 +18,15 @@ import {
   getProjectActivity,
   recomputeProject
 } from '../controllers/companyProjectController.js';
+import {
+  listProjectModules,
+  createProjectModule,
+  updateProjectModule,
+  listProjectFeatures,
+  createModuleFeature,
+  updateModuleFeature,
+  assignProjectModule
+} from '../controllers/companyModuleController.js';
 import { authenticate } from '../middleware/auth.js';
 import { requireRole } from '../middleware/rbac.js';
 
@@ -29,6 +39,7 @@ const sales = requireRole('SALES', 'SUPER_ADMIN', 'ADMIN');
 const admin = requireRole('SUPER_ADMIN', 'ADMIN');
 
 router.get('/', reader, listCompanyProjects);
+router.post('/', manager, createCompanyProject);
 router.get('/assignable-staff', manager, listAssignableStaff);
 
 router.get('/:id', reader, getCompanyProject);
@@ -39,6 +50,15 @@ router.post('/:id/recompute', manager, recomputeProject);
 
 router.get('/:id/tasks', reader, listProjectTasks);
 router.post('/:id/tasks', manager, createProjectTask);
+
+router.get('/:id/modules', reader, listProjectModules);
+router.post('/:id/modules', manager, createProjectModule);
+router.put('/:id/modules/:moduleId', manager, updateProjectModule);
+router.post('/:id/modules/:moduleId/assign', manager, assignProjectModule);
+
+router.get('/:id/features', reader, listProjectFeatures);
+router.post('/:id/modules/:moduleId/features', manager, createModuleFeature);
+router.put('/:id/modules/:moduleId/features/:featureId', manager, updateModuleFeature);
 
 router.get('/:id/expenses', reader, listProjectExpenses);
 router.post('/:id/expenses', sales, createProjectExpense);

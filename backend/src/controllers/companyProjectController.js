@@ -49,6 +49,8 @@ const withTransaction = async (work) => {
 const projectSql = `
   SELECT p.*, c.name AS client_record_name,
          m.full_name AS manager_name, s.full_name AS sales_owner_name,
+         (SELECT COUNT(*) FROM project_modules pm WHERE pm.project_id = p.id) AS module_count,
+         (SELECT COUNT(DISTINCT pm.assigned_to) FROM project_modules pm WHERE pm.project_id = p.id AND pm.assigned_to IS NOT NULL) AS assigned_employee_count,
          (SELECT COUNT(*) FROM tasks t WHERE t.project_id = p.id AND t.is_checklist_item = 0 AND t.status <> 'CANCELLED') AS task_count,
          (SELECT COUNT(*) FROM tasks t WHERE t.project_id = p.id AND t.is_checklist_item = 0 AND t.status = 'COMPLETED') AS completed_tasks,
          (SELECT COALESCE(SUM(e.amount), 0) FROM project_expenses e WHERE e.project_id = p.id AND e.status = 'APPROVED') AS approved_expenses
@@ -94,6 +96,81 @@ export const listCompanyProjects = asyncHandler(async (req, res) => {
     manager_name: safeName(row.manager_name, null),
     sales_owner_name: safeName(row.sales_owner_name, null)
   })));
+});
+
+const ALLOWED_PRIORITIES = new Set(['LOW', 'MEDIUM', 'HIGH', 'CRITICAL']);
+const PROJECT_STATUS_INPUT_MAP = {
+  PLANNING: 'PLANNED',
+  PLANNED: 'PLANNED',
+  'IN PROGRESS': 'IN_PROGRESS',
+  IN_PROGRESS: 'IN_PROGRESS',
+  ACTIVE: 'IN_PROGRESS',
+  'ON HOLD': 'ON_HOLD',
+  ON_HOLD: 'ON_HOLD',
+  COMPLETED: 'COMPLETED'
+};
+
+export const createCompanyProject = asyncHandler(async (req, res) => {
+  const name = String(req.body.name || '').trim();
+  if (!name) throw new ValidationError('Project name is required.');
+
+  const description = String(req.body.description || '').trim() || null;
+  const clientName = String(req.body.client_name || req.body.clientName || '').trim() || null;
+  const startDate = req.body.startDate || req.body.start_date || null;
+  const dueDate = req.body.dueDate || req.body.due_date || req.body.expected_end_date || null;
+  if (startDate && dueDate && String(dueDate).slice(0, 10) < String(startDate).slice(0, 10)) {
+    throw new ValidationError('Due date must be on or after the start date.');
+  }
+
+  const rawPriority = String(req.body.priority || 'MEDIUM').trim().toUpperCase();
+  const priority = ALLOWED_PRIORITIES.has(rawPriority) ? rawPriority : 'MEDIUM';
+  const rawStatus = String(req.body.status || 'PLANNED').trim().toUpperCase();
+  const status = PROJECT_STATUS_INPUT_MAP[rawStatus] || 'PLANNED';
+  const managerId = isAdmin(req.user) && req.body.manager_id ? req.body.manager_id : req.user.id;
+  const projectId = crypto.randomUUID();
+  const projectCode = `PRJ-${crypto.randomBytes(3).toString('hex').toUpperCase()}`;
+
+  await pool.execute(
+    `INSERT INTO student_projects
+       (id, name, description, client_name, is_active, manager_id, priority, due_date, status,
+        project_code, project_type, start_date, expected_end_date, updated_by)
+     VALUES (?, ?, ?, ?, 1, ?, ?, ?, ?, ?, 'COMPANY', ?, ?, ?)`,
+    [
+      projectId,
+      name,
+      description,
+      clientName,
+      managerId,
+      priority,
+      dueDate ? String(dueDate).slice(0, 10) : null,
+      status,
+      projectCode,
+      startDate ? String(startDate).slice(0, 10) : null,
+      dueDate ? String(dueDate).slice(0, 10) : null,
+      req.user.id
+    ]
+  );
+
+  await logProjectActivity(projectId, req.user.id, 'PROJECT_CREATED', `Company project created: ${name}`, {
+    projectCode,
+    priority,
+    status
+  });
+  await audit(req, 'CREATE_COMPANY_PROJECT', 'COMPANY_PROJECT', projectId, null, {
+    name,
+    project_code: projectCode,
+    priority,
+    status
+  });
+
+  const [rows] = await pool.execute(`${projectSql} AND p.id = ? LIMIT 1`, [projectId]);
+  const created = rows[0] ? {
+    ...rows[0],
+    manager_name: safeName(rows[0].manager_name, null),
+    sales_owner_name: safeName(rows[0].sales_owner_name, null)
+  } : { id: projectId, name, project_code: projectCode, priority, status };
+
+  return success(res, 201, created, 'Project created successfully');
 });
 
 export const getCompanyProject = asyncHandler(async (req, res) => {

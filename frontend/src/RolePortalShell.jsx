@@ -12,6 +12,7 @@ import { ROLES } from './common/utils/roleRouting.js';
 import ScrollToTop from './common/utils/ScrollToTop.jsx';
 import ActivateAccount from './roles/public/pages/ActivateAccount.jsx';
 import './styles/panel-visuals.css';
+import './styles/portal-theme.css';
 
 /**
  * RolePortalShell - the shared bootstrap for every role portal entry

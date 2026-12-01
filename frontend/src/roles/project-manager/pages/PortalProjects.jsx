@@ -4,16 +4,18 @@ import { ProjectFilters } from '../components/projects/ProjectFilters.jsx';
 import { ProjectTable } from '../components/projects/ProjectTable.jsx';
 import { ProjectCard } from '../components/projects/ProjectCard.jsx';
 import { ProjectDetailsModal } from '../components/projects/ProjectDetailsModal.jsx';
+import { CreateProjectModal } from '../components/projects/CreateProjectModal.jsx';
 import { AssignTaskModal } from '../components/tasks/AssignTaskModal.jsx';
 import { useManagerPortal } from '../context/useManagerPortal.js';
 import '../styles/cmp-tokens.css';
 import './ProjectsPage.css';
 
 export function PortalProjects() {
-  const { projects, loading, error, refreshPortalData } = useManagerPortal();
+  const { projects, loading, error, refreshPortalData, createProject } = useManagerPortal();
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('All');
   const [priorityFilter, setPriorityFilter] = useState('All');
+  const [showCreateProject, setShowCreateProject] = useState(false);
   const [showAssignTask, setShowAssignTask] = useState(false);
   const [selectedProject, setSelectedProject] = useState(null);
 
@@ -47,17 +49,30 @@ export function PortalProjects() {
               Manage, track and assign work across your company projects.
             </p>
           </div>
-          <button
-            type="button"
-            className="proj-page__create-btn"
-            onClick={() => setShowAssignTask(true)}
-          >
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true">
-              <line x1="12" y1="5" x2="12" y2="19" />
-              <line x1="5" y1="12" x2="19" y2="12" />
-            </svg>
-            Assign Task
-          </button>
+          <div className="proj-page__actions">
+            <button
+              type="button"
+              className="proj-page__create-btn"
+              onClick={() => setShowCreateProject(true)}
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true">
+                <line x1="12" y1="5" x2="12" y2="19" />
+                <line x1="5" y1="12" x2="19" y2="12" />
+              </svg>
+              Create Project
+            </button>
+            <button
+              type="button"
+              className="proj-page__create-btn proj-page__create-btn--secondary"
+              onClick={() => setShowAssignTask(true)}
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true">
+                <line x1="12" y1="5" x2="12" y2="19" />
+                <line x1="5" y1="12" x2="19" y2="12" />
+              </svg>
+              Assign Task
+            </button>
+          </div>
         </header>
 
         {error && (
@@ -114,6 +129,12 @@ export function PortalProjects() {
         )}
       </div>
 
+      {showCreateProject && (
+        <CreateProjectModal
+          onSave={createProject}
+          onClose={() => setShowCreateProject(false)}
+        />
+      )}
       {showAssignTask && (
         <AssignTaskModal onClose={() => setShowAssignTask(false)} />
       )}

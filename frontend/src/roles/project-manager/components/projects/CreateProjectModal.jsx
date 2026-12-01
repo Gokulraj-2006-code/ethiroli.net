@@ -7,6 +7,7 @@ const STATUS_OPTIONS = ['Planning', 'In Progress', 'On Hold', 'Completed']
 const EMPTY_FORM = {
   name: '',
   description: '',
+  client_name: '',
   manager: '',
   startDate: '',
   dueDate: '',
@@ -53,7 +54,7 @@ export function CreateProjectModal({ onSave, onClose }) {
     return errs
   }
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault()
     const errs = validate()
     if (Object.keys(errs).length > 0) {
@@ -61,13 +62,20 @@ export function CreateProjectModal({ onSave, onClose }) {
       return
     }
     setSaving(true)
-    // Simulate a brief save delay then show success
-    setTimeout(() => {
-      onSave(form)
+    try {
+      await onSave(form)
       setSuccess(true)
+      setTimeout(() => onClose(), 900)
+    } catch (err) {
+      const message =
+        err?.response?.data?.message ||
+        err?.response?.data?.error ||
+        err?.message ||
+        'Failed to create project.'
+      setErrors({ submit: message })
+    } finally {
       setSaving(false)
-      setTimeout(() => onClose(), 1500)
-    }, 400)
+    }
   }
 
   return (
@@ -143,16 +151,16 @@ export function CreateProjectModal({ onSave, onClose }) {
               />
             </div>
 
-            {/* Row 3 – Manager */}
+            {/* Row 3 – Client Name */}
             <div className="pm-field">
-              <label className="pm-field__label" htmlFor="cpm-manager">Project Manager</label>
+              <label className="pm-field__label" htmlFor="cpm-client">Client Name</label>
               <input
-                id="cpm-manager"
+                id="cpm-client"
                 type="text"
                 className="pm-field__input"
-                placeholder="e.g. Alice Johnson"
-                value={form.manager}
-                onChange={(e) => set('manager', e.target.value)}
+                placeholder="e.g. Acme Corp (optional)"
+                value={form.client_name}
+                onChange={(e) => set('client_name', e.target.value)}
               />
             </div>
 
@@ -211,6 +219,9 @@ export function CreateProjectModal({ onSave, onClose }) {
             </div>
 
             {/* Footer */}
+            {errors.submit && (
+              <div className="pm-field__error" role="alert">{errors.submit}</div>
+            )}
             <div className="pm-modal__footer">
               <button type="button" className="pm-btn pm-btn--cancel" onClick={onClose}>
                 Cancel

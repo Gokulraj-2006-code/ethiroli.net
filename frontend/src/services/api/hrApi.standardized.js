@@ -86,12 +86,12 @@ export const createLeave = async (data) => {
   return standardFetch(axiosInstance.post('/v1/leaves', data));
 };
 
-export const approveLeave = async (id) => {
-  return standardFetch(axiosInstance.patch(`/v1/leaves/${id}/approve`));
+export const approveLeave = async (id, reviewNote = '') => {
+  return standardFetch(axiosInstance.patch(`/v1/leaves/${id}/status`, { status: 'APPROVED', review_note: reviewNote }));
 };
 
-export const rejectLeave = async (id) => {
-  return standardFetch(axiosInstance.patch(`/v1/leaves/${id}/reject`));
+export const rejectLeave = async (id, reviewNote = '') => {
+  return standardFetch(axiosInstance.patch(`/v1/leaves/${id}/status`, { status: 'REJECTED', review_note: reviewNote }));
 };
 
 /**
@@ -102,7 +102,7 @@ export const listPayrollHistory = async (params = {}) => {
 };
 
 export const runPayrollForAll = async (data) => {
-  return standardFetch(axiosInstance.post('/v1/payroll/run', data));
+  return standardFetch(axiosInstance.post('/v1/payroll/run-all', data));
 };
 
 /**
@@ -129,11 +129,11 @@ export const downloadHrIssuedDocument = async (id) => standardFetch(axiosInstanc
  * Performance
  */
 export const listPerformance = async (params = {}) => {
-  return standardFetch(axiosInstance.get('/v1/performance', { params }));
+  return standardFetch(axiosInstance.get('/v1/performance/reviews', { params }));
 };
 
 export const updatePerformance = async (id, data) => {
-  return standardFetch(axiosInstance.patch(`/v1/performance/${id}`, data));
+  return standardFetch(axiosInstance.patch(`/v1/performance/reviews/${id}`, data));
 };
 
 /**
@@ -174,7 +174,7 @@ export const updateInterview = async (id, data) => {
  * HR Routes
  */
 export const listHrRoutes = async () => {
-  return standardFetch(axiosInstance.get('/v1/hr/routes'));
+  return standardFetch(axiosInstance.get('/v1/role/navigation'));
 };
 
 /**
@@ -212,7 +212,11 @@ export const listInquiries = async (params = {}) => {
  * Communications / Announcements
  */
 export const listCommunications = async (params = {}) => {
-  return standardFetch(axiosInstance.get('/v1/communications', { params }));
+  return standardFetch(axiosInstance.get('/v1/communication/logs', { params }));
+};
+
+export const deleteCommunication = async (id) => {
+  return standardFetch(axiosInstance.delete(`/v1/communication/logs/${encodeURIComponent(id)}`));
 };
 
 /**
@@ -282,7 +286,7 @@ export const listReports = async (params = {}) => {
  * Role Routes
  */
 export const listRoles = async () => {
-  return standardFetch(axiosInstance.get('/v1/roles'));
+  return standardFetch(axiosInstance.get('/v1/role/me'));
 };
 
 /**

@@ -53,6 +53,14 @@ export function ProjectCard({ project, onViewDetails }) {
           <dd>{fmt(project.dueDate)}</dd>
         </div>
         <div className="pc-card__meta-row">
+          <dt>Modules</dt>
+          <dd>{project.moduleCount ?? 0}</dd>
+        </div>
+        <div className="pc-card__meta-row">
+          <dt>Assigned Staff</dt>
+          <dd>{project.assignedEmployeeCount ?? 0}</dd>
+        </div>
+        <div className="pc-card__meta-row">
           <dt>Status</dt>
           <dd>
             <span className={`pc-status ${STATUS_CLASS[project.status] ?? ''}`}>
@@ -77,24 +85,17 @@ export function ProjectCard({ project, onViewDetails }) {
       <div className="pc-card__actions">
         <button
           type="button"
+          className="pc-card__btn pc-card__btn--modules"
+          onClick={() => navigate(`/app/manager/projects/${project.id}`, { state: { project } })}
+        >
+          Open Project
+        </button>
+        <button
+          type="button"
           className="pc-card__btn"
           onClick={() => onViewDetails(project)}
         >
           View Details
-        </button>
-        <button
-          type="button"
-          className="pc-card__btn pc-card__btn--modules"
-          onClick={() => navigate(`/app/manager/portal-projects/${project.id}/modules`, { state: { project } })}
-        >
-          Modules
-        </button>
-        <button
-          type="button"
-          className="pc-card__btn pc-card__btn--modules"
-          onClick={() => navigate(`/app/manager/portal-projects/${project.id}/features`, { state: { project } })}
-        >
-          Features
         </button>
       </div>
     </article>

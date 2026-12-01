@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import SEO from '../components/shared/SEO';
+import GitHubRepos from '../components/projects/GitHubRepos';
 import '../styles/contact-page.css';
 
 const projects = [
@@ -223,6 +224,8 @@ const ProjectHome = () => {
           )}
         </AnimatePresence>
       </div>
+
+      <GitHubRepos />
     </section>
     </>
   );

@@ -61,3 +61,11 @@ export const scheduleMessage = asyncHandler(async (req, res) => {
   });
   return success(res, 201, { id }, 'Message scheduled');
 });
+
+export const deleteCommunication = asyncHandler(async (req, res) => {
+  const { id } = req.params;
+  const existing = await CommunicationLog.findById(id);
+  if (!existing) throw new NotFoundError('Communication not found');
+  await CommunicationLog.delete(id);
+  return success(res, 200, null, 'Communication deleted successfully');
+});

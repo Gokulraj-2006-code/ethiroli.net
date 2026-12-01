@@ -21,6 +21,8 @@ export default function HRAttendance() {
   const [selectedDate, setSelectedDate] = useState(today);
   const [search, setSearch] = useState('');
   const [roleFilter, setRoleFilter] = useState('ALL');
+  const [branchFilter, setBranchFilter] = useState('ALL');
+  const [departmentFilter, setDepartmentFilter] = useState('ALL');
   const [statusFilter, setStatusFilter] = useState('ALL');
   const [selectedUser, setSelectedUser] = useState('');
   const [workMode, setWorkMode] = useState('OFFICE');
@@ -62,18 +64,30 @@ export default function HRAttendance() {
     load();
   }, [load]);
 
+  const branches = useMemo(
+    () => Array.from(new Set(records.map((r) => r.branch_name).filter(Boolean))).sort(),
+    [records]
+  );
+  const departments = useMemo(
+    () => Array.from(new Set(records.map((r) => r.department).filter(Boolean))).sort(),
+    [records]
+  );
+
   const visibleRecords = useMemo(() => records.filter((record) => {
     const role = String(record.user_role || record.role || '').toUpperCase();
     const status = String(record.status || '').toUpperCase();
     const name = String(record.full_name || record.employee_name || record.user_name || '').toLowerCase();
     return (roleFilter === 'ALL' || role === roleFilter)
+      && (branchFilter === 'ALL' || record.branch_name === branchFilter)
+      && (departmentFilter === 'ALL' || record.department === departmentFilter)
       && (statusFilter === 'ALL' || status === statusFilter)
       && name.includes(search.trim().toLowerCase());
-  }), [records, roleFilter, statusFilter, search]);
+  }), [records, roleFilter, branchFilter, departmentFilter, statusFilter, search]);
 
   const stats = useMemo(() => ({
     total: records.length,
     employees: records.filter((record) => String(record.user_role || record.role).toUpperCase() === 'EMPLOYEE').length,
+    managers: records.filter((record) => String(record.user_role || record.role).toUpperCase() === 'PROJECT_MANAGER').length,
     interns: records.filter((record) => String(record.user_role || record.role).toUpperCase() === 'INTERN').length,
     absent: records.filter((record) => String(record.status).toUpperCase() === 'ABSENT').length,
   }), [records]);
@@ -113,11 +127,13 @@ export default function HRAttendance() {
   const exportCsv = () => {
     const quote = (value) => `"${String(value ?? '').replaceAll('"', '""')}"`;
     const rows = [
-      ['Date', 'Name', 'Role', 'Check in', 'Check out', 'Hours', 'Status'],
+      ['Date', 'Name', 'Role', 'Branch', 'Department', 'Check in', 'Check out', 'Hours', 'Status'],
       ...visibleRecords.map((record) => [
         record.date || selectedDate,
         record.full_name || record.employee_name || record.user_name,
         record.user_role || record.role,
+        record.branch_name || '—',
+        record.department || '—',
         record.clock_in || record.check_in_time,
         record.clock_out || record.check_out_time,
         record.hours ?? record.total_hours,
@@ -151,6 +167,7 @@ export default function HRAttendance() {
         {[
           ['Records on selected date', stats.total],
           ['Employee records', stats.employees],
+          ['Manager records', stats.managers],
           ['Intern records', stats.interns],
           ['Marked absent', stats.absent],
         ].map(([label, value]) => (
@@ -165,20 +182,23 @@ export default function HRAttendance() {
 
 
       <div className="row g-2 mb-3">
-        <div className="col-12 col-md-3"><label className="form-label" htmlFor="attendance-date">Date</label><input id="attendance-date" type="date" className="form-control" value={selectedDate} max={today()} onChange={(event) => setSelectedDate(event.target.value)} /></div>
-        <div className="col-12 col-md-3"><label className="form-label" htmlFor="attendance-search">Search</label><input id="attendance-search" className="form-control" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Name" /></div>
-        <div className="col-6 col-md-3"><label className="form-label" htmlFor="attendance-role">Role</label><select id="attendance-role" className="form-select" value={roleFilter} onChange={(event) => setRoleFilter(event.target.value)}><option value="ALL">All</option><option value="EMPLOYEE">Employees</option><option value="INTERN">Interns</option></select></div>
-        <div className="col-6 col-md-3"><label className="form-label" htmlFor="attendance-status">Status</label><select id="attendance-status" className="form-select" value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)}><option value="ALL">All</option><option value="PRESENT">Present</option><option value="ABSENT">Absent</option><option value="HALF_DAY">Half day</option></select></div>
+        <div className="col-12 col-md-2"><label className="form-label" htmlFor="attendance-date">Date</label><input id="attendance-date" type="date" className="form-control" value={selectedDate} max={today()} onChange={(event) => setSelectedDate(event.target.value)} /></div>
+        <div className="col-12 col-md-2"><label className="form-label" htmlFor="attendance-search">Search</label><input id="attendance-search" className="form-control" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Name" /></div>
+        <div className="col-6 col-md-2"><label className="form-label" htmlFor="attendance-role">Role</label><select id="attendance-role" className="form-select" value={roleFilter} onChange={(event) => setRoleFilter(event.target.value)}><option value="ALL">All</option><option value="EMPLOYEE">Employees</option><option value="PROJECT_MANAGER">Managers</option><option value="INTERN">Interns</option></select></div>
+        <div className="col-6 col-md-2"><label className="form-label" htmlFor="attendance-branch">Branch</label><select id="attendance-branch" className="form-select" value={branchFilter} onChange={(event) => setBranchFilter(event.target.value)}><option value="ALL">All</option>{branches.map((b) => <option key={b} value={b}>{b}</option>)}</select></div>
+        <div className="col-6 col-md-2"><label className="form-label" htmlFor="attendance-dept">Department</label><select id="attendance-dept" className="form-select" value={departmentFilter} onChange={(event) => setDepartmentFilter(event.target.value)}><option value="ALL">All</option>{departments.map((d) => <option key={d} value={d}>{d}</option>)}</select></div>
+        <div className="col-6 col-md-2"><label className="form-label" htmlFor="attendance-status">Status</label><select id="attendance-status" className="form-select" value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)}><option value="ALL">All</option><option value="PRESENT">Present</option><option value="ABSENT">Absent</option><option value="HALF_DAY">Half day</option></select></div>
       </div>
 
       <div className="table-responsive">
         <table className="table table-hover align-middle">
-          <thead><tr><th>Name</th><th>Role</th><th>Check in</th><th>Check out</th><th>Hours</th><th>Status</th><th>Update status</th></tr></thead>
+          <thead><tr><th>Name</th><th>Role</th><th>Branch / Dept</th><th>Check in</th><th>Check out</th><th>Hours</th><th>Status</th><th>Update status</th></tr></thead>
           <tbody>
             {visibleRecords.map((record) => (
               <tr key={record.id}>
                 <td>{record.user_id ? <button className="btn btn-link p-0 text-start" type="button" onClick={() => setSelectedPerson({ user_id: record.user_id, full_name: record.full_name || record.employee_name || record.user_name, selected_date: selectedDate })}>{record.full_name || record.employee_name || record.user_name || 'Unknown'}</button> : (record.full_name || record.employee_name || record.user_name || 'Unknown')}</td>
                 <td>{record.user_role || record.role || '—'}</td>
+                <td className="small">{[record.branch_name, record.department].filter(Boolean).join(' · ') || '—'}</td>
                 <td>{record.clock_in || '—'}</td><td>{record.clock_out || '—'}</td><td>{record.hours ?? '—'}</td>
                 <td>{String(record.status || '').replace('_', ' ')}</td>
                 <td><div className="d-flex gap-1 flex-wrap">
@@ -186,7 +206,7 @@ export default function HRAttendance() {
                 </div></td>
               </tr>
             ))}
-            {!loading && visibleRecords.length === 0 && <tr><td colSpan="7" className="text-center py-4">No attendance records were recorded for this date and filter.</td></tr>}
+            {!loading && visibleRecords.length === 0 && <tr><td colSpan="8" className="text-center py-4">No attendance records were recorded for this date and filter.</td></tr>}
           </tbody>
         </table>
       </div>

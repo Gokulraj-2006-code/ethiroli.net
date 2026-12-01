@@ -42,8 +42,8 @@ export function ProjectTable({ projects, onViewDetails }) {
         <thead>
           <tr>
             <th scope="col">Project</th>
-            <th scope="col">Manager</th>
-            <th scope="col">Start Date</th>
+            <th scope="col">Modules</th>
+            <th scope="col">Assigned</th>
             <th scope="col">Due Date</th>
             <th scope="col">Priority</th>
             <th scope="col">Status</th>
@@ -60,8 +60,8 @@ export function ProjectTable({ projects, onViewDetails }) {
                   <span className="pt-proj-desc">{p.description}</span>
                 )}
               </td>
-              <td className="pt-manager">{p.manager || 'Unassigned'}</td>
-              <td className="pt-date">{fmt(p.startDate)}</td>
+              <td className="pt-manager">{p.moduleCount ?? 0}</td>
+              <td className="pt-manager">{p.assignedEmployeeCount ?? 0}</td>
               <td className="pt-date">{fmt(p.dueDate)}</td>
               <td>
                 <span className={`pt-badge ${PRIORITY_CLASS[p.priority] ?? ''}`}>
@@ -91,24 +91,17 @@ export function ProjectTable({ projects, onViewDetails }) {
                 <div className="pt-actions">
                   <button
                     type="button"
+                    className="pt-modules-btn"
+                    onClick={() => navigate(`/app/manager/projects/${p.id}`, { state: { project: p } })}
+                  >
+                    Open Project
+                  </button>
+                  <button
+                    type="button"
                     className="pt-view-btn"
                     onClick={() => onViewDetails(p)}
                   >
-                    View Details
-                  </button>
-                  <button
-                    type="button"
-                    className="pt-modules-btn"
-                    onClick={() => navigate(`/app/manager/portal-projects/${p.id}/modules`, { state: { project: p } })}
-                  >
-                    Modules
-                  </button>
-                  <button
-                    type="button"
-                    className="pt-modules-btn"
-                    onClick={() => navigate(`/app/manager/portal-projects/${p.id}/features`, { state: { project: p } })}
-                  >
-                    Features
+                    Details
                   </button>
                 </div>
               </td>

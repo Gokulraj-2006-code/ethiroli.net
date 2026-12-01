@@ -181,11 +181,38 @@ export function TaskReviewModal({ taskId, onClose }) {
                   </div>
                 </div>
                 <h4 className="pdm-proj-name">{task.description}</h4>
+                {task.module_name && (
+                  <p className="pdm-desc mb-1"><strong>Module:</strong> {task.module_name}</p>
+                )}
+                {task.module_description && (
+                  <p className="pdm-desc mb-2">{task.module_description}</p>
+                )}
+                {task.assignment_instructions && (
+                  <p className="pdm-desc mb-2"><strong>Assignment Instructions:</strong> {task.assignment_instructions}</p>
+                )}
                 {task.feature_name && (
                   <p className="pdm-desc mb-2"><strong>Feature:</strong> {task.feature_name}</p>
                 )}
                 {task.expected_deliverables && (
                   <p className="pdm-desc mb-3"><strong>Expected Deliverables:</strong> {task.expected_deliverables}</p>
+                )}
+                {Array.isArray(task.module_features_snapshot) && task.module_features_snapshot.length > 0 && (
+                  <div className="mb-3 p-2 rounded" style={{ background: 'var(--cmp-slate-50)', border: '1px solid var(--cmp-slate-200)' }}>
+                    <div className="small fw-semibold mb-1">
+                      Module Features ({task.module_features_snapshot.length})
+                    </div>
+                    <ul className="mb-0 ps-3 small">
+                      {task.module_features_snapshot.map((feat, idx) => (
+                        <li key={feat.id || idx} className="mb-1">
+                          <strong>{feat.name}</strong>
+                          {feat.description ? ` — ${feat.description}` : ''}
+                          {feat.expected_deliverables ? (
+                            <div className="text-muted">Deliverables: {feat.expected_deliverables}</div>
+                          ) : null}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
                 )}
 
                 <dl className="pdm-grid">
