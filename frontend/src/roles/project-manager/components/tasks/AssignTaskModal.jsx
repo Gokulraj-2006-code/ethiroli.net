@@ -32,6 +32,12 @@ export function AssignTaskModal({ onClose, defaultProjectId = '', defaultFeature
   const backdropRef = useRef(null);
 
   useEffect(() => {
+    if (!form.assigned_to && staffOptions.length > 0) {
+      setForm((prev) => (prev.assigned_to ? prev : { ...prev, assigned_to: staffOptions[0].id }));
+    }
+  }, [form.assigned_to, staffOptions]);
+
+  useEffect(() => {
     const timer = setTimeout(() => firstInputRef.current?.focus(), 50);
     const onKey = (e) => {
       if (e.key === 'Escape' && !submitting) onClose();

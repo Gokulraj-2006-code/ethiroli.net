@@ -675,6 +675,7 @@ export function ProjectWorkspacePage() {
 
 function ModuleEditorModal({ initialData, onSave, onRequestReassign, onClose }) {
   const isEditing = Boolean(initialData);
+  const { members } = useManagerPortal();
   const [name, setName] = useState(initialData?.name || '');
   const [description, setDescription] = useState(initialData?.description || '');
   const [priority, setPriority] = useState(initialData?.priority || 'MEDIUM');
@@ -682,42 +683,22 @@ function ModuleEditorModal({ initialData, onSave, onRequestReassign, onClose }) 
   const [status, setStatus] = useState(initialData?.status || 'PLANNING');
   const [employeeUserId, setEmployeeUserId] = useState(initialData?.assigned_to || '');
   const [employeeSearch, setEmployeeSearch] = useState('');
-  const [directoryEmployees, setDirectoryEmployees] = useState([]);
-  const [loadingDirectory, setLoadingDirectory] = useState(!isEditing);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
 
-  useEffect(() => {
-    if (isEditing) return;
-    let active = true;
-    setLoadingDirectory(true);
-    managerPortalApi
-      .getOrgDirectory()
-      .then((rows) => {
-        if (!active) return;
-        const list = (Array.isArray(rows) ? rows : []).filter((r) => {
-          const isActive = r.is_active === 1 || r.is_active === true || r.account_status === 'ACTIVE';
-          const role = String(r.role || '').toUpperCase();
-          return isActive && ['EMPLOYEE', 'INTERN'].includes(role);
-        });
-        setDirectoryEmployees(list);
-      })
-      .catch(() => {
-        if (active) setDirectoryEmployees([]);
-      })
-      .finally(() => {
-        if (active) setLoadingDirectory(false);
-      });
-    return () => {
-      active = false;
-    };
-  }, [isEditing]);
+  const directoryEmployees = useMemo(
+    () =>
+      (members || []).filter(
+        (m) => m.status === 'Active' && ['EMPLOYEE', 'INTERN'].includes(String(m.role || '').toUpperCase())
+      ),
+    [members]
+  );
 
   const filteredEmployees = useMemo(() => {
     const q = employeeSearch.trim().toLowerCase();
     if (!q) return directoryEmployees;
     return directoryEmployees.filter((emp) =>
-      [emp.full_name, emp.employee_code, emp.sub_role, emp.department_name, emp.department, emp.branch_name]
+      [emp.name, emp.employeeCode, emp.designation, emp.department, emp.branchName, emp.email]
         .filter(Boolean)
         .some((v) => String(v).toLowerCase().includes(q))
     );
@@ -805,7 +786,7 @@ function ModuleEditorModal({ initialData, onSave, onRequestReassign, onClose }) 
                 placeholder="Search by name, employee ID, designation, department, or branch…"
                 value={employeeSearch}
                 onChange={(e) => setEmployeeSearch(e.target.value)}
-                disabled={saving || loadingDirectory}
+                disabled={saving}
               />
               <select
                 id="mod-employee"
@@ -813,27 +794,25 @@ function ModuleEditorModal({ initialData, onSave, onRequestReassign, onClose }) 
                 className="pm-field__input pm-field__select"
                 value={employeeUserId}
                 onChange={(e) => setEmployeeUserId(e.target.value)}
-                disabled={saving || loadingDirectory}
+                disabled={saving}
                 required
               >
-                <option value="">
-                  {loadingDirectory ? 'Loading HR employee directory…' : 'Select an employee…'}
-                </option>
+                <option value="">Select an employee…</option>
                 {filteredEmployees.map((emp) => {
-                  const code = emp.employee_code || '—';
-                  const desig = emp.sub_role || emp.employment_type || emp.role || 'Employee';
-                  const dept = emp.department_name || emp.department || 'General';
-                  const branch = emp.branch_name || '—';
+                  const code = emp.employeeCode || '—';
+                  const desig = emp.designation || emp.role || 'Employee';
+                  const dept = emp.department || 'General';
+                  const branch = emp.branchName || '—';
                   return (
-                    <option key={emp.user_id} value={emp.user_id}>
-                      {emp.full_name} · {code} · {desig} · {dept} · {branch}
+                    <option key={emp.id} value={emp.id}>
+                      {emp.name} · {code} · {desig} · {dept} · {branch}
                     </option>
                   );
                 })}
               </select>
-              {!loadingDirectory && filteredEmployees.length === 0 && (
+              {filteredEmployees.length === 0 && (
                 <span className="small text-warning mt-1">
-                  No matching active HR-created employees found in your authorized scope.
+                  No matching active team members found.
                 </span>
               )}
             </div>
@@ -855,7 +834,7 @@ function ModuleEditorModal({ initialData, onSave, onRequestReassign, onClose }) 
 
           <div className="pm-modal__footer">
             <button type="button" className="pm-btn pm-btn--cancel" onClick={onClose} disabled={saving}>Cancel</button>
-            <button type="submit" className="pm-btn pm-btn--save" disabled={saving || (!isEditing && loadingDirectory)}>
+            <button type="submit" className="pm-btn pm-btn--save" disabled={saving}>
               {saving ? 'Saving…' : isEditing ? 'Save Changes' : 'Create Module'}
             </button>
           </div>

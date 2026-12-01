@@ -6,7 +6,6 @@ import { success } from '../utils/response.js';
 import { NotFoundError, ValidationError } from '../utils/errors.js';
 import { createNotification } from './notificationController.js';
 import { broadcastToUser } from '../services/socketService.js';
-import { assertManagerTargetInScope } from './organizationController.js';
 import {
   assertProjectAccess,
   assertProjectManager,
@@ -165,19 +164,14 @@ export const createProjectModule = asyncHandler(async (req, res) => {
 
   let assignee = null;
   if (employeeUserId) {
-    if (req.user.role === 'PROJECT_MANAGER') {
-      await assertManagerTargetInScope(req.user.id, employeeUserId);
-    }
     const [[found]] = await pool.execute(
       `SELECT u.id, u.full_name, u.role, u.is_active
          FROM users u
         WHERE u.id = ? AND u.is_active = 1 AND u.role IN ('EMPLOYEE', 'INTERN')
-          AND (EXISTS (SELECT 1 FROM employees e WHERE e.user_id = u.id)
-               OR EXISTS (SELECT 1 FROM interns i WHERE i.user_id = u.id))
         LIMIT 1`,
       [employeeUserId]
     );
-    if (!found) throw new ValidationError('Selected user must be an active HR-created employee or intern.');
+    if (!found) throw new ValidationError('Selected user must be an active employee or intern.');
     assignee = found;
   }
 
@@ -468,19 +462,14 @@ export const assignProjectModule = asyncHandler(async (req, res) => {
   const employeeUserId = String(req.body.employee_user_id || req.body.assigned_to || '').trim();
   if (!employeeUserId) throw new ValidationError('An employee must be selected.');
 
-  if (req.user.role === 'PROJECT_MANAGER') {
-    await assertManagerTargetInScope(req.user.id, employeeUserId);
-  }
   const [[assignee]] = await pool.execute(
     `SELECT u.id, u.full_name, u.role, u.is_active
        FROM users u
       WHERE u.id = ? AND u.is_active = 1 AND u.role IN ('EMPLOYEE', 'INTERN')
-        AND (EXISTS (SELECT 1 FROM employees e WHERE e.user_id = u.id)
-             OR EXISTS (SELECT 1 FROM interns i WHERE i.user_id = u.id))
       LIMIT 1`,
     [employeeUserId]
   );
-  if (!assignee) throw new ValidationError('Selected user must be an active HR-created employee or intern.');
+  if (!assignee) throw new ValidationError('Selected user must be an active employee or intern.');
 
   const instructions = String(req.body.assignment_instructions || req.body.instructions || '').trim() || null;
 
