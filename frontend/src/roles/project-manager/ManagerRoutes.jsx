@@ -18,6 +18,7 @@ const ManagerPortalSettings = lazy(() => import('./pages/SettingsPage.jsx'));
 const ManagerTodos = lazy(() => import('./pages/Todos.jsx'));
 const ManagerProfile = lazy(() => import('./pages/Profile.jsx'));
 const ManagerAttendance = lazy(() => import('./pages/Attendance.jsx'));
+const ManagerLeaves = lazy(() => import('./pages/Leaves.jsx'));
 const ManagerTeamAttendance = lazy(() => import('./pages/TeamAttendancePage.jsx'));
 const ManagerCalendar = lazy(() => import('./pages/Calendar.jsx'));
 const ManagerMessages = lazy(() => import('./pages/Messages.jsx'));
@@ -61,6 +62,7 @@ export default function ManagerRoutes() {
           <Route path="profile" element={<ManagerProfile />} />
           <Route path="messages" element={<ManagerMessages />} />
           <Route path="attendance" element={<ManagerAttendance />} />
+          <Route path="leaves" element={<ManagerLeaves />} />
           <Route path="team-attendance" element={<ManagerTeamAttendance />} />
           <Route path="calendar" element={<ManagerCalendar />} />
           <Route path="*" element={<Navigate to="/app/manager/dashboard" replace />} />

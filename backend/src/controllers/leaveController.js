@@ -28,6 +28,62 @@ const toDateKey = (value) => {
   return m ? m[0] : null;
 };
 
+const safeDecryptName = (value) => {
+  if (!value) return null;
+  const decrypted = decrypt(value);
+  if (String(value).includes(':')) {
+    return decrypted === value ? null : decrypted;
+  }
+  return decrypted || value;
+};
+
+export const getMyLeaves = asyncHandler(async (req, res) => {
+  const userId = req.user.id;
+  const currentYear = new Date().getFullYear().toString();
+
+  const [balances, leaves] = await Promise.all([
+    pool.execute(
+      'SELECT * FROM leave_balances WHERE user_id = ? AND financial_year = ?',
+      [userId, currentYear]
+    ).then(([rows]) => rows),
+    Leave.list({ user_id: userId, limit: 100 })
+  ]);
+
+  const reviewerIds = [...new Set(leaves.map((l) => l.approved_by).filter(Boolean))];
+  const reviewersById = new Map();
+  if (reviewerIds.length > 0) {
+    const placeholders = reviewerIds.map(() => '?').join(', ');
+    const [reviewerRows] = await pool.execute(
+      `SELECT id, full_name, role FROM users WHERE id IN (${placeholders})`,
+      reviewerIds
+    );
+    for (const r of reviewerRows) {
+      reviewersById.set(r.id, {
+        name: safeDecryptName(r.full_name),
+        role: r.role
+      });
+    }
+  }
+
+  const requests = leaves.map((l) => {
+    const reviewer = l.approved_by ? reviewersById.get(l.approved_by) : null;
+    return {
+      ...l,
+      reviewed_at: ['APPROVED', 'REJECTED'].includes(String(l.status).toUpperCase())
+        ? l.updated_at || null
+        : null,
+      reviewed_by_name: reviewer?.name || l.approved_by_name || null,
+      reviewed_by_role: reviewer?.role || null
+    };
+  });
+
+  return success(res, 200, {
+    balances,
+    requests,
+    financial_year: currentYear
+  }, 'My leaves retrieved');
+});
+
 export const listLeaves = asyncHandler(async (req, res) => {
   const user_id = ['EMPLOYEE', 'INTERN'].includes(req.user.role) ? req.user.id : req.query.user_id;
   let scopeClauses = [];
@@ -95,13 +151,26 @@ export const applyLeave = asyncHandler(async (req, res) => {
     user_agent: req.headers['user-agent']
   });
   broadcastToRole('HR', 'leave_applied', { id: leaveId, user_id: req.user.id, name: req.user.full_name, leave_type, start_date, end_date, status: 'PENDING' });
+  try {
+    await ActivityFeed.create({
+      user_id: req.user.id,
+      actor_id: req.user.id,
+      event_type: 'LEAVE_SUBMITTED',
+      entity_type: 'Leave',
+      entity_id: leaveId,
+      payload: { leave_type, start_date, end_date, reason: reason.trim(), status: 'PENDING' }
+    });
+  } catch (feedErr) {
+    console.error('Failed to record leave submission feed:', feedErr.message);
+  }
+  const requesterName = safeDecryptName(req.user.full_name) || 'A team member';
   const [hrUsers] = await pool.execute("SELECT id FROM users WHERE role='HR' AND is_active=1");
   for (const u of hrUsers) {
     await createNotification(
       u.id,
       'LEAVE_REQUEST',
       'New leave request',
-      `${decrypt(req.user.full_name) || req.user.full_name || 'An employee'} submitted a ${leave_type} leave request`,
+      `${requesterName} submitted a ${leave_type} leave request (${start_date} to ${end_date})`,
       'LEAVE',
       leaveId,
       { senderUserId: req.user.id, actionUrl: '/app/hr/leaves' }
@@ -170,18 +239,27 @@ export const updateLeaveStatus = asyncHandler(async (req, res) => {
     broadcastToUser(leave.user_id, 'leave_status_updated', { id: req.params.id, status: decision, review_note: reviewNote || null });
   }
 
-  // Post a feed row so the decision actually reaches the employee.
-  //
-  // This was the missing link in the leave workflow: the status was written and
-  // a socket event fired, but nothing was ever written to activity_feeds, which
-  // is the table the Employee Notifications page reads. An approved or rejected
-  // request therefore produced no notification at all - the employee had to
-  // happen to reload the Leave Management page to notice.
-  //
-  // The payload names the reviewer and the decision time so the employee can see
-  // who approved it and when, not just that it changed.
+  let requesterInfo = null;
+  if (leave?.user_id) {
+    try {
+      const [requesterRows] = await pool.execute(
+        'SELECT id, full_name, role FROM users WHERE id IN (?)',
+        [leave.user_id]
+      );
+      requesterInfo = requesterRows?.[0] || null;
+    } catch {
+      requesterInfo = null;
+    }
+  }
+  const requesterRole = requesterInfo?.role || leave?.requester_role || null;
+  const requesterName = safeDecryptName(requesterInfo?.full_name) || leave?.user_name || 'Staff Member';
+  const requesterLeaveUrl = requesterRole === 'PROJECT_MANAGER'
+    ? '/app/manager/leaves'
+    : '/app/employee/leave-calendar';
+
+  // Post a feed row so the decision actually reaches the requester.
   try {
-    const reviewerName = req.user.full_name ? decrypt(req.user.full_name) : null;
+    const reviewerName = safeDecryptName(req.user.full_name);
     const reviewerLabel = reviewerName || `a ${String(req.user.role).toLowerCase().replace(/_/g, ' ')}`;
     const message =
       decision === 'APPROVED'
@@ -218,7 +296,7 @@ export const updateLeaveStatus = asyncHandler(async (req, res) => {
       message,
       'LEAVE',
       req.params.id,
-      { senderUserId: req.user.id, actionUrl: '/app/employee/leave-calendar' }
+      { senderUserId: req.user.id, actionUrl: requesterLeaveUrl }
     );
   } catch (feedErr) {
     // Never fail an approval because the notification could not be written.
@@ -245,7 +323,7 @@ export const updateLeaveStatus = asyncHandler(async (req, res) => {
       const endDateStr = (leave.end_date instanceof Date ? leave.end_date.toISOString() : String(leave.end_date)).slice(0, 10);
 
       const calEventId = await CalendarEvent.create({
-        title: `Leave: ${leave.leave_type || 'Time Off'} - ${leave.user_name || 'Staff Member'}`,
+        title: `Leave: ${leave.leave_type || 'Time Off'} - ${requesterName}`,
         description: `Approved leave: ${leave.reason || 'Personal'}`,
         event_type: 'LEAVE',
         event_type_id: 'evt_leave',

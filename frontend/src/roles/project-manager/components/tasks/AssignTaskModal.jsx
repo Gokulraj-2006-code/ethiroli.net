@@ -12,18 +12,21 @@ const PRIORITY_OPTIONS = [
 export function AssignTaskModal({ onClose, defaultProjectId = '', defaultFeatureName = '' }) {
   const { projects, members, createTask } = useManagerPortal();
   const assignableEmployees = members.filter((m) => m.role !== 'PROJECT_MANAGER');
-  const staffOptions = assignableEmployees.length ? assignableEmployees : members;
+  const inScopeEmployees = assignableEmployees.filter((m) => m.inManagerScope !== false);
 
   const [form, setForm] = useState({
     description: '',
     project_id: defaultProjectId,
     feature_id: '',
     feature_name: defaultFeatureName,
-    assigned_to: staffOptions[0]?.id || '',
+    assigned_to: (defaultProjectId ? assignableEmployees : (inScopeEmployees.length ? inScopeEmployees : assignableEmployees))[0]?.id || '',
     priority: 'MEDIUM',
     due_date: '',
     expected_deliverables: '',
   });
+  const staffOptions = form.project_id
+    ? (assignableEmployees.length ? assignableEmployees : members)
+    : (inScopeEmployees.length ? inScopeEmployees : (assignableEmployees.length ? assignableEmployees : members));
   const [errors, setErrors] = useState({});
   const [submitError, setSubmitError] = useState('');
   const [submitting, setSubmitting] = useState(false);

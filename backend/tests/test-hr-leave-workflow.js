@@ -370,3 +370,46 @@ test('12 & 14. Duplicate approvals/rejections prevented, cancellation works, and
   });
   assert.equal(approveCancelled.status, 400);
 });
+
+test('15. Manager can apply for leave to HR, view own status, and see HR approval', async () => {
+  const beforeNotifs = NOTIFICATIONS.length;
+  const applyRes = await request('POST', '/v1/leaves', {
+    token: 'mgr',
+    body: { leave_type: 'CASUAL', start_date: '2026-12-22', end_date: '2026-12-23', reason: 'Family travel' }
+  });
+  assert.equal(applyRes.status, 201);
+  const mgrLeaveId = applyRes.body.data.id;
+  assert.ok(mgrLeaveId);
+
+  const hrNotifs = NOTIFICATIONS.slice(beforeNotifs).filter((n) => n.type === 'LEAVE_REQUEST');
+  assert.ok(hrNotifs.length >= 1);
+  assert.equal(hrNotifs[0].action_url, '/app/hr/leaves');
+
+  const myBefore = await request('GET', '/v1/leaves/my', { token: 'mgr' });
+  assert.equal(myBefore.status, 200);
+  const mgrReqsBefore = myBefore.body.data.requests;
+  assert.equal(mgrReqsBefore.some((r) => r.id === empLeaveId), false);
+  const myPending = mgrReqsBefore.find((r) => r.id === mgrLeaveId);
+  assert.equal(myPending?.status, 'PENDING');
+
+  const hrList = await request('GET', '/v1/leaves', { token: 'hrGlobal' });
+  assert.equal(hrList.status, 200);
+  assert.ok(hrList.body.data.some((r) => r.id === mgrLeaveId));
+
+  const decisionBeforeNotifs = NOTIFICATIONS.length;
+  const approveRes = await request('PATCH', `/v1/leaves/${mgrLeaveId}/status`, {
+    token: 'hrGlobal',
+    body: { status: 'APPROVED', review_note: 'Approved for PM' }
+  });
+  assert.equal(approveRes.status, 200);
+
+  const mgrNotifs = NOTIFICATIONS.slice(decisionBeforeNotifs).filter((n) => n.recipient === 'mgr-1');
+  assert.ok(mgrNotifs.length >= 1);
+  assert.equal(mgrNotifs[0].action_url, '/app/manager/leaves');
+
+  const myAfter = await request('GET', '/v1/leaves/my', { token: 'mgr' });
+  assert.equal(myAfter.status, 200);
+  const approvedLeave = myAfter.body.data.requests.find((r) => r.id === mgrLeaveId);
+  assert.equal(approvedLeave?.status, 'APPROVED');
+  assert.equal(approvedLeave?.review_note, 'Approved for PM');
+});

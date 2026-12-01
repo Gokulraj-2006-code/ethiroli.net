@@ -103,12 +103,12 @@ export function ManagerPortalProvider({ children }) {
       const mergedById = new Map();
       for (const s of staffList) {
         const mapped = mapAssignablePerson(s);
-        if (mapped.id) mergedById.set(mapped.id, mapped);
+        if (mapped.id) mergedById.set(mapped.id, { ...mapped, inManagerScope: false });
       }
       for (const d of dirList) {
         const mapped = mapOrgPerson(d);
         if (mapped.id) {
-          mergedById.set(mapped.id, { ...(mergedById.get(mapped.id) || {}), ...mapped });
+          mergedById.set(mapped.id, { ...(mergedById.get(mapped.id) || {}), ...mapped, inManagerScope: true });
         }
       }
       setMembers(Array.from(mergedById.values()));

@@ -69,6 +69,7 @@ describe('five portal routing', () => {
     expect(pathsFor(ROLES.PROJECT_MANAGER)).toEqual(expect.arrayContaining([
       '/app/manager/portal-projects',
       '/app/manager/portal-team',
+      '/app/manager/leaves',
       '/app/manager/portal-reports',
       '/app/manager/portal-settings',
       '/app/manager/profile',

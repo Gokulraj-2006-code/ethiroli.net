@@ -183,6 +183,7 @@ export const ROLE_NAVIGATION = Object.freeze({
     { label: 'Project Board', path: '/app/manager/portal-projects', icon: 'columns-gap' },
     { label: 'Team Members', path: '/app/manager/portal-team', icon: 'people' },
     { label: 'My Attendance', path: '/app/manager/attendance', icon: 'schedule' },
+    { label: 'Leave Requests', path: '/app/manager/leaves', icon: 'event_busy' },
     { label: 'Team Attendance', path: '/app/manager/team-attendance', icon: 'calendar_month' },
     { label: 'Reports & Analytics', path: '/app/manager/portal-reports', icon: 'bar-chart-line' },
     { label: 'Settings', path: '/app/manager/portal-settings', icon: 'gear' },

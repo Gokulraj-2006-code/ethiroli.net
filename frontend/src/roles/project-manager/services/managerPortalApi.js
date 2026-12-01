@@ -160,6 +160,21 @@ export const managerPortalApi = {
     const res = await axiosInstance.post(`/v1/tasks/${encodeURIComponent(id)}/reject`, payload);
     return unwrap(res);
   },
+
+  getMyLeaves: async () => {
+    const res = await axiosInstance.get('/v1/leaves/my');
+    return unwrap(res) || { balances: [], requests: [] };
+  },
+
+  applyLeave: async (payload) => {
+    const res = await axiosInstance.post('/v1/leaves', payload);
+    return unwrap(res);
+  },
+
+  cancelLeave: async (id) => {
+    const res = await axiosInstance.patch(`/v1/leaves/${encodeURIComponent(id)}/cancel`, {});
+    return unwrap(res);
+  },
 };
 
 export default managerPortalApi;
