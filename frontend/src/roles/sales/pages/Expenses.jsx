@@ -367,7 +367,12 @@ export default function Expenses() {
                       checked={form.is_billable}
                       onChange={(event) => setForm({ ...form, is_billable: event.target.checked })}
                     />
-                    <label className="form-check-label" htmlFor="expense-billable">Billable to the client project</label>
+                    <label className="form-check-label" htmlFor="expense-billable">
+                        Billable to {form.project_id ? 'the selected client project' : 'the client project'}
+                        {form.project_id && projects.find((project) => String(project.id) === String(form.project_id))?.name
+                          ? ` — ${projects.find((project) => String(project.id) === String(form.project_id)).name}`
+                          : ''}
+                      </label>
                   </div>
                 </div>
               </div>

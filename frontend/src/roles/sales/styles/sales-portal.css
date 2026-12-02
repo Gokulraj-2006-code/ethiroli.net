@@ -331,6 +331,28 @@ html[data-portal="sales"] .portalRoleBadge::after {
   min-height: 38px;
 }
 
+.sales-portal .form-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  min-height: 1.5rem;
+  padding-left: 0;
+}
+
+.sales-portal .form-check-input {
+  flex: 0 0 auto;
+  margin: 0.2rem 0 0;
+  cursor: pointer;
+}
+
+.sales-portal .form-check-label {
+  flex: 1 1 auto;
+  margin-bottom: 0;
+  line-height: 1.45;
+  overflow-wrap: break-word;
+  cursor: pointer;
+}
+
 .sales-portal .sales-modal .modal-body {
   padding: 1rem;
 }
