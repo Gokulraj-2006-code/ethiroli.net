@@ -354,7 +354,7 @@ export default function ClientOrders() {
             <div className="modal-body">
               <FormAlert error={formError} />
               <div className="row g-3">
-                <div className="col-md-6">
+                <div className="col-12 col-md-6">
                   <label className="form-label" htmlFor="order-client">Client <span className="text-danger">*</span></label>
                   <select
                     id="order-client"
@@ -362,14 +362,23 @@ export default function ClientOrders() {
                     value={orderForm.client_id || '__manual__'}
                     onChange={(e) => setOrderForm({ ...orderForm, client_id: e.target.value === '__manual__' ? '' : e.target.value, client_name: '' })}
                   >
-                    <option value="__manual__">Enter a client name</option>
+                    <option value="__manual__">New client</option>
                     {clients.map((client) => (
                       <option key={client.id} value={client.id}>{client.company_name || client.name || client.email || 'Unnamed client'}</option>
                     ))}
                   </select>
                   {!orderForm.client_id && (
                     <>
-                      <input className="form-control mt-2" placeholder="Client name" value={orderForm.client_name} onChange={(e) => setOrderForm({ ...orderForm, client_name: e.target.value })} required />
+                      <label className="form-label small mt-2" htmlFor="order-client-name">Client name</label>
+                      <input
+                        id="order-client-name"
+                        name="client_name"
+                        className="form-control"
+                        placeholder="Client name"
+                        value={orderForm.client_name}
+                        onChange={(e) => setOrderForm({ ...orderForm, client_name: e.target.value })}
+                        required
+                      />
                       <FieldError message={fieldErrors.client_name} />
                     </>
                   )}
