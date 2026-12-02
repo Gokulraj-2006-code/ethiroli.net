@@ -4,6 +4,7 @@ import AdminPage from '../../../common/components/AdminPage/AdminPage.jsx';
 import axiosInstance from '../../../services/api/axiosInstance.js';
 import PersonMonitoringModal from '../../../common/components/Attendance/PersonMonitoringModal.jsx';
 import PanelMonitoring from '../../../common/components/PanelMonitoring/PanelMonitoring.jsx';
+import CompanyGrowthSection from '../components/CompanyGrowthSection.jsx';
 
 const METRICS = [
   ['Total employees', 'totalEmployees'],
@@ -29,6 +30,7 @@ export default function Dashboard() {
   const [attendanceDate, setAttendanceDate] = useState(companyToday());
   const [attendanceRows, setAttendanceRows] = useState([]);
   const [recentTasks, setRecentTasks] = useState([]);
+  const [growth, setGrowth] = useState(null);
   const [selectedPerson, setSelectedPerson] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -39,10 +41,11 @@ export default function Dashboard() {
     try {
       const query = branchId ? `?branch_id=${encodeURIComponent(branchId)}` : '';
       const calendarQuery = `?date=${encodeURIComponent(attendanceDate)}${branchId ? `&branch_id=${encodeURIComponent(branchId)}` : ''}`;
-      const [overviewRes, directoryRes, attendanceRes] = await Promise.all([
+      const [overviewRes, directoryRes, attendanceRes, growthRes] = await Promise.all([
         axiosInstance.get(`/v1/org/overview${query}`),
         axiosInstance.get(`/v1/org/directory${query}`),
-        axiosInstance.get(`/v1/org/attendance${calendarQuery}`)
+        axiosInstance.get(`/v1/org/attendance${calendarQuery}`),
+        axiosInstance.get(`/v1/org/growth${query}`).catch(() => ({ data: { data: null } }))
       ]);
       const overview = overviewRes?.data?.data || overviewRes?.data;
       const directory = directoryRes?.data?.data || directoryRes?.data;
@@ -53,6 +56,7 @@ export default function Dashboard() {
       setPeople(Array.isArray(directory) ? directory : []);
       setAttendanceRows(attendanceRes?.data?.data?.rows || []);
       setRecentTasks(overview?.recentTasks || []);
+      setGrowth(growthRes?.data?.data || growthRes?.data || null);
       const dirList = Array.isArray(directory) ? directory : [];
       // Count only active EMPLOYEE roles as employees (matches 6 in Salem)
       const employeeCount = dirList.filter(p => p.role === 'EMPLOYEE' && p.is_active === 1).length;
@@ -102,6 +106,7 @@ export default function Dashboard() {
           <span className="text-secondary small me-2">Quick links:</span>
           <Link className="btn btn-outline-primary btn-sm" to="/app/super-admin/budgets">Budgets</Link>
           <Link className="btn btn-outline-primary btn-sm" to="/app/super-admin/projects">Company projects</Link>
+          <Link className="btn btn-outline-primary btn-sm" to="/app/super-admin/reports">Reports &amp; analytics</Link>
           <Link className="btn btn-outline-primary btn-sm" to="/app/super-admin/todos">To-Dos</Link>
         </div>
       </section>
@@ -120,6 +125,8 @@ export default function Dashboard() {
           </div>
         ))}
       </div>
+
+      <CompanyGrowthSection growth={growth} loading={loading} />
 
       <section className="card mt-4 shadow-sm">
         <div className="card-header bg-white"><h2 className="h6 mb-0">Division overview</h2></div>

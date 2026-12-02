@@ -150,6 +150,18 @@
   color: #f1f7f4 !important;
 }
 
+:root[data-theme="dark"] .portalSidebarToggle {
+  background: #16221f;
+  border-color: rgba(255, 255, 255, 0.16);
+  color: #f1f7f4;
+}
+
+:root[data-theme="dark"] .portalSidebarToggle:hover {
+  background: #1d2d29;
+  border-color: var(--panel-accent, #819E35);
+  color: #ffffff;
+}
+
 :root[data-theme="dark"] .portalThemeToggle {
   background: #16221f;
   border-color: rgba(255, 255, 255, 0.14);

@@ -1,10 +1,10 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth.js';
 import { getRoleDefaultPath } from '../utils/roleRouting.js';
 import { getNavigationForRole } from './navigationConfig.js';
 import { useAppSelector, useAppDispatch } from '../../store/hooks.js';
-import { toggleSidebar } from '../../store/slices/uiSlice.js';
+import { SIDEBAR_DRAWER_BREAKPOINT, setSidebarOpen } from '../../store/slices/uiSlice.js';
 import RoleAvatar, { ROLE_LOGO_SRC } from '../components/RoleAvatar/RoleAvatar.jsx';
 
 export default function Sidebar({ role, navItems }) {
@@ -21,6 +21,8 @@ export default function Sidebar({ role, navItems }) {
       if (seg === 'intern') return 'INTERN';
       if (seg === 'employee') return 'EMPLOYEE';
       if (seg === 'super-admin') return 'SUPER_ADMIN';
+      if (seg === 'manager' || seg === 'pm') return 'PROJECT_MANAGER';
+      if (seg === 'sales') return 'SALES';
     }
     return null;
   }, [location.pathname]);
@@ -54,6 +56,10 @@ export default function Sidebar({ role, navItems }) {
     dashboard: 'bi-speedometer2',
     domain: 'bi-building',
     group: 'bi-people',
+    people: 'bi-people',
+    mail: 'bi-envelope',
+    event: 'bi-calendar-event',
+    person_off: 'bi-person-dash',
     admin_panel_settings: 'bi-shield-lock',
     subscriptions: 'bi-card-checklist',
     payments: 'bi-credit-card-2-front',
@@ -114,24 +120,46 @@ export default function Sidebar({ role, navItems }) {
     return icon.startsWith('bi-') ? `bi ${icon}` : `bi bi-${icon}`;
   };
 
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return undefined;
+    const mq = window.matchMedia(`(max-width: ${SIDEBAR_DRAWER_BREAKPOINT - 0.02}px)`);
+    const onChange = (event) => {
+      dispatch(setSidebarOpen(!event.matches));
+    };
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, [dispatch]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !sidebarOpen) return undefined;
+    const onKeyDown = (event) => {
+      if (event.key === 'Escape' && window.innerWidth < SIDEBAR_DRAWER_BREAKPOINT) {
+        dispatch(setSidebarOpen(false));
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [dispatch, sidebarOpen]);
+
   const handleNavClick = () => {
-    if (typeof window !== 'undefined' && window.innerWidth < 992 && sidebarOpen) {
-      dispatch(toggleSidebar());
+    if (typeof window !== 'undefined' && window.innerWidth < SIDEBAR_DRAWER_BREAKPOINT && sidebarOpen) {
+      dispatch(setSidebarOpen(false));
     }
   };
 
   return (
     <>
-      {/* Mobile Backdrop */}
+      {/* Mobile / Tablet Drawer Backdrop */}
       {sidebarOpen && (
         <div 
-          className="portalSidebarBackdrop d-md-none" 
-          onClick={() => dispatch(toggleSidebar())} 
+          className="portalSidebarBackdrop d-lg-none" 
+          onClick={() => dispatch(setSidebarOpen(false))} 
           aria-hidden="true"
         />
       )}
 
       <nav 
+        id="portal-main-sidebar"
         role="navigation"
         aria-label="Main Navigation"
         className={`portalSidebar ${effectiveRole === 'INTERN' ? 'internSidebar' : ''} ${!sidebarOpen ? 'closed' : ''} ${sidebarOpen ? 'mobileOpen' : ''}`} 

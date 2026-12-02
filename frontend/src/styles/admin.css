@@ -403,6 +403,7 @@ body {
   width: 100%;
   background-color: var(--color-bg-main);
   position: relative;
+  overflow-x: clip;
 }
 
 .mainWrapper {
@@ -956,15 +957,16 @@ body {
    ============================================================ */
 .portalSidebar {
   width: 270px;
-  min-height: 100vh;
+  height: 100vh;
+  position: sticky;
+  top: 0;
   background-color: var(--base-dark);
   color: #ffffff;
   display: flex;
   flex-direction: column;
   flex-shrink: 0;
   border-right: 1px solid rgba(255, 255, 255, 0.08);
-  position: relative;
-  transition: all var(--transition-fast);
+  transition: margin-left var(--transition-fast), transform var(--transition-fast), box-shadow var(--transition-fast);
   z-index: 1030;
 }
 
@@ -1020,15 +1022,18 @@ body {
   font-weight: 600;
 }
 
-@media (max-width: 768px) {
+@media (max-width: 991.98px) {
   .portalSidebar {
     position: fixed;
     top: 0;
-    left: -270px;
+    left: 0;
     height: 100vh;
+    margin-left: 0 !important;
+    transform: translateX(-100%);
+    z-index: 1040;
   }
   .portalSidebar.mobileOpen {
-    left: 0;
+    transform: translateX(0);
     box-shadow: 8px 0 32px rgba(0, 0, 0, 0.5);
   }
 }
@@ -1038,7 +1043,7 @@ body {
   inset: 0;
   background: rgba(0, 0, 0, 0.5);
   backdrop-filter: blur(4px);
-  z-index: 1025;
+  z-index: 1035;
 }
 
 .portalSidebarHeader {

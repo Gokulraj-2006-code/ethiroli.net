@@ -5,6 +5,7 @@ import { success } from '../utils/response.js';
 import { AuthorizationError, BadRequestError, NotFoundError } from '../utils/errors.js';
 import crypto from 'node:crypto';
 import { businessDate } from '../config/timezone.js';
+import { buildGrowthReport } from '../services/companyGrowthService.js';
 
 const managerOnly = (req) => req.user?.role === 'PROJECT_MANAGER';
 const safeName = (value) => value ? (decrypt(value) || value) : null;
@@ -601,6 +602,104 @@ export const getCompanyOverview = asyncHandler(async (req, res) => {
   return success(res, 200, { branchId, branches, employees, interns, departments,
     attendance: { byStatus: attendance, notRecorded: missingAttendance, approvedLeave: leaveRows },
     tasks: taskRows, overdueTasks: overdueRows, recentTasks: recentTaskRows });
+});
+
+export const getCompanyGrowth = asyncHandler(async (req, res) => {
+  if (managerOnly(req)) {
+    throw new AuthorizationError('Manager monitoring is available only through the assigned team workspace');
+  }
+  const branchId = req.query.branch_id || null;
+  if (branchId && !/^[0-9a-f-]{36}$/i.test(branchId)) {
+    throw new BadRequestError('Invalid branch_id');
+  }
+
+  const branchClause = branchId ? ' AND branch_id = ?' : '';
+  const branchParams = branchId ? [branchId] : [];
+  const taskBranchClause = branchId ? ' AND COALESCE(e.branch_id, i.branch_id) = ?' : '';
+
+  const [employeeEvents, internEvents, taskEvents, projectEvents, orderEvents, attendanceEvents, leaveEvents, expenseEvents, budgetRows] = await Promise.all([
+    pool.execute(
+      `SELECT COALESCE(e.date_of_joining, DATE(e.created_at), DATE(u.created_at)) AS joined_at
+       FROM employees e JOIN users u ON u.id = e.user_id
+       WHERE u.is_active = 1${branchClause}`,
+      branchParams
+    ).then(([r]) => r),
+    pool.execute(
+      `SELECT COALESCE(i.start_date, DATE(i.created_at), DATE(u.created_at)) AS joined_at
+       FROM interns i JOIN users u ON u.id = i.user_id
+       WHERE u.is_active = 1${branchClause}`,
+      branchParams
+    ).then(([r]) => r),
+    pool.execute(
+      `SELECT t.status, DATE(t.created_at) AS created_at,
+              DATE(COALESCE(t.reviewed_at, t.updated_at, t.created_at)) AS completed_at,
+              DATE(t.updated_at) AS updated_at
+       FROM tasks t
+       LEFT JOIN employees e ON e.user_id = t.assigned_to
+       LEFT JOIN interns i ON i.user_id = t.assigned_to
+       WHERE t.assigned_to IS NOT NULL${taskBranchClause}`,
+      branchParams
+    ).then(([r]) => r),
+    pool.execute(
+      `SELECT status, COALESCE(project_value, 0) AS project_value,
+              COALESCE(start_date, DATE(created_at)) AS started_at,
+              DATE(created_at) AS created_at,
+              DATE(completed_at) AS completed_at,
+              DATE(updated_at) AS updated_at
+       FROM student_projects
+       WHERE project_type = 'COMPANY'`
+    ).then(([r]) => r).catch(() => []),
+    pool.execute(
+      `SELECT status, COALESCE(order_value, 0) AS order_value,
+              COALESCE(order_date, DATE(created_at)) AS order_date,
+              DATE(created_at) AS created_at
+       FROM client_orders
+       WHERE status <> 'CANCELLED'`
+    ).then(([r]) => r).catch(() => []),
+    pool.execute(
+      `SELECT a.status, DATE(a.date) AS date
+       FROM attendance a
+       JOIN users u ON u.id = a.user_id
+       LEFT JOIN employees e ON e.user_id = u.id
+       LEFT JOIN interns i ON i.user_id = u.id
+       WHERE u.role IN ('EMPLOYEE', 'INTERN', 'PROJECT_MANAGER', 'HR', 'SALES')${taskBranchClause}`,
+      branchParams
+    ).then(([r]) => r).catch(() => []),
+    pool.execute(
+      `SELECT l.status, DATE(l.start_date) AS start_date, DATE(l.created_at) AS created_at
+       FROM leaves l
+       JOIN users u ON u.id = l.user_id
+       LEFT JOIN employees e ON e.user_id = u.id
+       LEFT JOIN interns i ON i.user_id = u.id
+       WHERE l.status = 'APPROVED'${taskBranchClause}`,
+      branchParams
+    ).then(([r]) => r).catch(() => []),
+    pool.execute(
+      `SELECT ex.status, COALESCE(ex.amount, 0) AS amount,
+              DATE(COALESCE(ex.expense_date, ex.created_at)) AS expense_date,
+              DATE(ex.created_at) AS created_at
+       FROM project_expenses ex
+       JOIN student_projects p ON p.id = ex.project_id
+       WHERE p.project_type = 'COMPANY' AND ex.status = 'APPROVED'`
+    ).then(([r]) => r).catch(() => []),
+    pool.execute(
+      'SELECT fiscal_year, COALESCE(total_amount, 0) AS total_amount, currency, status FROM annual_budgets'
+    ).then(([r]) => r).catch(() => [])
+  ]);
+
+  const report = buildGrowthReport({
+    employeeEvents,
+    internEvents,
+    taskEvents,
+    projectEvents,
+    orderEvents,
+    attendanceEvents,
+    leaveEvents,
+    expenseEvents,
+    budgetRows,
+  });
+
+  return success(res, 200, { branchId, ...report }, 'Company growth statistics retrieved');
 });
 
 export const assertManagerTargetInScope = async (managerId, targetUserId, connection = pool) => {

@@ -1,7 +1,7 @@
 import express from 'express';
 import { authenticate } from '../middleware/auth.js';
 import { AuthorizationError } from '../utils/errors.js';
-import { getCompanyOverview, getOrganizationStructure, getPeopleDirectory, getPersonMonitoring, getAttendanceCalendar, getAttendanceCalendarMonth, assignAttendanceCoverage, createSubRole, updateSubRole, getManagerScopes, setManagerScopes } from '../controllers/organizationController.js';
+import { getCompanyOverview, getCompanyGrowth, getOrganizationStructure, getPeopleDirectory, getPersonMonitoring, getAttendanceCalendar, getAttendanceCalendarMonth, assignAttendanceCoverage, createSubRole, updateSubRole, getManagerScopes, setManagerScopes } from '../controllers/organizationController.js';
 
 const router = express.Router();
 router.use(authenticate);
@@ -19,6 +19,7 @@ router.get('/people/:userId', getPersonMonitoring);
 router.get('/attendance/month', getAttendanceCalendarMonth);
 router.get('/attendance', getAttendanceCalendar);
 router.get('/overview', getCompanyOverview);
+router.get('/growth', getCompanyGrowth);
 router.use((req, res, next) => {
   if (req.method !== 'GET' && req.user?.role !== 'HR') return next(new AuthorizationError('Only HR may manage organization structure and manager scopes.'));
   next();

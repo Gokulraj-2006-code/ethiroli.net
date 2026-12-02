@@ -209,6 +209,7 @@ export const getNavigationForRole = (role) => {
       { label: 'Deactivation requests', path: '/app/super-admin/deactivation-requests', icon: 'person_off' },
       { label: 'Annual budgets', path: '/app/super-admin/budgets', icon: 'wallet2' },
       { label: 'Company projects', path: '/app/super-admin/projects', icon: 'folder2' },
+      { label: 'Reports & analytics', path: '/app/super-admin/reports', icon: 'bar_chart' },
       { label: 'Panel monitoring', path: '/app/super-admin/monitoring', icon: 'monitor_heart' },
       { label: 'To-Dos', path: '/app/super-admin/todos', icon: 'check2-square' },
       { label: 'My Profile', path: '/app/super-admin/profile', icon: 'person' }

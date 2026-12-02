@@ -57,6 +57,7 @@ describe('five portal routing', () => {
     expect(pathsFor(ROLES.SUPER_ADMIN)).toEqual(expect.arrayContaining([
       '/app/super-admin/budgets',
       '/app/super-admin/projects',
+      '/app/super-admin/reports',
       '/app/super-admin/monitoring',
       '/app/super-admin/todos',
     ]));

@@ -3,7 +3,7 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth.js';
 import { ROLES } from '../utils/roleRouting.js';
 import { formatRoleName } from '../hooks/useDocumentTitle.js';
-import { useAppDispatch } from '../../store/hooks.js';
+import { useAppDispatch, useAppSelector } from '../../store/hooks.js';
 import { toggleSidebar } from '../../store/slices/uiSlice.js';
 import { useTheme } from '../contexts/ThemeContext.jsx';
 import RoleAvatar from '../components/RoleAvatar/RoleAvatar.jsx';
@@ -16,6 +16,7 @@ export default function Navbar({ role, onSearchClick, onToggleFeed, unreadFeedCo
   const toggleTheme = themeCtx?.toggle;
   const isEmpDark = (themeCtx?.employeeTheme || 'light') === 'dark';
   const dispatch = useAppDispatch();
+  const sidebarOpen = useAppSelector((state) => state.ui.sidebarOpen);
   const navigate = useNavigate();
   const location = useLocation();
   const currentRole = activeRole || role || user?.role;
@@ -46,10 +47,12 @@ export default function Navbar({ role, onSearchClick, onToggleFeed, unreadFeedCo
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
           <button
             type="button"
-            className="portalSidebarToggle d-md-none"
+            className="portalSidebarToggle d-lg-none"
             onClick={() => dispatch(toggleSidebar())}
             title="Toggle Navigation Menu"
             aria-label="Toggle navigation menu"
+            aria-controls="portal-main-sidebar"
+            aria-expanded={sidebarOpen}
           >
             <i className="bi bi-list fs-5"></i>
           </button>
@@ -75,6 +78,8 @@ export default function Navbar({ role, onSearchClick, onToggleFeed, unreadFeedCo
             onClick={() => dispatch(toggleSidebar())}
             title="Toggle Navigation Menu"
             aria-label="Toggle navigation menu"
+            aria-controls="portal-main-sidebar"
+            aria-expanded={sidebarOpen}
           >
             <i className="bi bi-list fs-5"></i>
           </button>

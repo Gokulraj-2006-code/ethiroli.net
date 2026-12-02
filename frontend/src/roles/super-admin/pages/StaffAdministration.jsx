@@ -4,6 +4,16 @@ import axiosInstance from '../../../services/api/axiosInstance.js';
 
 const payload = (response) => response?.data?.data ?? response?.data;
 
+const STAFF_ROLE_OPTIONS = [
+  { value: 'HR', label: 'HR', badgeClass: 'text-bg-secondary' },
+  { value: 'PROJECT_MANAGER', label: 'Manager', badgeClass: 'text-bg-info' },
+  { value: 'SALES', label: 'Sales', badgeClass: 'text-bg-warning' },
+  { value: 'EMPLOYEE', label: 'Employee', badgeClass: 'text-bg-primary' },
+  { value: 'INTERN', label: 'Intern', badgeClass: 'text-bg-dark' },
+];
+
+const STAFF_ROLE_META = Object.fromEntries(STAFF_ROLE_OPTIONS.map((item) => [item.value, item]));
+
 const emptyForm = {
   full_name: '',
   email: '',
@@ -51,7 +61,12 @@ export default function StaffAdministration() {
 
   const filtered = useMemo(() => {
     const term = search.trim().toLowerCase();
-    return staff.filter((person) => !term || [person.full_name, person.email, person.role, person.branch_name].some((value) => String(value || '').toLowerCase().includes(term)));
+    return staff.filter((person) => {
+      if (!term) return true;
+      const roleLabel = STAFF_ROLE_META[person.role]?.label || person.role;
+      return [person.full_name, person.email, person.role, roleLabel, person.branch_name, person.department, person.designation]
+        .some((value) => String(value || '').toLowerCase().includes(term));
+    });
   }, [staff, search]);
 
   const openCreate = () => {
@@ -165,19 +180,21 @@ export default function StaffAdministration() {
   };
 
   return (
-    <AdminPage title="Staff Administration" subtitle="Create, edit, update, activate and deactivate HR and Manager accounts." loading={loading} error={error} onRetry={load} actions={<button type="button" className="btn btn-primary" onClick={openCreate}><i className="bi bi-plus-lg me-1"></i>Add staff</button>}>
+    <AdminPage title="Staff Administration" subtitle="Create, edit, update, activate and deactivate staff accounts across all roles." loading={loading} error={error} onRetry={load} actions={<button type="button" className="btn btn-primary" onClick={openCreate}><i className="bi bi-plus-lg me-1"></i>Add staff</button>}>
       {notice && <div className="alert alert-success">{notice}</div>}
       <div className="mb-3"><input className="form-control" aria-label="Search staff" style={{ maxWidth: 320 }} placeholder="Search staff..." value={search} onChange={(e) => setSearch(e.target.value)} /></div>
       <div className="card"><div className="table-responsive"><table className="table table-sm mb-0 align-middle">
         <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Branch</th><th>Status</th><th className="text-end">Actions</th></tr></thead>
         <tbody>
-          {filtered.map((person) => (
-            <tr key={person.id}>
-              <td>{person.full_name || '—'}</td>
-              <td>{person.email || '—'}</td>
-              <td><span className={`badge ${person.role === 'PROJECT_MANAGER' ? 'text-bg-info' : 'text-bg-secondary'}`}>{person.role === 'PROJECT_MANAGER' ? 'Manager' : 'HR'}</span></td>
-              <td>{person.branch_name || '—'}</td>
-              <td><span className={`badge ${person.is_active ? 'text-bg-success' : 'text-bg-danger'}`}>{person.is_active ? 'Active' : 'Inactive'}</span></td>
+          {filtered.map((person) => {
+            const roleMeta = STAFF_ROLE_META[person.role] || { label: person.role || 'Staff', badgeClass: 'text-bg-secondary' };
+            return (
+              <tr key={person.id}>
+                <td>{person.full_name || '—'}</td>
+                <td>{person.email || '—'}</td>
+                <td><span className={`badge ${roleMeta.badgeClass}`}>{roleMeta.label}</span></td>
+                <td>{person.branch_name || '—'}</td>
+                <td><span className={`badge ${person.is_active ? 'text-bg-success' : 'text-bg-danger'}`}>{person.is_active ? 'Active' : 'Inactive'}</span></td>
               <td className="text-end">
                 <button type="button" className="btn btn-sm btn-outline-primary me-1" onClick={() => openEdit(person)}>Edit</button>
                 {person.is_active ? (
@@ -187,7 +204,8 @@ export default function StaffAdministration() {
                 )}
               </td>
             </tr>
-          ))}
+            );
+          })}
           {!filtered.length && <tr><td colSpan="6" className="text-center text-muted p-3">No staff accounts found.</td></tr>}
         </tbody>
       </table></div></div>
@@ -207,8 +225,9 @@ export default function StaffAdministration() {
                   <Field label="Phone"><input className="form-control" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} /></Field>
                   <Field label="Role" required>
                     <select className="form-select" required value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value })}>
-                      <option value="HR">HR</option>
-                      <option value="PROJECT_MANAGER">Manager</option>
+                      {STAFF_ROLE_OPTIONS.map((opt) => (
+                        <option key={opt.value} value={opt.value}>{opt.label}</option>
+                      ))}
                     </select>
                   </Field>
                   <Field label="Branch" required>
