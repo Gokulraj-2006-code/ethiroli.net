@@ -11,6 +11,7 @@
     "test": "node tests/test-phase1.js",
     "test:all": "node tests/test-phase1.js && node tests/test-phase2.js && node tests/test-phase3.js && node tests/test-phase4.js && node tests/test-phase5.js && node tests/test-phase6.js && node tests/test-phase7.js && node tests/test-phase8.js",
     "seed": "node scripts/seed-hr-data.js",
+    "seed:sales-demo": "node scripts/seed-sales-demo.js",
     "db:migrate": "node scripts/apply-migration.js",
     "db:audit": "node scripts/audit-lms-db.cjs",
     "build": "npm --prefix ../frontend run build && node -e \"console.log('Build completed successfully')\"",
