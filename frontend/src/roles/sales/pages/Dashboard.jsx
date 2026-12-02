@@ -34,7 +34,7 @@ export default function Dashboard() {
 
     const failed = [];
     if (budgetResult.status === 'rejected') failed.push(`Budget: ${salesErrorMessage(budgetResult.reason)}`);
-    if (ordersResult.status === 'rejected') failed.push(`Client orders: ${salesErrorMessage(ordersResult.reason)}`);
+    if (ordersResult.status === 'rejected') failed.push(`Client projects: ${salesErrorMessage(ordersResult.reason)}`);
     if (projectsResult.status === 'rejected') failed.push(`Projects: ${salesErrorMessage(projectsResult.reason)}`);
     if (todoResult.status === 'rejected') failed.push(`To-Dos: ${salesErrorMessage(todoResult.reason)}`);
 
@@ -55,7 +55,10 @@ export default function Dashboard() {
     setLoading(false);
   }, []);
 
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => {
+    const timer = setTimeout(() => { void load(); }, 0);
+    return () => clearTimeout(timer);
+  }, [load]);
 
   const budgetConfigured = Boolean(data.budget?.configured);
   const currency = data.budget?.currency;
@@ -68,7 +71,7 @@ export default function Dashboard() {
   return (
     <AdminPage
       title="Sales Portal"
-      subtitle="Your sales allocation, client orders and company project delivery at a glance."
+      subtitle="Your sales allocation, client projects and company project delivery at a glance."
       loading={loading}
       error={error}
       onRetry={load}
@@ -85,7 +88,7 @@ export default function Dashboard() {
       <div className="row g-3 mb-3">
         <div className="col-12 col-sm-6 col-xl-3"><Stat label="Available allocation" value={money(data.budget?.available)} hint={budgetConfigured ? `FY ${data.budget?.fiscal_year || '—'}` : 'No approved Sales allocation'} tone="sales-stat--accent" /></div>
         <div className="col-12 col-sm-6 col-xl-3"><Stat label="Allocated" value={money(data.budget?.allocated)} hint={budgetConfigured ? `Committed ${money(data.budget?.committed)}` : 'Not configured'} tone="sales-stat--info" /></div>
-        <div className="col-12 col-sm-6 col-xl-3"><Stat label="Client orders" value={orders.length} hint={`${openOrders} open · ${convertedOrders} converted`} /></div>
+        <div className="col-12 col-sm-6 col-xl-3"><Stat label="Client projects" value={orders.length} hint={`${openOrders} open · ${convertedOrders} converted`} /></div>
         <div className="col-12 col-sm-6 col-xl-3"><Stat label="Company projects" value={projects.length} hint={`${data.todo?.pending ?? 0} pending to-dos`} tone="sales-stat--warning" /></div>
       </div>
 
@@ -110,12 +113,12 @@ export default function Dashboard() {
         <div className="col-12 col-lg-6">
           <div className="card border-0 shadow-sm h-100">
             <div className="card-header bg-white d-flex justify-content-between align-items-center">
-              <h6 className="sales-section-title mb-0">Recent client orders</h6>
-              <Link className="small" to="/app/sales/client-orders">View all →</Link>
+              <h6 className="sales-section-title mb-0">Recent client projects</h6>
+              <Link className="small" to="/app/sales/client-projects">View all →</Link>
             </div>
             <div className="table-responsive">
               {orders.length === 0 ? (
-                <EmptyState icon="bi-clipboard-x" title="No client orders yet" message="Orders you create will appear here." />
+                <EmptyState icon="bi-clipboard-x" title="No client projects yet" message="Client projects you create will appear here." />
               ) : (
                 <table className="table table-hover align-middle mb-0 small">
                   <thead className="table-light">
@@ -148,7 +151,7 @@ export default function Dashboard() {
             </div>
             <div className="table-responsive">
               {projects.length === 0 ? (
-                <EmptyState icon="bi-folder2-open" title="No company projects yet" message="Convert a client order to create one." />
+                <EmptyState icon="bi-folder2-open" title="No company projects yet" message="Convert a client project to create one." />
               ) : (
                 <table className="table table-hover align-middle mb-0 small">
                   <thead className="table-light">

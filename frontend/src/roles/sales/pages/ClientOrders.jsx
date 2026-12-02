@@ -184,7 +184,7 @@ export default function ClientOrders() {
       if (!items.length) payload.order_value = Number(orderForm.order_value);
 
       const result = await salesPortalApi.createClientOrder(payload);
-      setSuccess(`Client order ${result?.order_number || ''} created.`.trim());
+      setSuccess(`Client project ${result?.order_number || ''} created.`.trim());
       closeModal();
       await loadOrders();
     } catch (err) {
@@ -205,7 +205,7 @@ export default function ClientOrders() {
         ...editForm,
         order_value: Number(editForm.order_value),
       });
-      setSuccess('Client order updated.');
+      setSuccess('Client project updated.');
       closeModal();
       await loadOrders();
     } catch (err) {
@@ -250,7 +250,7 @@ export default function ClientOrders() {
     setFormError(null);
     try {
       await salesPortalApi.deleteClientOrder(order.id);
-      setSuccess('Draft client order deleted.');
+      setSuccess('Draft client project deleted.');
       await loadOrders();
     } catch (err) {
       setError(salesErrorMessage(err));
@@ -265,12 +265,12 @@ export default function ClientOrders() {
 
   return (
     <AdminPage
-      title="Client Orders"
-      subtitle="Capture client orders, manage their lifecycle and convert approved orders into company projects."
+      title="Client Projects"
+      subtitle="Capture client projects, manage their lifecycle and convert approved work into company projects."
       loading={loading}
       error={error}
       onRetry={loadOrders}
-      actions={<button className="btn btn-primary" onClick={openCreate}><i className="bi bi-plus-lg me-2"></i>New order</button>}
+      actions={<button className="btn btn-primary" onClick={openCreate}><i className="bi bi-plus-lg me-2"></i>New client project</button>}
     >
       <SuccessAlert message={success} onDismiss={() => setSuccess('')} />
 
@@ -302,11 +302,11 @@ export default function ClientOrders() {
       <div className="card border-0 shadow-sm">
         <div className="table-responsive">
           {orders.length === 0 ? (
-            <EmptyState icon="bi-clipboard2" title="No client orders" message="Create an order to start the sales-to-project workflow." />
+            <EmptyState icon="bi-clipboard2" title="No client projects" message="Create a client project to start the client-to-company project workflow." />
           ) : (
             <table className="table table-hover align-middle mb-0">
               <thead className="table-light">
-                <tr><th>Order</th><th>Client</th><th>Value</th><th>Status</th><th>Order date</th><th>Expected delivery</th><th className="text-end">Actions</th></tr>
+                <tr><th>Client project</th><th>Client</th><th>Value</th><th>Status</th><th>Project date</th><th>Expected delivery</th><th className="text-end">Actions</th></tr>
               </thead>
               <tbody>
                 {orders.map((order) => (
@@ -349,7 +349,7 @@ export default function ClientOrders() {
       </div>
 
       {mode === 'create' && (
-        <SalesModal title="New client order" subtitle="Items are optional; enter an order value if no items are added." onClose={closeModal} size="modal-lg">
+        <SalesModal title="New client project" subtitle="Items are optional; enter a project value if no items are added." onClose={closeModal} size="modal-lg">
           <form onSubmit={submitCreate}>
             <div className="modal-body">
               <FormAlert error={formError} />
@@ -375,7 +375,7 @@ export default function ClientOrders() {
                   )}
                 </div>
                 <div className="col-md-6">
-                  <label className="form-label" htmlFor="order-title">Order title <span className="text-danger">*</span></label>
+                  <label className="form-label" htmlFor="order-title">Project title <span className="text-danger">*</span></label>
                   <input id="order-title" className="form-control" value={orderForm.title} onChange={(e) => setOrderForm({ ...orderForm, title: e.target.value })} required />
                   <FieldError message={fieldErrors.title} />
                 </div>
@@ -384,7 +384,7 @@ export default function ClientOrders() {
                   <textarea id="order-description" className="form-control" rows="2" value={orderForm.description} onChange={(e) => setOrderForm({ ...orderForm, description: e.target.value })} />
                 </div>
                 <div className="col-md-4">
-                  <label className="form-label" htmlFor="order-date">Order date</label>
+                  <label className="form-label" htmlFor="order-date">Project date</label>
                   <input id="order-date" type="date" className="form-control" value={orderForm.order_date} onChange={(e) => setOrderForm({ ...orderForm, order_date: e.target.value })} />
                 </div>
                 <div className="col-md-4">
@@ -392,7 +392,7 @@ export default function ClientOrders() {
                   <input id="order-delivery" type="date" className="form-control" value={orderForm.expected_delivery_date} onChange={(e) => setOrderForm({ ...orderForm, expected_delivery_date: e.target.value })} />
                 </div>
                 <div className="col-md-4">
-                  <label className="form-label" htmlFor="order-value">Order value (no items)</label>
+                  <label className="form-label" htmlFor="order-value">Project value (no items)</label>
                   <input id="order-value" type="number" min="0" step="0.01" className="form-control" value={orderForm.order_value} onChange={(e) => setOrderForm({ ...orderForm, order_value: e.target.value })} />
                   <FieldError message={fieldErrors.order_value} />
                 </div>
@@ -461,11 +461,11 @@ export default function ClientOrders() {
                   </select>
                 </div>
                 <div className="col-md-6">
-                  <label className="form-label" htmlFor="edit-value">Order value</label>
+                  <label className="form-label" htmlFor="edit-value">Project value</label>
                   <input id="edit-value" type="number" min="0" step="0.01" className="form-control" value={editForm.order_value ?? ''} onChange={(e) => setEditForm({ ...editForm, order_value: e.target.value })} required />
                 </div>
                 <div className="col-md-6">
-                  <label className="form-label" htmlFor="edit-date">Order date</label>
+                  <label className="form-label" htmlFor="edit-date">Project date</label>
                   <input id="edit-date" type="date" className="form-control" value={editForm.order_date || ''} onChange={(e) => setEditForm({ ...editForm, order_date: e.target.value })} />
                 </div>
                 <div className="col-md-6">
@@ -483,7 +483,7 @@ export default function ClientOrders() {
       )}
 
       {mode === 'view' && (
-        <SalesModal title={selected?.order_number || 'Client order'} onClose={closeModal} size="modal-lg">
+        <SalesModal title={selected?.order_number || 'Client project'} onClose={closeModal} size="modal-lg">
           <div className="modal-body">
             <FormAlert error={formError} />
             {!detail ? (
@@ -494,14 +494,14 @@ export default function ClientOrders() {
                   <div><span className="sales-fact-label">Title</span><span className="sales-fact-value">{detail.title}</span></div>
                   <div><span className="sales-fact-label">Client</span><span className="sales-fact-value">{detail.client_name || '—'}</span></div>
                   <div><span className="sales-fact-label">Status</span><span className="sales-fact-value"><StatusBadge status={detail.status} /></span></div>
-                  <div><span className="sales-fact-label">Order value</span><span className="sales-fact-value">{formatMoney(detail.order_value, detail.currency)}</span></div>
-                  <div><span className="sales-fact-label">Order date</span><span className="sales-fact-value">{formatDate(detail.order_date)}</span></div>
+                  <div><span className="sales-fact-label">Project value</span><span className="sales-fact-value">{formatMoney(detail.order_value, detail.currency)}</span></div>
+                  <div><span className="sales-fact-label">Project date</span><span className="sales-fact-value">{formatDate(detail.order_date)}</span></div>
                   <div><span className="sales-fact-label">Expected delivery</span><span className="sales-fact-value">{formatDate(detail.expected_delivery_date)}</span></div>
                 </div>
                 {detail.description && <p className="small">{detail.description}</p>}
                 <h6 className="sales-section-title mt-3">Items</h6>
                 {asArray(detail.items).length === 0 ? (
-                  <EmptyState icon="bi-list" title="No items" message="This order was created with an order value only." />
+                  <EmptyState icon="bi-list" title="No items" message="This project was created with a project value only." />
                 ) : (
                   <div className="table-responsive">
                     <table className="table table-sm align-middle mb-0">

@@ -145,7 +145,7 @@ export default function Expenses() {
   return (
     <AdminPage
       title="Project Expenses"
-      subtitle="Log project costs against your Sales projects and follow manager approval."
+      subtitle="Log company project costs against client projects and follow manager approval."
       loading={loading}
       error={error}
       onRetry={load}
@@ -168,7 +168,7 @@ export default function Expenses() {
         <div className="card-body">
           <div className="sales-filter-bar">
             <div className="sales-filter-field">
-              <label className="form-label small mb-1" htmlFor="expense-project-filter">Project</label>
+              <label className="form-label small mb-1" htmlFor="expense-project-filter">Company project</label>
               <select
                 id="expense-project-filter"
                 className="form-select form-select-sm"
@@ -212,14 +212,14 @@ export default function Expenses() {
           <EmptyState
             icon="bi-receipt"
             title="No expenses"
-            message={projects.length === 0 ? 'Convert a client order into a project before logging expenses.' : 'No expenses match the current filters.'}
+            message={projects.length === 0 ? 'Convert a client project into a company project before logging expenses.' : 'No expenses match the current filters.'}
           />
         ) : (
           <div className="table-responsive">
             <table className="table table-hover align-middle mb-0">
               <thead className="table-light">
                 <tr>
-                  <th>Date</th><th>Order name</th><th>Project</th><th>Project value</th><th>Description</th><th>Category</th>
+                  <th>Date</th><th>Client project</th><th>Company project</th><th>Company project value</th><th>Description</th><th>Category</th>
                   <th>Expense amount</th><th>Logged by</th><th>Status</th>
                 </tr>
               </thead>
@@ -229,9 +229,9 @@ export default function Expenses() {
                     <td>{formatDate(expense.expense_date)}</td>
                     <td>
                       {expense.client_order_title || '—'}
-                      <small className="text-muted d-block">{expense.client_order_number || 'No order number'}</small>
+                      <small className="text-muted d-block">{expense.client_order_number || 'No project number'}</small>
                       {expense.client_order_value !== undefined && expense.client_order_value !== null ? (
-                        <small className="text-muted d-block">Order {formatMoney(expense.client_order_value, expense.client_order_currency || expense.currency)}</small>
+                        <small className="text-muted d-block">Client project {formatMoney(expense.client_order_value, expense.client_order_currency || expense.currency)}</small>
                       ) : null}
                     </td>
                     <td>

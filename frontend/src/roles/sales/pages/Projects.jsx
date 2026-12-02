@@ -42,7 +42,7 @@ export default function Projects() {
   return (
     <AdminPage
       title="Company Projects"
-      subtitle="Follow the delivery of projects created from your client orders."
+      subtitle="Follow the delivery of company projects created from your client projects."
       loading={loading}
       error={error}
       onRetry={load}
@@ -92,7 +92,7 @@ export default function Projects() {
           <EmptyState
             icon="bi-folder2-open"
             title="No company projects"
-            message="Projects converted from your client orders will appear here."
+            message="Company projects converted from your client projects will appear here."
           />
         ) : (
           <div className="table-responsive">

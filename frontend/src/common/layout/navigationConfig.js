@@ -101,7 +101,7 @@ export const ROLE_NAVIGATION = Object.freeze({
     { label: 'Dashboard', path: '/app/sales/dashboard', icon: 'dashboard' },
     { label: 'Budget', path: '/app/sales/budget', icon: 'wallet2' },
     { label: 'Accountance', path: '/app/sales/accountance', icon: 'cash-coin' },
-    { label: 'Client Orders', path: '/app/sales/client-orders', icon: 'clipboard2' },
+    { label: 'Client Projects', path: '/app/sales/client-projects', icon: 'clipboard2' },
     {
       label: 'Projects',
       icon: 'kanban',
@@ -218,7 +218,7 @@ export const getNavigationForRole = (role) => {
     { label: 'Dashboard', path: '/app/sales/dashboard', icon: 'dashboard' },
     { label: 'Budget', path: '/app/sales/budget', icon: 'wallet2' },
     { label: 'Accountance', path: '/app/sales/accountance', icon: 'cash-coin' },
-    { label: 'Client Orders', path: '/app/sales/client-orders', icon: 'clipboard2' },
+    { label: 'Client Projects', path: '/app/sales/client-projects', icon: 'clipboard2' },
     { label: 'Company Projects', path: '/app/sales/projects', icon: 'folder2' },
     { label: 'Project Expenses', path: '/app/sales/expenses', icon: 'receipt' },
     { label: 'To-Dos', path: '/app/sales/todos', icon: 'check2-square' },

@@ -144,16 +144,10 @@ export default function Accountance() {
   return (
     <AdminPage
       title="Accountance"
-      subtitle="Profit to order after project expenses. Profit = order value − approved project expenses."
+      subtitle="Profit to client project after company project expenses. Profit = client project value − approved company project expenses."
       loading={loading}
       error={error}
       onRetry={load}
-      actions={
-        <>
-          <Link className="btn btn-outline-secondary" to="/app/sales/client-orders">Client orders</Link>
-          <Link className="btn btn-outline-secondary" to="/app/sales/expenses">Project expenses</Link>
-        </>
-      }
     >
       {warnings.length > 0 && (
         <div className="alert alert-warning py-2 small" role="status">
@@ -165,17 +159,17 @@ export default function Accountance() {
       <div className="row g-3 mb-3">
         <div className="col-12 col-sm-6 col-lg-3">
           <Stat
-            label="Profit to order"
+            label="Profit"
             value={formatMoney(summary.totalProfit, summaryCurrency)}
             tone={profitTone}
             hint={`${summary.profitableProjects} profitable / ${summary.lossProjects} loss`}
           />
         </div>
         <div className="col-12 col-sm-6 col-lg-3">
-          <Stat label="Order value" value={formatMoney(summary.totalOrderValue, summaryCurrency)} tone="sales-stat--info" />
+          <Stat label="Client project value" value={formatMoney(summary.totalOrderValue, summaryCurrency)} tone="sales-stat--info" />
         </div>
         <div className="col-12 col-sm-6 col-lg-3">
-          <Stat label="Approved expenses" value={formatMoney(summary.totalApprovedExpenses, summaryCurrency)} tone="sales-stat--warning" />
+          <Stat label="Company project expenses" value={formatMoney(summary.totalApprovedExpenses, summaryCurrency)} tone="sales-stat--warning" />
         </div>
         <div className="col-12 col-sm-6 col-lg-3">
           <Stat label="Pending expenses" value={formatMoney(summary.totalPendingExpenses, summaryCurrency)} hint="Not deducted from profit yet" />
@@ -185,32 +179,32 @@ export default function Accountance() {
       <div className="card border-0 shadow-sm">
         <div className="card-header bg-white d-flex justify-content-between align-items-center flex-wrap gap-2">
           <div>
-            <h6 className="sales-section-title mb-0">Order profitability</h6>
-            <small className="text-muted">Profit to order after approved project expenses</small>
+            <h6 className="sales-section-title mb-0">Client project profitability</h6>
+            <small className="text-muted">Profit to client project after approved company project expenses</small>
           </div>
-          <small className="text-muted">{summary.projectsWithValue} order(s) with value</small>
+          <small className="text-muted">{summary.projectsWithValue} client project(s) with value</small>
         </div>
 
         {rows.length === 0 ? (
           <EmptyState
             icon="bi-calculator"
-            title="No client orders"
-            message="Create a client order, convert it into a project, log project expenses, then track profit to the order."
+            title="No client projects"
+            message="Create a client project, convert it into a company project, log project expenses, then track profit."
           />
         ) : (
           <div className="table-responsive">
             <table className="table table-hover align-middle mb-0">
               <thead className="table-light">
                 <tr>
-                  <th>Order name</th>
-                  <th>Project name</th>
+                  <th>Client project</th>
+                  <th>Company project</th>
                   <th>Client</th>
                   <th>Project status</th>
-                  <th className="text-end">Order value</th>
-                  <th className="text-end">Project value</th>
-                  <th className="text-end">Approved expenses</th>
+                  <th className="text-end">Client project value</th>
+                  <th className="text-end">Company project value</th>
+                  <th className="text-end">Company project expenses</th>
                   <th className="text-end">Pending</th>
-                  <th className="text-end">Profit to order</th>
+                  <th className="text-end">Profit</th>
                 </tr>
               </thead>
               <tbody>
@@ -221,7 +215,7 @@ export default function Accountance() {
                     <tr key={project.id}>
                       <td>
                         {project.client_order_title || '—'}
-                        <small className="text-muted d-block">{project.client_order_number || 'No order number'}</small>
+                        <small className="text-muted d-block">{project.client_order_number || 'No project number'}</small>
                       </td>
                       <td>
                         <Link className="fw-semibold" to={`/app/sales/projects/${project.id}`}>
@@ -252,8 +246,8 @@ export default function Accountance() {
       </div>
 
       <p className="small text-muted mt-3 mb-0">
-        Profit uses order value when available, otherwise project value. Pending expenses are shown separately and are not deducted until a manager approves them.
-        Rejected expenses are ignored. Approved project expenses are deducted from the order value.
+        Profit uses client project value when available, otherwise company project value. Pending expenses are shown separately and are not deducted until a manager approves them.
+        Rejected expenses are ignored. Approved company project expenses are deducted from the client project value.
       </p>
     </AdminPage>
   );

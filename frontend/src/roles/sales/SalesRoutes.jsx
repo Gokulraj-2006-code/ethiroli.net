@@ -5,7 +5,7 @@ import './styles/sales-portal.css';
 
 const Dashboard = lazy(() => import('./pages/Dashboard.jsx'));
 const Budget = lazy(() => import('./pages/Budget.jsx'));
-const ClientOrders = lazy(() => import('./pages/ClientOrders.jsx'));
+const ClientProjects = lazy(() => import('./pages/ClientOrders.jsx'));
 const Projects = lazy(() => import('./pages/Projects.jsx'));
 const ProjectDetail = lazy(() => import('./pages/ProjectDetail.jsx'));
 const Expenses = lazy(() => import('./pages/Expenses.jsx'));
@@ -22,7 +22,8 @@ export default function SalesRoutes() {
           <Route index element={<Navigate to="dashboard" replace />} />
           <Route path="dashboard" element={<Dashboard />} />
           <Route path="budget" element={<Budget />} />
-          <Route path="client-orders" element={<ClientOrders />} />
+          <Route path="client-projects" element={<ClientProjects />} />
+          <Route path="client-orders" element={<ClientProjects />} />
           <Route path="projects" element={<Projects />} />
           <Route path="projects/:id" element={<ProjectDetail />} />
           <Route path="expenses" element={<Expenses />} />

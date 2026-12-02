@@ -158,3 +158,219 @@ html[data-portal="sales"] .portalRoleBadge::after {
   .sales-stat__value { font-size: 1.2rem; }
   .sales-filter-field { min-width: 100%; }
 }
+
+/* Sales panel layout corrections: stable headers, wrapping actions, readable tables. */
+.sales-portal .adminPageContainer {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.sales-portal .pageHeader {
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px 16px;
+  margin-bottom: 18px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(26, 75, 72, 0.08);
+}
+
+.sales-portal .pageHeader > div:first-child {
+  flex: 1 1 320px;
+  min-width: 0;
+}
+
+.sales-portal .pageTitle {
+  margin: 0 0 4px;
+  line-height: 1.2;
+  overflow-wrap: break-word;
+}
+
+.sales-portal .pageSubtitle {
+  max-width: 78ch;
+  line-height: 1.5;
+}
+
+.sales-portal .pageActions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+  flex: 0 1 auto;
+  margin-left: auto;
+  min-width: 0;
+}
+
+.sales-portal .pageActions .btn,
+.sales-portal .btn-group .btn {
+  white-space: nowrap;
+}
+
+.sales-portal .btn-group {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.sales-portal .btn-group .btn {
+  border-radius: 0.375rem !important;
+}
+
+.sales-portal .card {
+  border: 1px solid rgba(26, 75, 72, 0.10);
+  border-radius: 12px;
+  box-shadow: 0 1px 3px rgba(15, 52, 96, 0.05);
+}
+
+.sales-portal .card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 0.85rem 1rem;
+  background: #fff;
+  border-bottom: 1px solid rgba(26, 75, 72, 0.08);
+}
+
+.sales-portal .card-header .sales-section-title {
+  margin: 0;
+  flex: 1 1 160px;
+}
+
+.sales-portal .card-body {
+  padding: 1rem;
+}
+
+.sales-portal .table-responsive {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.sales-portal table {
+  width: 100%;
+  margin-bottom: 0;
+  vertical-align: middle;
+  border-collapse: collapse;
+}
+
+.sales-portal table th,
+.sales-portal table td {
+  vertical-align: middle;
+  padding: 0.75rem 0.85rem;
+  border-bottom: 1px solid rgba(26, 75, 72, 0.08);
+}
+
+.sales-portal table th {
+  white-space: nowrap;
+  font-size: 0.76rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.sales-portal table td {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.sales-portal table td small {
+  display: block;
+  margin-top: 2px;
+  line-height: 1.35;
+}
+
+.sales-portal table .text-end,
+.sales-portal table th.text-end {
+  text-align: right;
+}
+
+.sales-portal table .text-end small {
+  text-align: right;
+}
+
+.sales-portal .table-responsive table {
+  min-width: 860px;
+}
+
+.sales-portal .sales-stat {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  min-height: 100%;
+}
+
+.sales-portal .sales-stat__label,
+.sales-portal .sales-stat__value,
+.sales-portal .sales-stat__hint {
+  align-self: stretch;
+}
+
+.sales-portal .sales-stat__value {
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+
+.sales-portal .sales-filter-bar {
+  align-items: flex-end;
+}
+
+.sales-portal .sales-filter-field {
+  min-width: 180px;
+}
+
+.sales-portal .sales-line-item .row {
+  align-items: flex-end;
+}
+
+.sales-portal .sales-line-item .form-control {
+  min-height: 38px;
+}
+
+.sales-portal .sales-modal .modal-body {
+  padding: 1rem;
+}
+
+.sales-portal .sales-modal .modal-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 0.85rem 1rem;
+}
+
+.sales-portal .alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+}
+
+.sales-portal .alert i {
+  margin-top: 0.15rem;
+  flex-shrink: 0;
+}
+
+@media (max-width: 991.98px) {
+  .sales-portal .pageActions {
+    justify-content: flex-start;
+    margin-left: 0;
+    width: 100%;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .sales-portal .pageHeader {
+    padding-bottom: 10px;
+    margin-bottom: 14px;
+  }
+  .sales-portal .pageTitle { font-size: 1.45rem; }
+  .sales-portal .pageActions { width: 100%; }
+  .sales-portal .pageActions .btn { flex: 1 1 140px; white-space: normal; }
+  .sales-portal .sales-filter-field { min-width: 100%; flex-basis: 100%; }
+  .sales-portal .table-responsive table { min-width: 720px; }
+}

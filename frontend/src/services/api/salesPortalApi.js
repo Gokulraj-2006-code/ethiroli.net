@@ -21,7 +21,7 @@ export const salesPortalApi = {
   // Budget (read-only for Sales)
   getSalesBudget: async () => unwrap(await axiosInstance.get('/v1/budgets/sales')),
 
-  // Client orders
+  // Client projects (stored in the client_orders API table)
   listClientOrders: async (params) => unwrap(await axiosInstance.get('/v1/client-orders', { params })),
   getClientOrder: async (id) => unwrap(await axiosInstance.get(`/v1/client-orders/${encodeURIComponent(id)}`)),
   createClientOrder: async (payload) => unwrap(await axiosInstance.post('/v1/client-orders', payload)),

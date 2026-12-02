@@ -26,7 +26,7 @@ export const MONITOR_PANELS = Object.freeze({
     slug: 'sales',
     label: 'Sales',
     icon: 'bi-currency-exchange',
-    description: 'Sales budget, client orders, company projects, and delivery.',
+    description: 'Sales budget, client projects, company projects, and delivery.',
   },
   manager: {
     slug: 'manager',
