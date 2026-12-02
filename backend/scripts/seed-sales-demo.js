@@ -84,13 +84,13 @@ async function main() {
          (id, student_id, name, description, github_repo_url, repo_owner, repo_name, branch,
           is_active, manager_id, assigned_user_ids, priority, due_date, status, project_code,
           project_type, client_id, client_name, client_email, client_phone, category,
-          project_value, estimated_cost, currency, start_date, expected_end_date,
+          project_value, estimated_cost, start_date, expected_end_date,
           sales_owner_id, updated_by, progress_percent)
        VALUES
          (?, ?, ?, ?, ?, ?, ?, 'main',
           1, ?, ?, 'MEDIUM', '2026-12-15', 'ACTIVE', 'DEMO-PRJ-001',
           'COMPANY', NULL, ?, NULL, NULL, 'WEB',
-          ?, 40000, ?, '2026-12-01', '2026-12-15',
+          ?, 40000, '2026-12-01', '2026-12-15',
           ?, ?, 65)
        ON DUPLICATE KEY UPDATE
          name = VALUES(name),
@@ -104,7 +104,6 @@ async function main() {
          category = VALUES(category),
          project_value = VALUES(project_value),
          estimated_cost = VALUES(estimated_cost),
-         currency = VALUES(currency),
          start_date = VALUES(start_date),
          expected_end_date = VALUES(expected_end_date),
          sales_owner_id = VALUES(sales_owner_id),
@@ -122,7 +121,6 @@ async function main() {
         JSON.stringify(managerId === salesOwnerId ? [] : [managerId]),
         CLIENT_NAME,
         PROJECT_VALUE,
-        CURRENCY,
         salesOwnerId,
         salesOwnerId,
       ]
