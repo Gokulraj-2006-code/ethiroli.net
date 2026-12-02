@@ -55,6 +55,7 @@ const projectSql = `
          (SELECT COUNT(*) FROM tasks t WHERE t.project_id = p.id AND t.is_checklist_item = 0 AND t.status = 'COMPLETED') AS completed_tasks,
          (SELECT COALESCE(SUM(e.amount), 0) FROM project_expenses e WHERE e.project_id = p.id AND e.status = 'APPROVED') AS approved_expenses,
          o.id AS client_order_id,
+         o.title AS client_order_title,
          o.order_number AS client_order_number,
          o.order_value AS client_order_value,
          o.status AS client_order_status,
@@ -195,7 +196,7 @@ export const getCompanyProject = asyncHandler(async (req, res) => {
   const [expenses] = await pool.execute(
     `SELECT e.*, u.full_name AS logged_by_name,
             p.name AS project_name, p.project_value,
-            o.id AS client_order_id, o.order_number AS client_order_number, o.order_value AS client_order_value,
+            o.id AS client_order_id, o.title AS client_order_title, o.order_number AS client_order_number, o.order_value AS client_order_value,
             o.currency AS client_order_currency
        FROM project_expenses e
        LEFT JOIN users u ON u.id = e.logged_by
@@ -410,7 +411,7 @@ export const listProjectExpenses = asyncHandler(async (req, res) => {
   const [rows] = await pool.execute(
     `SELECT e.*, u.full_name AS logged_by_name, a.full_name AS approved_by_name,
             p.name AS project_name, p.project_value,
-            o.id AS client_order_id, o.order_number AS client_order_number, o.order_value AS client_order_value,
+            o.id AS client_order_id, o.title AS client_order_title, o.order_number AS client_order_number, o.order_value AS client_order_value,
             o.currency AS client_order_currency
        FROM project_expenses e
        LEFT JOIN users u ON u.id = e.logged_by

@@ -219,7 +219,7 @@ export default function Expenses() {
             <table className="table table-hover align-middle mb-0">
               <thead className="table-light">
                 <tr>
-                  <th>Date</th><th>Client order</th><th>Project</th><th>Project value</th><th>Description</th><th>Category</th>
+                  <th>Date</th><th>Order name</th><th>Project</th><th>Project value</th><th>Description</th><th>Category</th>
                   <th>Expense amount</th><th>Logged by</th><th>Status</th>
                 </tr>
               </thead>
@@ -228,7 +228,8 @@ export default function Expenses() {
                   <tr key={expense.id}>
                     <td>{formatDate(expense.expense_date)}</td>
                     <td>
-                      {expense.client_order_number || '—'}
+                      {expense.client_order_title || '—'}
+                      <small className="text-muted d-block">{expense.client_order_number || 'No order number'}</small>
                       {expense.client_order_value !== undefined && expense.client_order_value !== null ? (
                         <small className="text-muted d-block">Order {formatMoney(expense.client_order_value, expense.client_order_currency || expense.currency)}</small>
                       ) : null}
