@@ -383,7 +383,7 @@ export default function ClientOrders() {
                     </>
                   )}
                 </div>
-                <div className="col-md-6">
+                <div className="col-12 col-md-6">
                   <label className="form-label" htmlFor="order-title">Project title <span className="text-danger">*</span></label>
                   <input id="order-title" className="form-control" value={orderForm.title} onChange={(e) => setOrderForm({ ...orderForm, title: e.target.value })} required />
                   <FieldError message={fieldErrors.title} />
@@ -392,15 +392,15 @@ export default function ClientOrders() {
                   <label className="form-label" htmlFor="order-description">Description</label>
                   <textarea id="order-description" className="form-control" rows="2" value={orderForm.description} onChange={(e) => setOrderForm({ ...orderForm, description: e.target.value })} />
                 </div>
-                <div className="col-md-4">
+                <div className="col-12 col-md-4">
                   <label className="form-label" htmlFor="order-date">Project date</label>
                   <input id="order-date" type="date" className="form-control" value={orderForm.order_date} onChange={(e) => setOrderForm({ ...orderForm, order_date: e.target.value })} />
                 </div>
-                <div className="col-md-4">
+                <div className="col-12 col-md-4">
                   <label className="form-label" htmlFor="order-delivery">Expected delivery</label>
                   <input id="order-delivery" type="date" className="form-control" value={orderForm.expected_delivery_date} onChange={(e) => setOrderForm({ ...orderForm, expected_delivery_date: e.target.value })} />
                 </div>
-                <div className="col-md-4">
+                <div className="col-12 col-md-4">
                   <label className="form-label" htmlFor="order-value">Project value (no items)</label>
                   <input id="order-value" type="number" min="0" step="0.01" className="form-control" value={orderForm.order_value} onChange={(e) => setOrderForm({ ...orderForm, order_value: e.target.value })} />
                   <FieldError message={fieldErrors.order_value} />
@@ -415,19 +415,19 @@ export default function ClientOrders() {
                   {orderForm.items.map((item, index) => (
                     <div className="sales-line-item mb-2" key={index}>
                       <div className="row g-2 align-items-end">
-                        <div className="col-md-5">
+                        <div className="col-12 col-md-5">
                           <label className="form-label small">Description</label>
                           <input className="form-control form-control-sm" value={item.description} onChange={(e) => updateItem(index, 'description', e.target.value)} />
                         </div>
-                        <div className="col-md-2">
+                        <div className="col-12 col-md-2">
                           <label className="form-label small">Quantity</label>
                           <input type="number" min="0.01" step="0.01" className="form-control form-control-sm" value={item.quantity} onChange={(e) => updateItem(index, 'quantity', e.target.value)} />
                         </div>
-                        <div className="col-md-3">
+                        <div className="col-12 col-md-3">
                           <label className="form-label small">Unit price</label>
                           <input type="number" min="0" step="0.01" className="form-control form-control-sm" value={item.unit_price} onChange={(e) => updateItem(index, 'unit_price', e.target.value)} />
                         </div>
-                        <div className="col-md-2">
+                        <div className="col-12 col-md-2">
                           <button type="button" className="btn btn-sm btn-outline-danger w-100" disabled={orderForm.items.length === 1} onClick={() => setOrderForm({ ...orderForm, items: orderForm.items.filter((_, i) => i !== index) })}>Remove</button>
                         </div>
                       </div>

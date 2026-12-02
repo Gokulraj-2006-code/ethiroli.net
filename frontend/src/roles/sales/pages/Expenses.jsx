@@ -258,7 +258,7 @@ export default function Expenses() {
             <div className="modal-body">
               <FormAlert error={formError} />
               <div className="row g-3">
-                <div className="col-md-6">
+                <div className="col-12 col-md-6">
                   <label className="form-label" htmlFor="expense-project">Project <span className="text-danger">*</span></label>
                   <select
                     id="expense-project"
@@ -272,7 +272,7 @@ export default function Expenses() {
                   </select>
                   <FieldError message={fieldErrors.project_id} />
                 </div>
-                <div className="col-md-6">
+                <div className="col-12 col-md-6">
                   <label className="form-label" htmlFor="expense-category-field">Category</label>
                   <select
                     id="expense-category-field"
@@ -295,7 +295,7 @@ export default function Expenses() {
                   />
                   <FieldError message={fieldErrors.description} />
                 </div>
-                <div className="col-md-4">
+                <div className="col-12 col-md-4">
                   <label className="form-label" htmlFor="expense-amount">Amount <span className="text-danger">*</span></label>
                   <input
                     id="expense-amount"
@@ -309,7 +309,7 @@ export default function Expenses() {
                   />
                   <FieldError message={fieldErrors.amount} />
                 </div>
-                <div className="col-md-4">
+                <div className="col-12 col-md-4">
                   <label className="form-label" htmlFor="expense-currency">Currency</label>
                   <input
                     id="expense-currency"
@@ -320,7 +320,7 @@ export default function Expenses() {
                   />
                   <FieldError message={fieldErrors.currency} />
                 </div>
-                <div className="col-md-4">
+                <div className="col-12 col-md-4">
                   <label className="form-label" htmlFor="expense-date">Expense date</label>
                   <input
                     id="expense-date"
@@ -331,7 +331,7 @@ export default function Expenses() {
                   />
                   <FieldError message={fieldErrors.expense_date} />
                 </div>
-                <div className="col-md-6">
+                <div className="col-12 col-md-6">
                   <label className="form-label" htmlFor="expense-vendor">Vendor</label>
                   <input
                     id="expense-vendor"
@@ -340,7 +340,7 @@ export default function Expenses() {
                     onChange={(event) => setForm({ ...form, vendor: event.target.value })}
                   />
                 </div>
-                <div className="col-md-6">
+                <div className="col-12 col-md-6">
                   <label className="form-label" htmlFor="expense-reference">Reference number</label>
                   <input
                     id="expense-reference"
