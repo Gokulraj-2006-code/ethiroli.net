@@ -1,7 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "rewrites": [
-    { "source": "/api/:path*", "destination": "https://willow-provinces-smaller-exclusively.trycloudflare.com/api/:path*" },
+    { "source": "/api/:path*", "destination": "https://angel-entering-encyclopedia-overall.trycloudflare.com/api/:path*" },
 
     { "source": "/activate", "destination": "/employee.html" },
 
