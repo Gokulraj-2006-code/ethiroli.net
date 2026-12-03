@@ -2,6 +2,8 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "rewrites": [
     { "source": "/api/:path*", "destination": "https://angel-entering-encyclopedia-overall.trycloudflare.com/api/:path*" },
+    { "source": "/socket.io", "destination": "https://angel-entering-encyclopedia-overall.trycloudflare.com/socket.io" },
+    { "source": "/socket.io/:path*", "destination": "https://angel-entering-encyclopedia-overall.trycloudflare.com/socket.io/:path*" },
 
     { "source": "/activate", "destination": "/employee.html" },
 

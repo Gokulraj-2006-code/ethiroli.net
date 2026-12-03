@@ -177,14 +177,19 @@ export const authenticate = async (req, res, next) => {
     // overlooked route-level role check cannot grant it write access. Login
     // and other public endpoints do not pass through authenticate, while all
     // authenticated API mutations do.
-    if (isReadOnlyRoleMutation(req.user.role, req.method, req.originalUrl || req.path)) {
+    //
+    // Strip the query string before matching: originalUrl includes it, while
+    // the read allow-list patterns end at the path. Without this, a legitimate
+    // read such as /v1/bell-notifications?limit=5 was rejected as out of scope.
+    const requestPath = String(req.originalUrl || req.path || '').split('?')[0];
+    if (isReadOnlyRoleMutation(req.user.role, req.method, requestPath)) {
       return next(new AuthorizationError(
         'Super Admin access is read-only.',
         { code: 'READ_ONLY_ROLE', role: req.user.role }
       ));
     }
 
-    if (!isSuperAdminReadAllowed(req.user.role, req.method, req.originalUrl || req.path)) {
+    if (!isSuperAdminReadAllowed(req.user.role, req.method, requestPath)) {
       return next(new AuthorizationError(
         'Super Admin may read company monitoring data only.',
         { code: 'READ_SCOPE_RESTRICTED', role: req.user.role }
