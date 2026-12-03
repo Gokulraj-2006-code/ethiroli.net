@@ -112,17 +112,17 @@ export const getSalesBudget = async (connection = pool, { forUpdate = false, exc
 };
 
 /**
- * Financial guard for Sales project creation / re-costing. Call inside the
- * same transaction that inserts the project so the check and the write are
- * atomic.
+ * Optional financial guard for Sales project creation / re-costing. Call inside
+ * the same transaction that inserts the project so the check and the write are
+ * atomic. A Sales allocation is not required; when one is configured, it still
+ * prevents spending beyond the remaining allocation.
  */
 export const assertSalesBudgetAvailable = async (amount, connection = pool, excludeProjectId = null) => {
-  const budget = await getSalesBudget(connection, { forUpdate: true, excludeProjectId });
-  if (!budget) {
-    throw new ValidationError('An approved annual budget with an active Sales allocation is required before creating a project.');
-  }
   const requested = num(amount);
   if (requested <= 0) throw new ValidationError('A positive estimated cost is required.');
+
+  const budget = await getSalesBudget(connection, { forUpdate: true, excludeProjectId });
+  if (!budget) return null;
   if (requested > budget.available + 0.009) {
     throw new ConflictError(
       `Estimated cost exceeds the remaining Sales allocation. Available: ${budget.currency} ${budget.available.toFixed(2)}.`

@@ -79,7 +79,7 @@ export default function Budget() {
           <EmptyState
             icon="bi-wallet2"
             title="No Sales allocation configured"
-            message="An approved annual budget with an active Sales allocation is required before orders can be converted."
+            message="Creating and converting client projects is available without a Sales allocation. Add an approved annual budget in the CEO panel to track project spending."
           />
         </div>
       ) : (
