@@ -392,7 +392,8 @@ const DEFAULT_ORIGIN_LIST = [
   'https://ethiroli.net',
   'http://ethiroli.net',
   'https://www.ethiroli.net',
-  'http://www.ethiroli.net'
+  'http://www.ethiroli.net',
+  'https://ethiroli-preview.vercel.app'
 ];
 
 const parsedEnvOrigins = (process.env.ALLOWED_ORIGINS || process.env.FRONTEND_ORIGIN || '')
@@ -420,6 +421,7 @@ export const isAllowedOrigin = (origin) => {
     if (['localhost', '127.0.0.1', '::1'].includes(hostname)) return true;
     if (hostname === 'ethiroli.net' || hostname.endsWith('.ethiroli.net')) return true;
     if (hostname.endsWith('.hostingersite.com') || hostname.endsWith('.hostinger.com')) return true;
+    if (hostname.endsWith('.vercel.app')) return true;
   } catch {
     return false;
   }
