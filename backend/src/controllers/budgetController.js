@@ -5,6 +5,8 @@ import { asyncHandler } from '../middleware/errorHandler.js';
 import { success } from '../utils/response.js';
 import { ConflictError, NotFoundError, ValidationError } from '../utils/errors.js';
 import { getAnnualBudgetSnapshot, getSalesBudget, SALES_PANEL } from '../services/budgetService.js';
+import { safeName } from '../services/companyProjectService.js';
+import { toDateKey } from '../services/companyGrowthService.js';
 
 const number = (value, label) => {
   const parsed = Number(value);
@@ -54,7 +56,12 @@ export const listAnnualBudgets = asyncHandler(async (req, res) => {
       GROUP BY b.id
       ORDER BY b.fiscal_year DESC, b.created_at DESC`
   );
-  return success(res, 200, rows);
+  return success(res, 200, rows.map((row) => ({
+    ...row,
+    approved_at: toDateKey(row.approved_at) || row.approved_at || null,
+    created_by_name: safeName(row.created_by_name, null),
+    approved_by_name: safeName(row.approved_by_name, null),
+  })));
 });
 
 export const getAnnualBudget = asyncHandler(async (req, res) => {
@@ -73,7 +80,15 @@ export const getAnnualBudget = asyncHandler(async (req, res) => {
       WHERE a.annual_budget_id = ? ORDER BY a.allocation_date DESC, a.created_at DESC`,
     [req.params.id]
   );
-  return success(res, 200, { ...rows[0], allocations });
+  return success(res, 200, {
+    ...rows[0],
+    approved_at: toDateKey(rows[0].approved_at) || rows[0].approved_at || null,
+    allocations: allocations.map((allocation) => ({
+      ...allocation,
+      allocation_date: toDateKey(allocation.allocation_date) || null,
+      allocated_by_name: safeName(allocation.allocated_by_name, null),
+    })),
+  });
 });
 
 export const createAnnualBudget = asyncHandler(async (req, res) => {
@@ -146,8 +161,8 @@ export const allocatePanel = asyncHandler(async (req, res) => {
   const panel = String(req.body.panel || SALES_PANEL).trim().toUpperCase();
   const amount = number(req.body.allocated_amount, 'Allocated amount');
   if (amount <= 0) throw new ValidationError('Allocated amount must be greater than zero.');
-  const allocationDate = String(req.body.allocation_date || '').trim() || new Date().toISOString().slice(0, 10);
-  if (Number.isNaN(Date.parse(allocationDate))) throw new ValidationError('Enter a valid allocation date.');
+  const allocationDate = toDateKey(req.body.allocation_date) || toDateKey(new Date());
+  if (!allocationDate) throw new ValidationError('Enter a valid allocation date.');
   const id = crypto.randomUUID();
 
   await withTransaction(async (connection) => {
@@ -237,7 +252,16 @@ export const listBudgetHistory = asyncHandler(async (req, res) => {
        LEFT JOIN users reviser ON reviser.id = r.revised_by
       ORDER BY r.created_at DESC LIMIT 200`
   );
-  return success(res, 200, { budget_revisions: budgetRevisions, allocation_revisions: allocationRevisions });
+  return success(res, 200, {
+    budget_revisions: budgetRevisions.map((revision) => ({
+      ...revision,
+      revised_by_name: safeName(revision.revised_by_name, null),
+    })),
+    allocation_revisions: allocationRevisions.map((revision) => ({
+      ...revision,
+      revised_by_name: safeName(revision.revised_by_name, null),
+    })),
+  });
 });
 
 export const salesBudget = asyncHandler(async (req, res) => {

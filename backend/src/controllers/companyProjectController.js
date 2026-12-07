@@ -17,6 +17,14 @@ import {
   safeName
 } from '../services/companyProjectService.js';
 import { emitTaskLifecycleEvent } from './taskController.js';
+import { toDateKey } from '../services/companyGrowthService.js';
+
+const serializeProjectDates = (row) => (row ? {
+  ...row,
+  start_date: toDateKey(row.start_date) || null,
+  expected_end_date: toDateKey(row.expected_end_date) || null,
+  due_date: toDateKey(row.due_date) || null,
+} : null);
 
 const isAdmin = (user) => ['ADMIN', 'SUPER_ADMIN'].includes(user?.role);
 const numeric = (value) => Number(value || 0);
@@ -98,7 +106,7 @@ export const listCompanyProjects = asyncHandler(async (req, res) => {
   }
   sql += ' ORDER BY p.created_at DESC LIMIT 200';
   const [rows] = await pool.execute(sql, values);
-  return success(res, 200, rows.map((row) => ({
+  return success(res, 200, rows.map((row) => serializeProjectDates({
     ...row,
     manager_name: safeName(row.manager_name, null),
     sales_owner_name: safeName(row.sales_owner_name, null)
@@ -171,11 +179,11 @@ export const createCompanyProject = asyncHandler(async (req, res) => {
   });
 
   const [rows] = await pool.execute(`${projectSql} AND p.id = ? LIMIT 1`, [projectId]);
-  const created = rows[0] ? {
+  const created = rows[0] ? serializeProjectDates({
     ...rows[0],
     manager_name: safeName(rows[0].manager_name, null),
     sales_owner_name: safeName(rows[0].sales_owner_name, null)
-  } : { id: projectId, name, project_code: projectCode, priority, status };
+  }) : { id: projectId, name, project_code: projectCode, priority, status };
 
   return success(res, 201, created, 'Project created successfully');
 });
@@ -209,9 +217,18 @@ export const getCompanyProject = asyncHandler(async (req, res) => {
        LEFT JOIN users u ON u.id = a.actor_id
       WHERE a.project_id = ? ORDER BY a.created_at DESC LIMIT 100`, [req.params.id]
   );
+  const projectRow = rows[0] ? {
+    ...rows[0],
+    manager_name: safeName(rows[0].manager_name, null),
+    sales_owner_name: safeName(rows[0].sales_owner_name, null)
+  } : project;
   return success(res, 200, {
-    project: rows[0] || project,
-    tasks: tasks.map((task) => ({ ...task, assignee_name: safeName(task.assignee_name, null) })),
+    project: serializeProjectDates(projectRow),
+    tasks: tasks.map((task) => ({
+      ...task,
+      due_date: toDateKey(task.due_date) || null,
+      assignee_name: safeName(task.assignee_name, null)
+    })),
     milestones,
     expenses,
     activity,

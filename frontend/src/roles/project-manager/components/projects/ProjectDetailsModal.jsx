@@ -1,5 +1,7 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { useAuth } from '../../../../common/hooks/useAuth.js'
+import { useManagerPortal } from '../../context/useManagerPortal.js'
 import './ProjectModal.css'
 
 const PRIORITY_CLASS = {
@@ -10,6 +12,7 @@ const PRIORITY_CLASS = {
 }
 
 const STATUS_CLASS = {
+  'Awaiting Acceptance': 'pdm-status--hold',
   Planning: 'pdm-status--planning',
   'In Progress': 'pdm-status--progress',
   'On Hold': 'pdm-status--hold',
@@ -25,8 +28,16 @@ function fmt(dateStr) {
 
 export function ProjectDetailsModal({ project, onClose }) {
   const navigate = useNavigate()
+  const { user } = useAuth()
+  const { acceptProject } = useManagerPortal()
   const backdropRef = useRef(null)
   const closeRef = useRef(null)
+  const [accepting, setAccepting] = useState(false)
+  const [acceptError, setAcceptError] = useState('')
+
+  useEffect(() => {
+    setAcceptError('')
+  }, [project])
 
   useEffect(() => {
     if (!project) return
@@ -139,11 +150,46 @@ export function ProjectDetailsModal({ project, onClose }) {
             </div>
           </div>
 
-          <p className="pdm-sample-note">* All data shown is sample data for demonstration purposes only.</p>
+          {acceptError && (
+            <div className="alert alert-danger py-2 mt-2 mb-0 small" role="alert">{acceptError}</div>
+          )}
         </div>
 
         {/* Footer */}
         <div className="pm-modal__footer">
+          {project.raw?.status === 'AWAITING_MANAGER_ACCEPTANCE'
+            && !project.raw?.manager_accepted_at
+            && (['ADMIN', 'SUPER_ADMIN'].includes(user?.role) || project.raw?.manager_id === user?.id) && (
+            <button
+              type="button"
+              className="btn btn-success btn-sm"
+              disabled={accepting}
+              onClick={async () => {
+                setAccepting(true)
+                setAcceptError('')
+                try {
+                  await acceptProject(project.id)
+                  onClose()
+                } catch (err) {
+                  setAcceptError(err?.response?.data?.message || err?.message || 'Could not accept project.')
+                } finally {
+                  setAccepting(false)
+                }
+              }}
+            >
+              {accepting ? 'Accepting…' : 'Accept Project'}
+            </button>
+          )}
+          <button
+            type="button"
+            className="pm-btn pm-btn--save"
+            onClick={() => {
+              onClose()
+              navigate(`/app/manager/projects/${project.id}`, { state: { project } })
+            }}
+          >
+            Open Workspace
+          </button>
           <button
             type="button"
             className="pm-btn pm-btn--save"

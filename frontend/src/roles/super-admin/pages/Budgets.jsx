@@ -381,145 +381,171 @@ export default function Budgets() {
           ) : (
             <div className="card-body">
               <div className="row g-3 mb-4">
-                <div className="col-6 col-lg-3"><p className="text-secondary small mb-1">Total</p><p className="h6 mb-0">{formatMoney(detail.total_amount, detail.currency)}</p></div>
-                <div className="col-6 col-lg-3"><p className="text-secondary small mb-1">Allocated</p><p className="h6 mb-0">{formatMoney(allocatedTotal, detail.currency)}</p></div>
-                <div className="col-6 col-lg-3"><p className="text-secondary small mb-1">Unallocated</p><p className={`h6 mb-0 ${remaining < 0 ? 'text-danger' : ''}`}>{formatMoney(remaining, detail.currency)}</p></div>
-                <div className="col-6 col-lg-3"><p className="text-secondary small mb-1">Approved on</p><p className="h6 mb-0">{formatDate(detail.approved_at)}</p></div>
+                <div className="col-6 col-lg-3">
+                  <div className="p-3 rounded border bg-light h-100">
+                    <p className="text-secondary small mb-1">Total</p>
+                    <p className="h5 mb-0 fw-bold">{formatMoney(detail.total_amount, detail.currency)}</p>
+                  </div>
+                </div>
+                <div className="col-6 col-lg-3">
+                  <div className="p-3 rounded border bg-light h-100">
+                    <p className="text-secondary small mb-1">Allocated</p>
+                    <p className="h5 mb-0 fw-bold">{formatMoney(allocatedTotal, detail.currency)}</p>
+                  </div>
+                </div>
+                <div className="col-6 col-lg-3">
+                  <div className="p-3 rounded border bg-light h-100">
+                    <p className="text-secondary small mb-1">Unallocated</p>
+                    <p className={`h5 mb-0 fw-bold ${remaining < 0 ? 'text-danger' : ''}`}>{formatMoney(remaining, detail.currency)}</p>
+                  </div>
+                </div>
+                <div className="col-6 col-lg-3">
+                  <div className="p-3 rounded border bg-light h-100">
+                    <p className="text-secondary small mb-1">Approved on</p>
+                    <p className="h5 mb-0 fw-bold">{formatDate(detail.approved_at)}</p>
+                  </div>
+                </div>
               </div>
-              {detail.description && <p className="text-secondary small">{detail.description}</p>}
+              {detail.description && <p className="text-secondary small mb-4">{detail.description}</p>}
 
-              <div className="row g-4">
-                <div className="col-12 col-xl-6">
-                  <h3 className="h6">Revise annual budget</h3>
-                  <form onSubmit={handleReviseBudget} className="row g-2 align-items-end">
-                    <div className="col-12 col-sm-5">
-                      <label className="form-label" htmlFor="revise-total">New total</label>
-                      <input
-                        id="revise-total"
-                        className="form-control"
-                        type="number"
-                        min="0"
-                        step="0.01"
-                        value={reviseForm.total_amount}
-                        onChange={(event) => setReviseForm({ ...reviseForm, total_amount: event.target.value })}
-                        required
-                      />
-                    </div>
-                    <div className="col-12 col-sm-5">
-                      <label className="form-label" htmlFor="revise-reason">Reason</label>
-                      <input
-                        id="revise-reason"
-                        className="form-control"
-                        value={reviseForm.description}
-                        onChange={(event) => setReviseForm({ ...reviseForm, description: event.target.value })}
-                        required
-                      />
-                    </div>
-                    <div className="col-12 col-sm-2 d-grid">
-                      <button type="submit" className="btn btn-outline-primary" disabled={busy === 'revise-budget'}>Revise</button>
-                    </div>
-                  </form>
-
-                  <h3 className="h6 mt-4">Allocate to Sales</h3>
-                  {!approved ? (
-                    <p className="text-secondary small">Approve this annual budget before creating a Sales allocation.</p>
-                  ) : (
-                    <form onSubmit={handleAllocate} className="row g-2 align-items-end">
+              <div className="row g-3 mb-4">
+                <div className="col-12 col-lg-6">
+                  <div className="p-3 rounded border h-100">
+                    <h3 className="h6 mb-3">Revise annual budget</h3>
+                    <form onSubmit={handleReviseBudget} className="row g-2 align-items-end">
                       <div className="col-12 col-sm-4">
-                        <label className="form-label" htmlFor="allocate-amount">Amount</label>
+                        <label className="form-label" htmlFor="revise-total">New total</label>
                         <input
-                          id="allocate-amount"
+                          id="revise-total"
                           className="form-control"
                           type="number"
                           min="0"
                           step="0.01"
-                          value={allocateForm.allocated_amount}
-                          onChange={(event) => setAllocateForm({ ...allocateForm, allocated_amount: event.target.value })}
+                          value={reviseForm.total_amount}
+                          onChange={(event) => setReviseForm({ ...reviseForm, total_amount: event.target.value })}
                           required
                         />
                       </div>
-                      <div className="col-12 col-sm-6">
-                        <label className="form-label" htmlFor="allocate-description">Description <span className="text-secondary">(optional)</span></label>
+                      <div className="col-12 col-sm-5">
+                        <label className="form-label" htmlFor="revise-reason">Reason</label>
                         <input
-                          id="allocate-description"
+                          id="revise-reason"
                           className="form-control"
-                          value={allocateForm.description}
-                          onChange={(event) => setAllocateForm({ ...allocateForm, description: event.target.value })}
+                          value={reviseForm.description}
+                          onChange={(event) => setReviseForm({ ...reviseForm, description: event.target.value })}
+                          required
                         />
                       </div>
-                      <div className="col-12 col-sm-2 d-grid">
-                        <button type="submit" className="btn btn-primary" disabled={busy === 'allocate'}>
-                          {busy === 'allocate' ? 'Saving…' : 'Allocate'}
-                        </button>
+                      <div className="col-12 col-sm-3 d-grid">
+                        <button type="submit" className="btn btn-outline-primary" disabled={busy === 'revise-budget'}>Revise</button>
                       </div>
-                      <div className="col-12"><p className="text-secondary small mb-0">Panel: SALES · Server rejects allocations above the unallocated annual budget.</p></div>
                     </form>
-                  )}
+                  </div>
                 </div>
 
-                <div className="col-12 col-xl-6">
-                  <h3 className="h6">Sales allocations</h3>
-                  {allocations.length === 0 ? (
-                    <p className="text-secondary">No Sales allocations have been recorded for this budget.</p>
-                  ) : (
-                    <div className="table-responsive">
-                      <table className="table table-sm align-middle mb-0">
-                        <thead className="table-light">
-                          <tr><th>Date</th><th>Amount</th><th>Allocated by</th><th>Revision</th></tr>
-                        </thead>
-                        <tbody>
-                          {allocations.map((allocation) => {
-                            const edit = allocationEdits[allocation.id] || {};
-                            return (
-                              <tr key={allocation.id}>
-                                <td>{formatDate(allocation.allocation_date)}</td>
-                                <td>{formatMoney(allocation.allocated_amount, detail.currency)}</td>
-                                <td>{allocation.allocated_by_name || '—'}</td>
-                                <td>
-                                  <div className="d-flex gap-1 align-items-center flex-wrap">
-                                    <input
-                                      className="form-control form-control-sm"
-                                      style={{ width: 110 }}
-                                      type="number"
-                                      min="0"
-                                      step="0.01"
-                                      aria-label={`New amount for allocation ${allocation.id}`}
-                                      value={edit.allocated_amount ?? ''}
-                                      onChange={(event) => setAllocationEdits((edits) => ({
-                                        ...edits,
-                                        [allocation.id]: { ...(edits[allocation.id] || {}), allocated_amount: event.target.value },
-                                      }))}
-                                    />
-                                    <input
-                                      className="form-control form-control-sm"
-                                      style={{ width: 130 }}
-                                      placeholder="Reason"
-                                      aria-label={`Reason for allocation ${allocation.id}`}
-                                      value={edit.description ?? ''}
-                                      onChange={(event) => setAllocationEdits((edits) => ({
-                                        ...edits,
-                                        [allocation.id]: { ...(edits[allocation.id] || {}), description: event.target.value },
-                                      }))}
-                                    />
-                                    <button
-                                      type="button"
-                                      className="btn btn-sm btn-outline-primary"
-                                      onClick={() => handleReviseAllocation(allocation)}
-                                      disabled={busy === `revise-allocation:${allocation.id}`}
-                                    >
-                                      Revise
-                                    </button>
-                                  </div>
-                                  {allocation.description && <div className="text-secondary small mt-1">{allocation.description}</div>}
-                                </td>
-                              </tr>
-                            );
-                          })}
-                        </tbody>
-                      </table>
-                    </div>
-                  )}
+                <div className="col-12 col-lg-6">
+                  <div className="p-3 rounded border h-100">
+                    <h3 className="h6 mb-3">Allocate to Sales</h3>
+                    {!approved ? (
+                      <p className="text-secondary small mb-0">Approve this annual budget before creating a Sales allocation.</p>
+                    ) : (
+                      <form onSubmit={handleAllocate} className="row g-2 align-items-end">
+                        <div className="col-12 col-sm-4">
+                          <label className="form-label" htmlFor="allocate-amount">Amount</label>
+                          <input
+                            id="allocate-amount"
+                            className="form-control"
+                            type="number"
+                            min="0"
+                            step="0.01"
+                            value={allocateForm.allocated_amount}
+                            onChange={(event) => setAllocateForm({ ...allocateForm, allocated_amount: event.target.value })}
+                            required
+                          />
+                        </div>
+                        <div className="col-12 col-sm-5">
+                          <label className="form-label" htmlFor="allocate-description">Description <span className="text-secondary">(optional)</span></label>
+                          <input
+                            id="allocate-description"
+                            className="form-control"
+                            value={allocateForm.description}
+                            onChange={(event) => setAllocateForm({ ...allocateForm, description: event.target.value })}
+                          />
+                        </div>
+                        <div className="col-12 col-sm-3 d-grid">
+                          <button type="submit" className="btn btn-primary" disabled={busy === 'allocate'}>
+                            {busy === 'allocate' ? 'Saving…' : 'Allocate'}
+                          </button>
+                        </div>
+                        <div className="col-12"><p className="text-secondary small mb-0 mt-1">Panel: SALES · Server rejects allocations above the unallocated annual budget.</p></div>
+                      </form>
+                    )}
+                  </div>
                 </div>
+              </div>
+
+              <div>
+                <h3 className="h6 mb-2">Sales allocations</h3>
+                {allocations.length === 0 ? (
+                  <p className="text-secondary mb-0">No Sales allocations have been recorded for this budget.</p>
+                ) : (
+                  <div className="table-responsive">
+                    <table className="table table-hover align-middle mb-0">
+                      <thead className="table-light">
+                        <tr><th>Date</th><th>Amount</th><th>Allocated by</th><th>Revision</th></tr>
+                      </thead>
+                      <tbody>
+                        {allocations.map((allocation) => {
+                          const edit = allocationEdits[allocation.id] || {};
+                          return (
+                            <tr key={allocation.id}>
+                              <td className="text-nowrap">{formatDate(allocation.allocation_date)}</td>
+                              <td className="text-nowrap fw-semibold">{formatMoney(allocation.allocated_amount, detail.currency)}</td>
+                              <td className="text-nowrap">{allocation.allocated_by_name || '—'}</td>
+                              <td>
+                                <div className="d-flex gap-2 align-items-center flex-wrap">
+                                  <input
+                                    className="form-control form-control-sm"
+                                    style={{ width: 130 }}
+                                    type="number"
+                                    min="0"
+                                    step="0.01"
+                                    aria-label={`New amount for allocation ${allocation.id}`}
+                                    value={edit.allocated_amount ?? ''}
+                                    onChange={(event) => setAllocationEdits((edits) => ({
+                                      ...edits,
+                                      [allocation.id]: { ...(edits[allocation.id] || {}), allocated_amount: event.target.value },
+                                    }))}
+                                  />
+                                  <input
+                                    className="form-control form-control-sm"
+                                    style={{ minWidth: 180, flex: '1 1 180px' }}
+                                    placeholder="Reason"
+                                    aria-label={`Reason for allocation ${allocation.id}`}
+                                    value={edit.description ?? ''}
+                                    onChange={(event) => setAllocationEdits((edits) => ({
+                                      ...edits,
+                                      [allocation.id]: { ...(edits[allocation.id] || {}), description: event.target.value },
+                                    }))}
+                                  />
+                                  <button
+                                    type="button"
+                                    className="btn btn-sm btn-outline-primary text-nowrap"
+                                    onClick={() => handleReviseAllocation(allocation)}
+                                    disabled={busy === `revise-allocation:${allocation.id}`}
+                                  >
+                                    Revise
+                                  </button>
+                                </div>
+                                {allocation.description && <div className="text-secondary small mt-1">{allocation.description}</div>}
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
               </div>
             </div>
           )}

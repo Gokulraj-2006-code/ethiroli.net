@@ -8,6 +8,7 @@ import { createNotification } from './notificationController.js';
 import { assertSalesBudgetAvailable } from '../services/budgetService.js';
 import { generateProjectCode, listManagers, validateManager, logProjectActivity } from '../services/companyProjectService.js';
 import { notifyOversight } from '../services/notificationTargets.js';
+import { toDateKey } from '../services/companyGrowthService.js';
 
 const isAdmin = (user) => ['ADMIN', 'SUPER_ADMIN'].includes(user?.role);
 const num = (value, label, { positive = false } = {}) => {
@@ -17,6 +18,22 @@ const num = (value, label, { positive = false } = {}) => {
   }
   return Math.round(parsed * 100) / 100;
 };
+
+const normalizeDateInput = (value, label, { required = false } = {}) => {
+  if (value === undefined || value === null || String(value).trim() === '') {
+    if (required) throw new ValidationError(`${label} is required.`);
+    return null;
+  }
+  const normalized = toDateKey(value);
+  if (!normalized) throw new ValidationError(`${label} must be a valid YYYY-MM-DD date.`);
+  return normalized;
+};
+
+const serializeOrderDates = (row) => (row ? {
+  ...row,
+  order_date: toDateKey(row.order_date) || null,
+  expected_delivery_date: toDateKey(row.expected_delivery_date) || null,
+} : null);
 
 const audit = (req, action, entityType, entityId, oldValue, newValue) => AuditLog.create({
   user_id: req.user?.id,
@@ -39,7 +56,7 @@ const fetchOrder = async (id, connection = pool) => {
       WHERE o.id = ? LIMIT 1`,
     [id]
   );
-  return rows[0] || null;
+  return serializeOrderDates(rows[0] || null);
 };
 
 const assertOrderOwner = (user, order) => {
@@ -99,7 +116,7 @@ export const listClientOrders = asyncHandler(async (req, res) => {
   }
   sql += ' ORDER BY o.order_date DESC, o.created_at DESC LIMIT 200';
   const [rows] = await pool.execute(sql, values);
-  return success(res, 200, rows);
+  return success(res, 200, rows.map(serializeOrderDates));
 });
 
 export const getClientOrder = asyncHandler(async (req, res) => {
@@ -158,8 +175,9 @@ export const createClientOrder = asyncHandler(async (req, res) => {
       [
         id, orderNumber, clientId, clientName, title, String(req.body.description || '').trim() || null,
         orderValue, String(req.body.currency || 'INR').trim().slice(0, 10),
-        String(req.body.order_date || new Date().toISOString().slice(0, 10)).slice(0, 10),
-        req.body.expected_delivery_date || null, ownerId, String(req.body.notes || '').trim() || null
+        normalizeDateInput(req.body.order_date, 'Order date') || toDateKey(new Date()),
+        normalizeDateInput(req.body.expected_delivery_date, 'Expected delivery date'),
+        ownerId, String(req.body.notes || '').trim() || null
       ]
     );
     for (const item of items) {
@@ -184,7 +202,15 @@ export const updateClientOrder = asyncHandler(async (req, res) => {
   for (const field of allowed) {
     if (Object.prototype.hasOwnProperty.call(req.body, field)) {
       parts.push(`${field} = ?`);
-      values.push(field === 'order_value' ? num(req.body[field], 'Order value') : req.body[field]);
+      if (field === 'order_value') {
+        values.push(num(req.body[field], 'Order value'));
+      } else if (field === 'order_date') {
+        values.push(normalizeDateInput(req.body[field], 'Order date', { required: true }));
+      } else if (field === 'expected_delivery_date') {
+        values.push(normalizeDateInput(req.body[field], 'Expected delivery date'));
+      } else {
+        values.push(req.body[field]);
+      }
     }
   }
   if (!parts.length) throw new ValidationError('No changes supplied.');
@@ -222,7 +248,12 @@ export const convertOrderToProject = asyncHandler(async (req, res) => {
     const projectId = crypto.randomUUID();
     const projectCode = await generateProjectCode(connection);
     const projectValue = Number(order.order_value) || 0;
-    const startDate = String(req.body.start_date || order.order_date).slice(0, 10);
+    const startDate = normalizeDateInput(req.body.start_date, 'Start date')
+      || toDateKey(order.order_date)
+      || toDateKey(new Date());
+    const expectedEndDate = normalizeDateInput(req.body.expected_end_date, 'Expected end date')
+      || toDateKey(order.expected_delivery_date)
+      || null;
     let clientEmail = null;
     let clientPhone = null;
     if (order.client_id) {
@@ -244,7 +275,7 @@ export const convertOrderToProject = asyncHandler(async (req, res) => {
         String(req.body.description || order.description || '').trim() || null,
         manager.id,
         String(req.body.priority || 'MEDIUM').toUpperCase(),
-        req.body.expected_end_date || order.expected_delivery_date || null,
+        expectedEndDate,
         projectCode,
         order.client_id,
         order.client_name,
@@ -254,7 +285,7 @@ export const convertOrderToProject = asyncHandler(async (req, res) => {
         projectValue,
         estimatedCost,
         startDate,
-        req.body.expected_end_date || order.expected_delivery_date || null,
+        expectedEndDate,
         order.sales_owner_id,
         req.user.id
       ]

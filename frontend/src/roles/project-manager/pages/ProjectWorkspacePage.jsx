@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { useAuth } from '../../../common/hooks/useAuth.js';
 import managerPortalApi, { getDisplayTaskStatus } from '../services/managerPortalApi.js';
 import { useManagerPortal } from '../context/useManagerPortal.js';
 import { AssignModuleModal } from '../components/projects/AssignModuleModal.jsx';
@@ -36,14 +37,23 @@ const approvalLabelForModule = (mod) => {
 };
 
 const fmtDate = (val) => (val ? String(val).slice(0, 10) : '—');
+const humaniseStatus = (status) => {
+  const key = String(status || 'PLANNED').toUpperCase();
+  if (key === 'AWAITING_MANAGER_ACCEPTANCE') return 'Awaiting Acceptance';
+  return key.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+};
 
 export function ProjectWorkspacePage() {
   const { projectId } = useParams();
+  const { user } = useAuth();
   const { refreshPortalData } = useManagerPortal();
 
   const [activeTab, setActiveTab] = useState('overview');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [actionBusy, setActionBusy] = useState(false);
+  const [actionNotice, setActionNotice] = useState('');
+  const [actionError, setActionError] = useState('');
   const [project, setProject] = useState(null);
   const [modules, setModules] = useState([]);
   const [features, setFeatures] = useState([]);
@@ -129,6 +139,38 @@ export function ProjectWorkspacePage() {
     setFeatureModal(null);
   };
 
+  const handleAcceptProject = async () => {
+    if (!projectId || actionBusy) return;
+    setActionBusy(true);
+    setActionError('');
+    setActionNotice('');
+    try {
+      await managerPortalApi.acceptCompanyProject(projectId);
+      setActionNotice('Project accepted and now active.');
+      await Promise.all([loadWorkspace(), refreshPortalData(true)]);
+    } catch (err) {
+      setActionError(err?.response?.data?.message || err?.message || 'Could not accept project.');
+    } finally {
+      setActionBusy(false);
+    }
+  };
+
+  const handleSubmitDelivery = async () => {
+    if (!projectId || actionBusy) return;
+    setActionBusy(true);
+    setActionError('');
+    setActionNotice('');
+    try {
+      await managerPortalApi.submitProjectDelivery(projectId);
+      setActionNotice('Project submitted for delivery. Sales and Oversight have been notified.');
+      await Promise.all([loadWorkspace(), refreshPortalData(true)]);
+    } catch (err) {
+      setActionError(err?.response?.data?.message || err?.message || 'Could not submit project delivery.');
+    } finally {
+      setActionBusy(false);
+    }
+  };
+
   if (loading) {
     return (
       <div className="cmp-portal-scope">
@@ -153,6 +195,19 @@ export function ProjectWorkspacePage() {
   }
 
   const clientName = project.client_name || project.client_record_name || '—';
+  const canManageProject = ['ADMIN', 'SUPER_ADMIN'].includes(user?.role)
+    || (project.manager_id && project.manager_id === user?.id);
+  const needsAcceptance = Boolean(
+    canManageProject
+    && project.project_type === 'COMPANY'
+    && !project.manager_accepted_at
+    && (project.status === 'AWAITING_MANAGER_ACCEPTANCE' || project.sales_owner_id)
+  );
+  const canSubmitDelivery = Boolean(
+    canManageProject
+    && project.status === 'READY_FOR_DELIVERY'
+    && !project.delivery_submitted_at
+  );
 
   return (
     <div className="cmp-portal-scope">
@@ -170,6 +225,26 @@ export function ProjectWorkspacePage() {
               <p className="pw-subtitle">{project.description || 'No project description provided.'}</p>
             </div>
             <div className="d-flex gap-2 flex-wrap">
+              {needsAcceptance && (
+                <button
+                  type="button"
+                  className="btn btn-success btn-sm"
+                  disabled={actionBusy}
+                  onClick={handleAcceptProject}
+                >
+                  {actionBusy ? 'Accepting…' : 'Accept Project'}
+                </button>
+              )}
+              {canSubmitDelivery && (
+                <button
+                  type="button"
+                  className="btn btn-success btn-sm"
+                  disabled={actionBusy}
+                  onClick={handleSubmitDelivery}
+                >
+                  {actionBusy ? 'Submitting…' : 'Submit for Delivery'}
+                </button>
+              )}
               <button
                 type="button"
                 className="btn btn-primary btn-sm"
@@ -202,7 +277,7 @@ export function ProjectWorkspacePage() {
             </div>
             <div className="pw-meta-item">
               <span className="pw-meta-label">Status</span>
-              <span className="pw-meta-value">{project.status || 'PLANNED'}</span>
+              <span className="pw-meta-value">{humaniseStatus(project.status)}</span>
             </div>
             <div className="pw-meta-item">
               <span className="pw-meta-label">Overall Progress</span>
@@ -210,6 +285,36 @@ export function ProjectWorkspacePage() {
             </div>
           </div>
         </header>
+
+        {actionNotice && (
+          <div className="alert alert-success alert-dismissible fade show mb-0" role="status">
+            <span>{actionNotice}</span>
+            <button type="button" className="btn-close" aria-label="Dismiss" onClick={() => setActionNotice('')} />
+          </div>
+        )}
+
+        {actionError && (
+          <div className="alert alert-danger alert-dismissible fade show mb-0" role="alert">
+            <span>{actionError}</span>
+            <button type="button" className="btn-close" aria-label="Dismiss" onClick={() => setActionError('')} />
+          </div>
+        )}
+
+        {needsAcceptance && (
+          <div className="alert alert-warning d-flex justify-content-between align-items-center gap-3 flex-wrap mb-0" role="status">
+            <div>
+              <strong>Action required:</strong> This project has been assigned to you and is awaiting your acceptance to become active.
+            </div>
+            <button
+              type="button"
+              className="btn btn-success btn-sm"
+              disabled={actionBusy}
+              onClick={handleAcceptProject}
+            >
+              {actionBusy ? 'Accepting…' : 'Accept Project'}
+            </button>
+          </div>
+        )}
 
         {/* Section Tabs */}
         <div className="pw-tabs" role="tablist" aria-label="Project workspace sections">

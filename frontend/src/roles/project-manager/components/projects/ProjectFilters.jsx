@@ -1,6 +1,6 @@
 import './ProjectFilters.css'
 
-const STATUS_OPTIONS = ['All', 'Planning', 'In Progress', 'On Hold', 'Completed']
+const STATUS_OPTIONS = ['All', 'Awaiting Acceptance', 'Planning', 'In Progress', 'On Hold', 'Completed']
 const PRIORITY_OPTIONS = ['All', 'Low', 'Medium', 'High', 'Critical']
 
 export function ProjectFilters({

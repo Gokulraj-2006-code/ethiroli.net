@@ -35,6 +35,19 @@ export const managerPortalApi = {
     return unwrap(res);
   },
 
+  acceptCompanyProject: async (projectId) => {
+    const res = await axiosInstance.post(`/v1/company-projects/${encodeURIComponent(projectId)}/accept`);
+    return unwrap(res);
+  },
+
+  submitProjectDelivery: async (projectId, note = '') => {
+    const res = await axiosInstance.post(
+      `/v1/company-projects/${encodeURIComponent(projectId)}/delivery/submit`,
+      note ? { note } : {}
+    );
+    return unwrap(res);
+  },
+
   getProjectActivity: async (projectId) => {
     const res = await axiosInstance.get(`/v1/company-projects/${encodeURIComponent(projectId)}/activity`);
     return unwrap(res) || [];

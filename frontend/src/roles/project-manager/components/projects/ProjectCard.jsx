@@ -9,6 +9,7 @@ const PRIORITY_CLASS = {
 }
 
 const STATUS_CLASS = {
+  'Awaiting Acceptance': 'pc-status--hold',
   Planning: 'pc-status--planning',
   'In Progress': 'pc-status--progress',
   'On Hold': 'pc-status--hold',

@@ -4,6 +4,7 @@ import managerPortalApi from '../services/managerPortalApi.js';
 import { SAMPLE_MODULES, createModule, updateModule } from '../services/moduleService.js';
 
 const PROJECT_STATUS_MAP = {
+  AWAITING_MANAGER_ACCEPTANCE: 'Awaiting Acceptance',
   PLANNED: 'Planning',
   ASSIGNED: 'Planning',
   ACTIVE: 'In Progress',
@@ -187,6 +188,12 @@ export function ManagerPortalProvider({ children }) {
     return result;
   };
 
+  const acceptProject = async (projectId) => {
+    const result = await managerPortalApi.acceptCompanyProject(projectId);
+    await refreshPortalData(true);
+    return result;
+  };
+
   const approveTask = async (id, payload) => {
     const result = await managerPortalApi.approveTask(id, payload);
     await refreshPortalData(true);
@@ -219,6 +226,7 @@ export function ManagerPortalProvider({ children }) {
         error,
         refreshPortalData,
         createProject,
+        acceptProject,
         createTask,
         approveTask,
         rejectTask,
