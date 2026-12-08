@@ -1637,11 +1637,109 @@ html body .et-cta-section::after {
 /* ---------------------------------------------------------------------------
    15. Career + projects
    --------------------------------------------------------------------------- */
+/* Career openings: six simple, motion-free cards (3 x 2 on desktop) */
 html body .career-openings-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: clamp(18px, 2vw, 26px);
+    margin-top: 28px;
 }
 
-html body .career-opening-card,
+html body .career-openings-sub {
+    margin: 10px auto 0;
+    max-width: 640px;
+    color: #5f7472;
+}
+
+html body .career-opening-card {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    height: 100%;
+    padding: clamp(22px, 2.2vw, 30px);
+    border-radius: var(--sr-radius);
+    border: 1px solid var(--sr-line);
+    background: #fff;
+    box-shadow: var(--sr-shadow-sm);
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+html body .career-opening-card:hover {
+    border-color: rgba(138, 163, 60, 0.45);
+    box-shadow: var(--sr-shadow);
+}
+
+html body .career-opening-card__top {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 2px;
+}
+
+html body .career-opening-card__top h3 {
+    margin: 0;
+    font-size: clamp(1.1rem, 1.4vw, 1.3rem);
+}
+
+html body .career-opening-card__index {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 34px;
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: rgba(19, 71, 67, 0.08);
+    color: var(--sr-teal);
+    font-family: var(--font-display);
+    font-size: 0.82rem;
+    font-weight: 700;
+}
+
+html body .career-opening-card__block {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+html body .career-opening-card__label {
+    margin: 0;
+    color: var(--sr-clay);
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+html body .career-opening-card__text {
+    margin: 0;
+    color: #40514f;
+    font-size: 0.93rem;
+    line-height: 1.65;
+}
+
+html body .career-opening-card__list {
+    margin: 0;
+    padding-left: 18px;
+    color: #40514f;
+    font-size: 0.93rem;
+    line-height: 1.65;
+}
+
+html body .career-opening-card__list li + li {
+    margin-top: 6px;
+}
+
+html body .career-opening-card__footer {
+    margin-top: auto;
+    padding-top: 6px;
+}
+
+html body .career-opening-card__footer .btn {
+    width: 100%;
+    justify-content: center;
+}
+
 html body .career-apply-step,
 html body .career-apply-shell {
     border-radius: var(--sr-radius);
@@ -1712,6 +1810,10 @@ html body .page-hero-eyebrow {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
+    html body .career-openings-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
     html body .replica-cta-img {
         border-radius: 0 0 var(--sr-radius-lg) var(--sr-radius-lg);
     }
@@ -1746,6 +1848,12 @@ html body .page-hero-eyebrow {
 
     html body .replica-hero-stats {
         grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 700px) {
+    html body .career-openings-grid {
+        grid-template-columns: 1fr;
     }
 }
 
