@@ -1,0 +1,94 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "installCommand": "npm --prefix frontend install",
+  "buildCommand": "npm --prefix frontend run build",
+  "outputDirectory": "frontend/dist",
+  "rewrites": [
+    { "source": "/api/:path*", "destination": "/api/proxy?__path=:path*" },
+    { "source": "/socket.io", "destination": "https://ethiroli.net/socket.io" },
+    { "source": "/socket.io/:path*", "destination": "https://ethiroli.net/socket.io/:path*" },
+
+    { "source": "/activate", "destination": "/employee.html" },
+
+    { "source": "/app/super-admin", "destination": "/super-admin.html" },
+    { "source": "/app/super-admin/:path*", "destination": "/super-admin.html" },
+    { "source": "/auth/super-admin", "destination": "/super-admin.html" },
+    { "source": "/auth/super-admin/:path*", "destination": "/super-admin.html" },
+    { "source": "/app/admin", "destination": "/super-admin.html" },
+    { "source": "/app/admin/:path*", "destination": "/super-admin.html" },
+    { "source": "/auth/admin", "destination": "/super-admin.html" },
+    { "source": "/auth/admin/:path*", "destination": "/super-admin.html" },
+    { "source": "/super-admin", "destination": "/super-admin.html" },
+    { "source": "/super-admin/:path*", "destination": "/super-admin.html" },
+
+    { "source": "/app/hr", "destination": "/hr.html" },
+    { "source": "/app/hr/:path*", "destination": "/hr.html" },
+    { "source": "/auth/hr", "destination": "/hr.html" },
+    { "source": "/auth/hr/:path*", "destination": "/hr.html" },
+    { "source": "/hr", "destination": "/hr.html" },
+    { "source": "/hr/:path*", "destination": "/hr.html" },
+
+    { "source": "/app/employee", "destination": "/employee.html" },
+    { "source": "/app/employee/:path*", "destination": "/employee.html" },
+    { "source": "/auth/employee", "destination": "/employee.html" },
+    { "source": "/auth/employee/:path*", "destination": "/employee.html" },
+    { "source": "/app/intern", "destination": "/employee.html" },
+    { "source": "/app/intern/:path*", "destination": "/employee.html" },
+    { "source": "/auth/intern", "destination": "/employee.html" },
+    { "source": "/auth/intern/:path*", "destination": "/employee.html" },
+    { "source": "/app/student", "destination": "/employee.html" },
+    { "source": "/app/student/:path*", "destination": "/employee.html" },
+    { "source": "/app/tutor", "destination": "/employee.html" },
+    { "source": "/app/tutor/:path*", "destination": "/employee.html" },
+    { "source": "/app/finance", "destination": "/employee.html" },
+    { "source": "/app/finance/:path*", "destination": "/employee.html" },
+    { "source": "/app/sales", "destination": "/sales.html" },
+    { "source": "/app/sales/:path*", "destination": "/sales.html" },
+    { "source": "/auth/sales", "destination": "/sales.html" },
+    { "source": "/auth/sales/:path*", "destination": "/sales.html" },
+    { "source": "/sales", "destination": "/sales.html" },
+    { "source": "/sales/:path*", "destination": "/sales.html" },
+    { "source": "/app/reception", "destination": "/employee.html" },
+    { "source": "/app/reception/:path*", "destination": "/employee.html" },
+    { "source": "/employee", "destination": "/employee.html" },
+    { "source": "/employee/:path*", "destination": "/employee.html" },
+    { "source": "/intern", "destination": "/employee.html" },
+    { "source": "/intern/:path*", "destination": "/employee.html" },
+    { "source": "/dashboard", "destination": "/employee.html" },
+    { "source": "/dashboard/:path*", "destination": "/employee.html" },
+
+    { "source": "/app/manager", "destination": "/pm.html" },
+    { "source": "/app/manager/:path*", "destination": "/pm.html" },
+    { "source": "/auth/manager", "destination": "/pm.html" },
+    { "source": "/auth/manager/:path*", "destination": "/pm.html" },
+    { "source": "/app/pm", "destination": "/pm.html" },
+    { "source": "/app/pm/:path*", "destination": "/pm.html" },
+    { "source": "/auth/pm", "destination": "/pm.html" },
+    { "source": "/auth/pm/:path*", "destination": "/pm.html" },
+    { "source": "/manager", "destination": "/pm.html" },
+    { "source": "/manager/:path*", "destination": "/pm.html" },
+    { "source": "/pm", "destination": "/pm.html" },
+    { "source": "/pm/:path*", "destination": "/pm.html" },
+
+    { "source": "/app", "destination": "/employee.html" },
+    { "source": "/app/:path*", "destination": "/employee.html" },
+    { "source": "/auth", "destination": "/employee.html" },
+    { "source": "/auth/:path*", "destination": "/employee.html" },
+
+    { "source": "/(.*)", "destination": "/index.html" }
+  ],
+  "headers": [
+    {
+      "source": "/(.*).html",
+      "headers": [
+        { "key": "Cache-Control", "value": "no-cache, no-store, must-revalidate" }
+      ]
+    },
+    {
+      "source": "/assets/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
+      ]
+    }
+  ]
+}
