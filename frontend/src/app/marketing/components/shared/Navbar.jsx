@@ -10,12 +10,6 @@ const NAV_ITEMS = [
         to: '/services',
         icon: 'fa-solid fa-layer-group',
         isActive: (path) => path === '/services',
-        hasDropdown: true,
-        children: [
-            { label: 'All Services', to: '/services' },
-            { label: 'Brand Identity & Strategy', to: '/services#disciplines' },
-            { label: 'Performance & Automation', to: '/services#solutions' },
-        ],
     },
     { label: 'Projects', to: '/projects', icon: 'fa-solid fa-diagram-project', isActive: (path) => path.startsWith('/projects') },
     { label: 'Careers', to: '/career', icon: 'fa-solid fa-briefcase', isActive: (path) => path.startsWith('/career') },
@@ -26,16 +20,13 @@ const Navbar = () => {
     const [scrolled, setScrolled] = useState(false);
     const [menuOpenPath, setMenuOpenPath] = useState(null);
     const [servicesOpenPath, setServicesOpenPath] = useState(null);
-    const [contactOpen, setContactOpen] = useState(false);
     const location = useLocation();
     const menuOpen = menuOpenPath === location.pathname;
-    const servicesOpen = servicesOpenPath === location.pathname;
     const setMenuOpen = (next) => setMenuOpenPath((prev) => {
         const current = prev === location.pathname;
         const resolved = typeof next === 'function' ? next(current) : next;
         return resolved ? location.pathname : null;
     });
-    const setServicesOpen = (next) => setServicesOpenPath(next ? location.pathname : null);
 
     useEffect(() => {
         const handleScroll = () => {
@@ -87,36 +78,6 @@ const Navbar = () => {
                 <ul className="nav-links">
                     {NAV_ITEMS.map((item) => {
                         const active = item.isActive(location.pathname);
-                        if (item.hasDropdown) {
-                            return (
-                                <li
-                                    key={item.to}
-                                    className={`nav-item-dropdown ${servicesOpen ? 'is-open' : ''}`}
-                                    onMouseEnter={() => setServicesOpen(true)}
-                                    onMouseLeave={() => setServicesOpen(false)}
-                                >
-                                    <div className="nav-dropdown-trigger-wrap">
-                                        <Link
-                                            to={item.to}
-                                            className={active ? 'active' : ''}
-                                            aria-current={active ? 'page' : undefined}
-                                        >
-                                            <span>{item.label}</span>
-                                            <i className="fa-solid fa-chevron-down nav-dropdown-arrow" aria-hidden="true"></i>
-                                        </Link>
-                                    </div>
-                                    <ul className="nav-dropdown-menu" aria-label="Services submenu">
-                                        {item.children.map((child) => (
-                                            <li key={child.to}>
-                                                <Link to={child.to} onClick={() => setServicesOpen(false)}>
-                                                    {child.label}
-                                                </Link>
-                                            </li>
-                                        ))}
-                                    </ul>
-                                </li>
-                            );
-                        }
                         return (
                             <li key={item.to}>
                                 <Link
@@ -228,7 +189,7 @@ const Navbar = () => {
 
             <ContactModal open={contactOpen} onClose={() => setContactOpen(false)} />
         </nav>
-        
+
     );
 };
 
