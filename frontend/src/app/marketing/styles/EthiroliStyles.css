@@ -1891,6 +1891,11 @@ button {
     display: block;
 }
 
+.replica-project-img--contain {
+    object-fit: contain;
+    background-color: #fdf6ee;
+}
+
 .replica-project-info {
     padding: 18px 20px;
 }

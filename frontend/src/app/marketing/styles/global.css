@@ -2730,15 +2730,39 @@ body:has(input:focus, textarea:focus, select:focus) .scroll-to-top {
 /* Responsive */
 @media (max-width: 600px) {
     .scroll-to-top {
-        width: 45px;
-        height: 45px;
-        font-size: 16px;
+        width: 40px;
+        height: 40px;
+        font-size: 14px;
+        bottom: 68px;
+        right: 18px;
     }
 
     .whatsapp-floating-btn {
-        width: 55px;
-        height: 55px;
-        font-size: 26px;
+        width: 44px;
+        height: 44px;
+        font-size: 20px;
+        bottom: 16px;
+        right: 16px;
+        box-shadow: 0 4px 12px rgba(37, 211, 102, 0.35);
+    }
+
+    .whatsapp-floating-btn .tooltip {
+        display: none;
+    }
+}
+
+@media (max-width: 400px) {
+    .scroll-to-top {
+        bottom: 64px;
+        right: 16px;
+    }
+
+    .whatsapp-floating-btn {
+        width: 42px;
+        height: 42px;
+        font-size: 19px;
+        bottom: 14px;
+        right: 14px;
     }
 }
 
@@ -2939,21 +2963,81 @@ body:has(input:focus, textarea:focus, select:focus) .scroll-to-top {
 }
 @media (max-width: 768px) {
 
+  .et-footer-dark {
+    padding: 36px 0 116px;
+  }
+
   .et-footer-container {
     grid-template-columns: 1fr;
     text-align: left;
     align-items: start;
+    gap: 28px;
+    padding: 0 20px;
+  }
+
+  .et-footer-logo {
+    margin-bottom: 12px;
+  }
+
+  .et-footer-logo img {
+    width: 116px;
+    height: auto;
+    display: block;
+  }
+
+  .et-footer-about p {
+    margin: 0;
+  }
+
+  .et-footer-social {
+    margin-top: 16px;
+    justify-content: flex-start;
+    gap: 16px;
+  }
+
+  .et-footer-title {
+    font-size: 18px;
+    margin-bottom: 10px;
+    text-align: left;
   }
 
   .et-footer-links li {
     justify-content: space-between;
+    padding: 11px 0;
     gap: 10px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .et-footer-links li:last-child {
+    border-bottom: none;
+  }
+
+  .et-footer-contact {
+    gap: 8px;
+  }
+
+  .et-footer-contact p {
+    margin: 0 0 4px;
   }
 
   .et-footer-bottom {
+    margin-top: 28px;
+    padding: 20px 20px 0;
     flex-direction: column;
+    align-items: flex-start;
     gap: 15px;
     text-align: left;
+  }
+
+  .et-footer-bottom p {
+    margin: 0;
+  }
+
+  .et-footer-bottom-links {
+    justify-content: flex-start !important;
+    flex-wrap: wrap;
+    gap: 12px 18px !important;
+    margin-top: 4px !important;
   }
 
   .event-gallery-grid {
@@ -7379,6 +7463,11 @@ details[open] summary:after {
     object-fit: cover;
     background-color: #f3f4f6;
     display: block;
+}
+
+.replica-project-img--contain {
+    object-fit: contain;
+    background-color: #fdf6ee;
 }
 
 .replica-project-info {

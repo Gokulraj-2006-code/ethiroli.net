@@ -16,7 +16,8 @@ const projects = [
     {
         title: "VetriTech",
         category: "Video Production",
-        image: "/assets/images/services/project_vetritech.jpg"
+        image: "/assets/images/services/project_vetritech_video.png",
+        contain: true
     },
     {
         title: "Maruthi Constructions",
@@ -94,7 +95,7 @@ const ProjectsPreview = () => {
                             <img 
                                 src={proj.image} 
                                 alt={proj.title} 
-                                className="replica-project-img" 
+                                className={`replica-project-img${proj.contain ? ' replica-project-img--contain' : ''}`}
                                 loading="lazy"
                             />
                             <div className="replica-project-info">

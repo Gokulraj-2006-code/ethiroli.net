@@ -291,6 +291,11 @@ html body .replica-project-img {
     height: clamp(150px, 16vw, 300px);
 }
 
+html body .replica-project-img--contain {
+    object-fit: contain;
+    background-color: #fdf6ee;
+}
+
 html body .replica-test-track .replica-test-card {
     width: clamp(280px, 30vw, 460px);
 }
@@ -500,7 +505,14 @@ html body .sitemap-links a {
     }
 
     html body .et-footer-container {
-        gap: clamp(20px, 4vw, 40px);
+        gap: 28px;
+        text-align: left;
+        align-items: stretch;
+    }
+
+    html body .et-footer-title {
+        font-size: 18px;
+        text-align: left;
     }
 
     html body .contact-premium,
