@@ -29,6 +29,13 @@ const Hero = () => {
             </video>
             <div className="replica-hero-video-overlay"></div>
 
+            {/* Ambient gradient orbs */}
+            <div className="replica-hero-orbs" aria-hidden="true">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+
             {/* Foreground Blueprint Grid */}
             <div className="replica-container replica-hero-grid">
                 {/* Left Column: Value proposition, headline, CTAs, stats */}
@@ -123,6 +130,32 @@ const Hero = () => {
                         >
                             Good Brands Create Brighter Tomorrow
                         </motion.div>
+                    </motion.div>
+
+                    <motion.div
+                        className="replica-hero-float replica-hero-float--rating"
+                        initial={{ opacity: 0, y: 16 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.6, delay: 0.7 }}
+                    >
+                        <span className="replica-hero-float-icon" aria-hidden="true">★</span>
+                        <span>
+                            <strong>4.9 / 5 Client Rating</strong>
+                            <small>Trusted by 50+ brands</small>
+                        </span>
+                    </motion.div>
+
+                    <motion.div
+                        className="replica-hero-float replica-hero-float--growth"
+                        initial={{ opacity: 0, y: -16 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.6, delay: 0.85 }}
+                    >
+                        <span className="replica-hero-float-icon" aria-hidden="true">↑</span>
+                        <span>
+                            <strong>+180% Average Growth</strong>
+                            <small>Across managed campaigns</small>
+                        </span>
                     </motion.div>
                 </motion.div>
             </div>
