@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import SEO from '../shared/SEO';
+import '../../styles/career-apply.css';
 
 const initialForm = {
     fullName: '',
