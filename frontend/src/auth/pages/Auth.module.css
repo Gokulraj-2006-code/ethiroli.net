@@ -1,4 +1,4 @@
-﻿.authContainer {
+.authContainer {
   min-height: 100vh;
   display: flex;
   align-items: center;
@@ -1021,6 +1021,15 @@ authCard::after {
   background: rgba(255, 255, 255, 0.09) !important;
   border-color: var(--base-gold, #E8D657) !important;
   box-shadow: 0 0 0 3px rgba(232, 214, 87, 0.2) !important;
+}
+
+.authCard--polished input:-webkit-autofill,
+.authCard--polished input:-webkit-autofill:hover,
+.authCard--polished input:-webkit-autofill:focus {
+  -webkit-text-fill-color: #f1f5f9 !important;
+  -webkit-box-shadow: 0 0 0 1000px #25342d inset !important;
+  caret-color: #f1f5f9;
+  transition: background-color 5000s ease-in-out 0s;
 }
 
 /* The reveal button shares the row with the leading icon, so the field needs

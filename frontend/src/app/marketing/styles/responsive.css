@@ -13,8 +13,8 @@
     --site-gap: clamp(16px, 2vw, 44px);
     --site-card-pad: clamp(20px, 2.4vw, 52px);
     --site-section-y: clamp(40px, 5vw, 110px);
-    --site-nav-h: clamp(64px, 7.2vw, 96px);
-    --site-logo-h: clamp(40px, 5.6vw, 76px);
+    --site-nav-h: 105px;
+    --site-logo-h: clamp(40px, 3.8vw, 52px);
     --site-footer-logo: clamp(88px, 10vw, 180px);
     --site-hero-title: clamp(2rem, 4.8vw, 5.25rem);
     --site-section-title: clamp(1.75rem, 2.8vw, 3.5rem);
@@ -75,42 +75,54 @@ html body .replica-container {
 }
 
 /* ------------------------------------------------------------
-   Header, logo and navigation
+   Header, logo and navigation — floating pill bar
    ------------------------------------------------------------ */
 html body .main-nav {
+    top: 18px;
+    left: 0;
+    right: 0;
+    margin-inline: auto;
+    width: min(93vw, 1500px);
     height: var(--site-nav-h);
     min-height: var(--site-nav-h);
+    border-radius: 55px;
+    padding: 0 22px 0 32px;
 }
 
 html body .nav-container {
-    width: min(94vw, var(--site-max));
+    width: 100%;
     max-width: none;
-    gap: var(--site-gutter);
+    height: 100%;
+    gap: clamp(10px, 1.3vw, 22px);
 }
 
 html body .nav-container .logo img {
     height: var(--site-logo-h);
     width: auto;
-    max-width: min(30vw, 220px);
+    max-width: min(26vw, 180px);
     object-fit: contain;
 }
 
 html body .nav-links {
-    gap: clamp(14px, 1.6vw, 42px);
+    flex: 1 1 auto;
+    justify-content: center;
+    gap: clamp(8px, 1.4vw, 30px);
+    padding-inline: clamp(4px, 1vw, 20px);
 }
 
 html body .nav-links a {
-    font-size: var(--site-small);
+    font-size: clamp(0.86rem, 0.4vw + 0.72rem, 0.96rem);
+    padding: clamp(8px, 0.7vw, 11px) clamp(12px, 1.25vw, 22px);
     white-space: nowrap;
 }
 
-html body .nav-actions .btn {
-    font-size: var(--site-small);
-    padding: clamp(8px, 0.8vw, 14px) clamp(14px, 1.4vw, 28px);
+html body .nav-actions .nav-cta-pill {
+    font-size: clamp(0.76rem, 0.3vw + 0.68rem, 0.88rem);
+    padding: clamp(12px, 1vw, 16px) clamp(20px, 1.8vw, 32px);
 }
 
 html body .mobile-menu-brand img {
-    height: clamp(38px, 5vw, 60px);
+    height: clamp(36px, 4.5vw, 52px);
     width: auto;
 }
 
@@ -135,12 +147,33 @@ html body .replica-strong-cta-section {
 }
 
 html body .replica-hero-section {
-    padding-top: calc(var(--site-nav-h) + var(--site-gutter));
+    padding-top: 0;
+    padding-bottom: 0;
+    padding-left: 0;
+    padding-right: 0;
+}
+
+html body .replica-hero-card {
+    width: 100%;
+    min-height: 100vh;
+    min-height: 100dvh;
+    border-radius: 0;
+    padding: calc(var(--site-nav-h) + 38px) clamp(20px, 4vw, 64px) clamp(32px, 3.5vw, 52px);
 }
 
 html body .replica-hero-grid {
-    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    width: min(93vw, 1500px);
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
     gap: var(--site-gap);
+}
+
+html body .replica-hero-title {
+    font-size: clamp(2rem, 3.6vw, 3.4rem);
+}
+
+html body .replica-hero-ctas {
+    gap: clamp(10px, 1.2vw, 20px);
+    margin-bottom: clamp(22px, 2.5vw, 36px);
 }
 
 html body .replica-hero-eyebrow,
@@ -148,18 +181,9 @@ html body .replica-cta-eyebrow {
     font-size: var(--site-small);
 }
 
-html body .replica-hero-title {
-    font-size: var(--site-hero-title);
-}
-
 html body .replica-hero-desc {
     font-size: var(--site-body-lg);
     max-width: min(100%, 44rem);
-}
-
-html body .replica-hero-ctas {
-    gap: clamp(10px, 1.2vw, 20px);
-    margin-bottom: clamp(28px, 3.5vw, 60px);
 }
 
 html body .replica-btn-gold,
@@ -182,7 +206,7 @@ html body .replica-stat-lbl {
 }
 
 html body .replica-laptop-img {
-    height: clamp(220px, 26vw, 560px);
+    height: clamp(240px, 27vw, 440px);
 }
 
 html body .replica-hero-ambient-text {
@@ -384,7 +408,35 @@ html body .sitemap-links a {
 /* ------------------------------------------------------------
    Tablet and phone adjustments
    ------------------------------------------------------------ */
+@media (max-width: 1180px) {
+    html body .main-nav {
+        padding: 0 18px 0 22px;
+    }
+
+    html body .nav-brand-text small {
+        display: none;
+    }
+
+    html body .nav-links {
+        gap: 6px;
+        padding-inline: 4px;
+    }
+
+    html body .nav-links a {
+        padding: 9px 12px;
+        font-size: 0.88rem;
+    }
+
+    html body .nav-actions .nav-cta-pill {
+        padding: 13px 20px;
+    }
+}
+
 @media (max-width: 1024px) {
+    :root {
+        --site-nav-h: 82px;
+    }
+
     html body .replica-hero-grid,
     html body .replica-cta-banner,
     html body .et-srv-hero-grid,
@@ -402,7 +454,51 @@ html body .sitemap-links a {
     }
 }
 
+@media (max-width: 992px) {
+    html body .main-nav {
+        top: 14px;
+        width: min(94vw, 1500px);
+        height: 74px;
+        min-height: 74px;
+        padding: 0 18px 0 22px;
+        border-radius: 999px;
+    }
+
+    html body .nav-brand-text small {
+        display: block;
+    }
+
+    html body .replica-hero-section {
+        padding-top: 0;
+    }
+
+    html body .replica-hero-card {
+        padding-top: calc(74px + 34px);
+    }
+}
+
 @media (max-width: 768px) {
+    html body .main-nav {
+        top: 12px;
+        width: calc(100% - 24px);
+        height: 68px;
+        min-height: 68px;
+        padding: 0 14px 0 18px;
+    }
+
+    html body .replica-hero-section {
+        padding-top: 0;
+        padding-bottom: 0;
+    }
+
+    html body .replica-hero-card {
+        width: 100%;
+        min-height: 100vh;
+        min-height: 100dvh;
+        border-radius: 0;
+        padding: calc(68px + 28px) 18px 36px;
+    }
+
     html body .et-footer-container {
         gap: clamp(20px, 4vw, 40px);
     }
@@ -468,14 +564,26 @@ html body .sitemap-links a {
 }
 
 @media (max-width: 400px) {
+    html body .main-nav {
+        padding: 0 12px 0 14px;
+    }
+
     html body .nav-container {
-        width: calc(100% - 24px);
+        width: 100%;
         gap: 8px;
     }
 
     html body .nav-container .logo img {
-        height: 38px;
+        height: 36px;
         max-width: 38vw;
+    }
+
+    html body .nav-brand-text strong {
+        font-size: 0.92rem;
+    }
+
+    html body .nav-brand-text small {
+        font-size: 0.54rem;
     }
 
     html body .hamburger {
