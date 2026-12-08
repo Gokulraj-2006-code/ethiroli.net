@@ -173,3 +173,132 @@
         transform: none;
     }
 }
+
+/* ============================================================
+   FIT-ALL LAYOUT — compact spacing so the whole form sits inside
+   the popup box with no internal scrolling at standard heights.
+   Scoped to the modal only; the inline contact page form is unchanged.
+   ============================================================ */
+.contact-modal {
+    max-height: min(94vh, 920px);
+}
+
+.contact-modal-scroll {
+    padding: clamp(20px, 3vw, 30px) clamp(20px, 4vw, 42px);
+}
+
+.contact-modal-head {
+    margin-bottom: 14px;
+}
+
+.contact-modal .contact-badge {
+    margin-bottom: 10px;
+}
+
+.contact-modal-head h2 {
+    font-size: clamp(1.4rem, 2.4vw, 1.9rem);
+    margin-bottom: 6px;
+}
+
+.contact-modal .contact-note {
+    font-size: 0.92rem;
+    line-height: 1.45;
+}
+
+.contact-modal .contact-form-grid {
+    gap: 10px;
+}
+
+html body .contact-modal .contact-form-grid input,
+html body .contact-modal .contact-form-grid select {
+    min-height: 44px;
+    padding: 10px 12px;
+}
+
+html body .contact-modal .contact-form-grid textarea {
+    height: 88px;
+    min-height: 88px;
+    padding: 10px 12px;
+}
+
+.contact-modal .contact-privacy {
+    font-size: 0.72rem;
+    line-height: 1.4;
+}
+
+.contact-modal-foot {
+    margin-top: 14px;
+    padding-top: 12px;
+}
+
+@media (max-width: 700px) {
+    .contact-modal {
+        max-height: 96dvh;
+    }
+
+    .contact-modal-scroll {
+        padding: 14px 16px 12px;
+    }
+
+    .contact-modal-head {
+        margin-bottom: 12px;
+    }
+
+    .contact-modal .contact-badge {
+        padding: 6px 12px;
+        margin-bottom: 8px;
+        font-size: 0.68rem;
+    }
+
+    .contact-modal-head h2 {
+        font-size: 1.28rem;
+    }
+
+    .contact-modal .contact-note {
+        font-size: 0.88rem;
+        line-height: 1.35;
+    }
+
+    .contact-modal .contact-form-grid {
+        gap: 7px;
+    }
+
+    html body .contact-modal .contact-form-grid input,
+    html body .contact-modal .contact-form-grid select {
+        min-height: 40px;
+    }
+
+    html body .contact-modal .contact-form-grid textarea {
+        height: 56px;
+        min-height: 56px;
+    }
+
+    .contact-modal .contact-form-actions {
+        gap: 8px;
+    }
+
+    /* Privacy reassurance line stays on larger screens; hidden here so
+       the whole form fits the box without scrolling on small phones. */
+    .contact-modal .contact-privacy {
+        display: none;
+    }
+
+    .contact-modal .contact-submit-btn {
+        padding-top: 10px;
+        padding-bottom: 10px;
+    }
+
+    .contact-modal-foot {
+        margin-top: 10px;
+        padding-top: 10px;
+        font-size: 0.8rem;
+    }
+}
+
+/* Very short viewports: drop the intro note so the form still fits
+   the box without scrolling (heading + form remain). */
+@media (max-height: 700px) {
+    .contact-modal .contact-note {
+        display: none;
+    }
+}

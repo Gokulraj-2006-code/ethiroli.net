@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import '../../styles/contact-form.css';
 import '../../styles/contact-modal.css';
 import '../../styles/career-apply.css';
@@ -16,6 +17,10 @@ const initialForm = {
 const ApplyModal = ({ open, role, onClose }) => {
     const [formData, setFormData] = useState({ ...initialForm, role: role || '' });
     const [submitState, setSubmitState] = useState({ loading: false, error: '', success: '' });
+    const dialogRef = useRef(null);
+    const onCloseRef = useRef(onClose);
+
+    onCloseRef.current = onClose;
 
     useEffect(() => {
         if (open) {
@@ -23,6 +28,32 @@ const ApplyModal = ({ open, role, onClose }) => {
             setSubmitState({ loading: false, error: '', success: '' });
         }
     }, [open, role]);
+
+    // Lock page scroll, close on Escape, and focus the first field while open.
+    useEffect(() => {
+        if (!open) return undefined;
+
+        const previousOverflow = document.body.style.overflow;
+        document.body.style.overflow = 'hidden';
+
+        const focusTimer = window.setTimeout(() => {
+            dialogRef.current?.querySelector('input, textarea, select')?.focus({ preventScroll: true });
+        }, 80);
+
+        const handleKeyDown = (event) => {
+            if (event.key === 'Escape') {
+                event.preventDefault();
+                onCloseRef.current?.();
+            }
+        };
+        document.addEventListener('keydown', handleKeyDown);
+
+        return () => {
+            window.clearTimeout(focusTimer);
+            document.removeEventListener('keydown', handleKeyDown);
+            document.body.style.overflow = previousOverflow;
+        };
+    }, [open]);
 
     const handleChange = (event) => {
         const { name, value } = event.target;
@@ -64,9 +95,11 @@ const ApplyModal = ({ open, role, onClose }) => {
 
     if (!open) return null;
 
-    return (
-        <div className="contact-modal-backdrop" role="dialog" aria-modal="true" onClick={onClose}>
-            <div className="contact-modal" onClick={(e) => e.stopPropagation()}>
+    if (typeof document === 'undefined') return null;
+
+    return createPortal(
+        <div className="contact-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="apply-modal-title" onClick={onClose}>
+            <div className="contact-modal" ref={dialogRef} onClick={(e) => e.stopPropagation()}>
                 <button type="button" className="contact-modal-close" onClick={onClose} aria-label="Close apply form">&times;</button>
                 <div className="contact-modal-scroll">
                     {submitState.success ? (
@@ -87,17 +120,23 @@ const ApplyModal = ({ open, role, onClose }) => {
                     ) : (
                         <>
                             <div className="contact-modal-head">
-                                <h2>Apply To Ethiroli</h2>
+                                <p className="contact-badge">
+                                    <span className="star-rotate" aria-hidden="true">&#9733;</span>
+                                    Join Ethiroli
+                                </p>
+                                <h2 id="apply-modal-title">Apply To Ethiroli</h2>
                                 <p className="contact-note">Fill the details in order and submit. We review every application carefully.</p>
                             </div>
 
-                            <div className={`career-apply-status career-apply-status--${submitState.loading ? 'loading' : submitState.error ? 'error' : 'idle'}`} role="status" aria-live="polite" style={{ marginBottom: 16 }}>
-                                <span className="career-apply-status__dot" aria-hidden="true"></span>
-                                <div>
-                                    <p className="career-apply-status__title">{submitState.loading ? 'Sending' : submitState.error ? 'Action needed' : 'Quick response'}</p>
-                                    <p className="career-apply-status__text">{submitState.loading ? 'Submitting your application...' : submitState.error ? submitState.error : 'You will see the submission response here.'}</p>
+                            {(submitState.loading || submitState.error) ? (
+                                <div className={`career-apply-status career-apply-status--${submitState.loading ? 'loading' : 'error'}`} role="status" aria-live="polite" style={{ marginBottom: 16 }}>
+                                    <span className="career-apply-status__dot" aria-hidden="true"></span>
+                                    <div>
+                                        <p className="career-apply-status__title">{submitState.loading ? 'Sending' : 'Action needed'}</p>
+                                        <p className="career-apply-status__text">{submitState.loading ? 'Submitting your application...' : submitState.error}</p>
+                                    </div>
                                 </div>
-                            </div>
+                            ) : null}
 
                             <form className="career-modal-form" onSubmit={handleSubmit}>
                                 <div className="career-modal-section">
@@ -164,7 +203,8 @@ const ApplyModal = ({ open, role, onClose }) => {
                     )}
                 </div>
             </div>
-        </div>
+        </div>,
+        document.body
     );
 };
 

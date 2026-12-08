@@ -1,10 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
+import ContactModal from '../contact/ContactModal';
 
 const Navbar = () => {
     const [scrolled, setScrolled] = useState(false);
     const [hidden, setHidden] = useState(false);
     const [menuOpen, setMenuOpen] = useState(false);
+    const [contactOpen, setContactOpen] = useState(false);
     const [lastScrollY, setLastScrollY] = useState(0);
     const location = useLocation();
 
@@ -96,7 +98,7 @@ const Navbar = () => {
                 </ul>
                 {location.pathname !== '/contact_us' && (
                     <div className="nav-actions">
-                        <Link to="/contact_us" className="btn">Get in Touch</Link>
+                        <button type="button" className="btn" onClick={() => setContactOpen(true)}>Get in Touch</button>
                     </div>
                 )}
             </div>
@@ -149,9 +151,13 @@ const Navbar = () => {
 
                 <div className="mobile-menu-foot">
                     {location.pathname !== '/contact_us' && (
-                        <Link to="/contact_us" className="mobile-menu-cta" onClick={() => setMenuOpen(false)}>
+                        <button
+                            type="button"
+                            className="mobile-menu-cta"
+                            onClick={() => { setMenuOpen(false); setContactOpen(true); }}
+                        >
                             Get in Touch
-                        </Link>
+                        </button>
                     )}
                     <a className="mobile-menu-contact" href="tel:+916380049042">
                         <i className="fa-solid fa-phone" aria-hidden="true"></i>
@@ -174,6 +180,8 @@ const Navbar = () => {
                     </div>
                 </div>
             </div>
+
+            <ContactModal open={contactOpen} onClose={() => setContactOpen(false)} />
         </nav>
         
     );

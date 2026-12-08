@@ -1,5 +1,6 @@
-﻿import React from 'react';
+﻿import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
+import ApplyModal from './ApplyModal';
 
 const openings = [
   {
@@ -83,11 +84,20 @@ const openings = [
 ];
 
 const CareerContent = () => {
+  const [applyOpen, setApplyOpen] = useState(false);
+  const [applyRole, setApplyRole] = useState('');
+
+  const openApply = (role) => {
+    setApplyRole(role || '');
+    setApplyOpen(true);
+  };
+
   return (
     <>
       <section className="ab-section" id="openings">
         <div className="ab-container">
           <div className="ab-title-center">
+            <span className="subtitle"><span className="star-rotate" aria-hidden="true">&#9733;</span> Careers at Ethiroli</span>
             <h2>Current Openings</h2>
             <p className="career-openings-sub">6 roles available. Choose a role and apply in a few minutes.</p>
           </div>
@@ -125,9 +135,9 @@ const CareerContent = () => {
                 </div>
 
                 <div className="career-opening-card__footer">
-                  <Link className="btn" to={`/career/apply?role=${encodeURIComponent(job.role)}`}>
+                  <button type="button" className="btn" onClick={() => openApply(job.role)}>
                     Apply Now
-                  </Link>
+                  </button>
                 </div>
               </article>
             ))}
@@ -140,11 +150,13 @@ const CareerContent = () => {
           <h2>Ready To Apply?</h2>
           <p>Send your details and portfolio. We welcome learners with passion and commitment.</p>
           <div className="ab-cta-actions">
-            <Link className="btn" to="/career/apply">Apply Now</Link>
+            <button type="button" className="btn" onClick={() => openApply('')}>Apply Now</button>
             <Link className="ab-ghost-light" to="/contact_us">Contact Recruitment Team</Link>
           </div>
         </div>
       </section>
+
+      <ApplyModal open={applyOpen} role={applyRole} onClose={() => setApplyOpen(false)} />
     </>
   );
 };

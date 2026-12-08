@@ -215,3 +215,130 @@
     .career-apply-shell { padding: 1rem; }
     .career-apply-step { padding: 14px; }
 }
+
+/* ---- Apply popup (modal): structured, professional arrangement ---- */
+.career-modal-form {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.career-modal-section {
+    border: 1px solid rgba(9, 32, 30, 0.1);
+    border-radius: 16px;
+    padding: 18px;
+    background: #ffffff;
+    box-shadow: 0 4px 14px rgba(9, 32, 30, 0.05);
+}
+
+.career-modal-section__title {
+    margin: 0 0 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--font-display, 'Sora', sans-serif);
+    font-size: 0.98rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: #134743;
+}
+
+.career-modal-section__title span {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: #134743;
+    color: #f3d65f;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.78rem;
+    font-weight: 700;
+    flex: 0 0 26px;
+}
+
+.career-modal-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+    align-items: start;
+}
+
+.career-modal-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-weight: 600;
+    color: #134743;
+    font-size: 0.88rem;
+}
+
+.career-modal-field input,
+.career-modal-field select,
+.career-modal-field textarea {
+    width: 100%;
+    min-height: 48px;
+    box-sizing: border-box;
+    border: 1px solid rgba(9, 32, 30, 0.16);
+    border-radius: 12px;
+    padding: 12px 14px;
+    font-family: inherit;
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: #1b2a2a;
+    background: #ffffff;
+    line-height: 1.4;
+}
+
+.career-modal-field select {
+    appearance: none;
+    -webkit-appearance: none;
+    padding-right: 42px;
+    background-image:
+        linear-gradient(45deg, transparent 50%, #2f5f5a 50%),
+        linear-gradient(135deg, #2f5f5a 50%, transparent 50%);
+    background-position:
+        calc(100% - 18px) calc(50% - 2px),
+        calc(100% - 12px) calc(50% - 2px);
+    background-size: 6px 6px, 6px 6px;
+    background-repeat: no-repeat;
+    cursor: pointer;
+}
+
+.career-modal-field textarea {
+    min-height: 110px;
+    height: auto;
+    resize: vertical;
+}
+
+.career-modal-field input:focus,
+.career-modal-field select:focus,
+.career-modal-field textarea:focus {
+    outline: none;
+    border-color: #8aa33c;
+    box-shadow: 0 0 0 4px rgba(138, 163, 60, 0.14);
+}
+
+.career-modal-field--full {
+    grid-column: 1 / -1;
+}
+
+.career-modal-form .contact-form-actions {
+    display: block;
+    margin-top: 2px;
+}
+
+.career-modal-form .contact-submit-btn {
+    width: 100%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 52px;
+    font-size: 1rem;
+}
+
+@media (max-width: 640px) {
+    .career-modal-section {
+        padding: 14px;
+    }
+}
