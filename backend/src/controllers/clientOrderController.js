@@ -159,8 +159,9 @@ export const createClientOrder = asyncHandler(async (req, res) => {
   if (!clientName) throw new ValidationError('Choose a client or enter a client name.');
 
   const id = crypto.randomUUID();
+  let orderNumber = null;
   await withTransaction(async (connection) => {
-    const orderNumber = await nextOrderNumber(connection);
+    orderNumber = await nextOrderNumber(connection);
     const orderValue = items.length
       ? Math.round(items.reduce((sum, item) => sum + item.total_price, 0) * 100) / 100
       : num(req.body.order_value, 'Order value');
@@ -189,6 +190,14 @@ export const createClientOrder = asyncHandler(async (req, res) => {
     }
   });
   await audit(req, 'CREATE_CLIENT_ORDER', 'CLIENT_ORDER', id, null, req.body);
+  await notifyOversight(createNotification, {
+    type: 'CLIENT_ORDER_CREATED',
+    title: 'New client order created',
+    message: `${req.user?.full_name || 'Sales'} created client order ${orderNumber || ''} for ${clientName}.`,
+    entityType: 'CLIENT_ORDER',
+    entityId: id,
+    data: { order_id: id, order_number: orderNumber, client_name: clientName }
+  }).catch(() => {});
   return success(res, 201, { id }, 'Client order created');
 });
 

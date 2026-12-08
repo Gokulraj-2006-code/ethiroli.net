@@ -1,5 +1,5 @@
 /* eslint-disable react-refresh/only-export-components */
-import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect } from 'react';
 import { useAppDispatch, useAppSelector } from '../../store/hooks.js';
 import { setTheme, toggleTheme } from '../../store/slices/uiSlice.js';
 
@@ -35,10 +35,17 @@ const applyTheme = (theme) => {
 export const ThemeProvider = ({ children }) => {
   const dispatch = useAppDispatch();
   const theme = useAppSelector((state) => state?.ui?.theme) || 'light';
-  const [employeeTheme, setEmployeeThemeState] = useState(readStoredEmployeeTheme);
+  // Employee portal previously had a separate theme toggle. Keep a single
+  // source of truth so all panels (including Employee) follow the global theme.
+  const employeeTheme = theme;
 
   useEffect(() => {
     applyTheme(theme);
+    try {
+      localStorage.setItem(EMP_THEME_STORAGE_KEY, theme);
+    } catch {
+      // Ignore storage errors
+    }
   }, [theme]);
 
   const toggle = () => {
@@ -51,25 +58,12 @@ export const ThemeProvider = ({ children }) => {
 
   const setEmployeeTheme = useCallback((nextTheme) => {
     const normalized = nextTheme === 'dark' ? 'dark' : 'light';
-    setEmployeeThemeState(normalized);
-    try {
-      localStorage.setItem(EMP_THEME_STORAGE_KEY, normalized);
-    } catch {
-      // Ignore storage errors
-    }
-  }, []);
+    dispatch(setTheme(normalized));
+  }, [dispatch]);
 
   const toggleEmployeeTheme = useCallback(() => {
-    setEmployeeThemeState((prev) => {
-      const next = prev === 'dark' ? 'light' : 'dark';
-      try {
-        localStorage.setItem(EMP_THEME_STORAGE_KEY, next);
-      } catch {
-        // Ignore storage errors
-      }
-      return next;
-    });
-  }, []);
+    dispatch(toggleTheme());
+  }, [dispatch]);
 
   return (
     <ThemeContext.Provider

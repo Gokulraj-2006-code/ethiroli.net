@@ -2196,3 +2196,48 @@ button {
         font-size: 28px;
     }
 }
+
+/* Career openings - simple structured grid */
+.career-openings-sub { margin: 10px auto 0; color: #5f7472; max-width: 640px; }
+.career-openings-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+  margin-top: 28px;
+}
+.career-opening-card { display: flex; flex-direction: column; gap: 14px; height: 100%; }
+.career-opening-card__top { display: flex; align-items: center; gap: 12px; margin-bottom: 2px; }
+.career-opening-card__index {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 34px; height: 34px; border-radius: 10px;
+  background: rgba(26,75,72,0.08); color: #1a4b48; font-weight: 700; font-size: 0.85rem; flex: 0 0 34px;
+}
+.career-opening-card__top h3 { margin: 0; }
+.career-opening-card__block { display: flex; flex-direction: column; gap: 6px; }
+.career-opening-card__label {
+  margin: 0; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.06em;
+  text-transform: uppercase; color: #819e35;
+}
+.career-opening-card__text { margin: 0; color: #355150; line-height: 1.65; }
+.career-opening-card__list { margin: 0; padding-left: 18px; color: #355150; line-height: 1.65; }
+.career-opening-card__list li + li { margin-top: 6px; }
+.career-opening-card__footer { margin-top: auto; padding-top: 6px; }
+@media (max-width: 1100px) {
+  .career-openings-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 700px) {
+  .career-openings-grid { grid-template-columns: 1fr; }
+}
+
+/* Career modal structured form */
+.career-modal-form { display: flex; flex-direction: column; gap: 16px; }
+.career-modal-section { border: 1px solid rgba(26,75,72,0.1); border-radius: 14px; padding: 14px; background: #fff; }
+.career-modal-section__title { margin: 0 0 12px; font-weight: 700; color: #1a4b48; display: flex; align-items: center; gap: 10px; font-size: 0.98rem; }
+.career-modal-section__title span { width: 24px; height: 24px; border-radius: 8px; background: #1a4b48; color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 0.78rem; flex: 0 0 24px; }
+.career-modal-grid { display: grid; grid-template-columns: 1fr; gap: 12px; align-items: start; }
+.career-modal-field { display: flex; flex-direction: column; gap: 6px; font-weight: 600; color: #1a4b48; font-size: 0.92rem; }
+.career-modal-field input, .career-modal-field select, .career-modal-field textarea { width: 100%; min-height: 46px; box-sizing: border-box; border: 1px solid rgba(26,75,72,0.2); border-radius: 10px; padding: 11px 13px; font-size: 0.95rem; color: #1b2a2a; background: #fff; line-height: 1.4; }
+.career-modal-field textarea { min-height: 120px; height: auto; resize: vertical; }
+.career-modal-field input:focus, .career-modal-field select:focus, .career-modal-field textarea:focus { outline: none; border-color: #1a4b48; box-shadow: 0 0 0 3px rgba(26,75,72,0.1); }
+.career-modal-field--full { grid-column: 1 / -1; }
+

@@ -1,26 +1,11 @@
-import React from 'react';
-import { motion } from 'framer-motion';
+﻿import React from 'react';
 
 const CareerHero = () => {
   return (
-    <section
-      className="ab-hero career-hero"
-    >
+    <section className="ab-hero career-hero">
       <div className="ab-hero-content">
-        <motion.h1
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
-        >
-          Careers At Ethiroli
-        </motion.h1>
-        <motion.p
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.2 }}
-        >
-          Build real-world experience with meaningful internship opportunities.
-        </motion.p>
+        <h1>Careers At Ethiroli</h1>
+        <p>Build real-world experience with meaningful internship opportunities.</p>
       </div>
     </section>
   );

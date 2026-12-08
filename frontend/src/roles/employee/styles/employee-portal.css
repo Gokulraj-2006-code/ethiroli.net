@@ -835,13 +835,13 @@
 }
 
 .emp-portal .table thead th {
-  font-size: 0.68rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--color-text-muted, #555);
-  background: rgba(241, 236, 230, 0.55);
-  border-bottom: 1px solid rgba(26, 75, 72, 0.1);
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  color: #1a4b48;
+  background: rgba(26, 75, 72, 0.06);
+  border-bottom: 1px solid rgba(26, 75, 72, 0.12);
   white-space: nowrap;
   position: sticky;
   top: 0;
@@ -872,28 +872,33 @@
 
 .emp-portal .badge.bg-success {
   background: linear-gradient(135deg, var(--emp-olive) 0%, var(--emp-olive-dark) 100%) !important;
-  color: #fff;
+  color: #fff !important;
 }
 
 .emp-portal .badge.bg-primary {
   background: linear-gradient(135deg, var(--emp-teal) 0%, #123432 100%) !important;
-  color: #fff;
+  color: #fff !important;
 }
 
 .emp-portal .badge.bg-danger {
   background: linear-gradient(135deg, var(--emp-clay) 0%, #8c3214 100%) !important;
-  color: #fff;
+  color: #fff !important;
 }
 
 .emp-portal .badge.bg-warning,
 .emp-portal .badge.bg-warning.text-dark {
   background: linear-gradient(135deg, var(--emp-gold) 0%, #d4bf3f 100%) !important;
-  color: #3b3407;
+  color: #3b3407 !important;
 }
 
 .emp-portal .badge.bg-info {
   background: linear-gradient(135deg, #2f7d78 0%, var(--emp-teal) 100%) !important;
-  color: #fff;
+  color: #fff !important;
+}
+
+.emp-portal .badge.bg-secondary {
+  background: linear-gradient(135deg, #64748b 0%, #475569 100%) !important;
+  color: #fff !important;
 }
 
 /* ============================ FORMS ============================ */
@@ -1948,9 +1953,10 @@
 
 :root[data-emp-theme="dark"] .layoutContainer[data-emp-theme="dark"] .emp-portal .table thead th,
 :root[data-emp-theme="dark"] .layoutContainer[data-emp-theme="dark"] .emp-portal .table-light {
-  background-color: #161616 !important;
-  color: #FFFFFF !important;
-  border-color: #262626 !important;
+  background-color: #1a2422 !important;
+  color: #e7f4f1 !important;
+  border-color: rgba(143, 208, 196, 0.2) !important;
+  font-weight: 600 !important;
 }
 
 :root[data-emp-theme="dark"] .layoutContainer[data-emp-theme="dark"] .emp-portal .table td {

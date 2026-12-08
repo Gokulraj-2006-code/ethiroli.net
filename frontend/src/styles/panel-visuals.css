@@ -155,9 +155,13 @@
 }
 
 :root[data-portal] .table thead th {
-  background: linear-gradient(135deg, var(--panel-accent), var(--panel-accent-2)) !important;
-  color: #ffffff !important;
-  border-bottom-color: transparent !important;
+  background: color-mix(in srgb, var(--panel-accent) 10%, #ffffff) !important;
+  color: var(--panel-accent-ink) !important;
+  border-bottom: 1px solid color-mix(in srgb, var(--panel-accent) 22%, #d7e3e0) !important;
+  font-weight: 600 !important;
+  font-size: 0.78rem;
+  letter-spacing: 0.03em;
+  text-transform: none;
 }
 
 :root[data-portal] .table tbody tr:nth-child(even) {

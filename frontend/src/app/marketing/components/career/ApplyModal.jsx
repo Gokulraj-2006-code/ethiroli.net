@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import '../../styles/contact-form.css';
 import '../../styles/contact-modal.css';
+import '../../styles/career-apply.css';
 
 const initialForm = {
     fullName: '',
@@ -26,6 +27,7 @@ const ApplyModal = ({ open, role, onClose }) => {
     const handleChange = (event) => {
         const { name, value } = event.target;
         setFormData((prev) => ({ ...prev, [name]: value }));
+        if (submitState.error) setSubmitState((prev) => ({ ...prev, error: '' }));
     };
 
     const handleSubmit = async (event) => {
@@ -78,97 +80,80 @@ const ApplyModal = ({ open, role, onClose }) => {
                             </p>
                             <p className="contact-success-copy">{submitState.success}</p>
                             <div className="contact-success-actions">
-                                <button type="button" className="btn contact-submit-btn" onClick={resetForm}>
-                                    Submit Another Application
-                                </button>
-                                <button type="button" className="btn contact-submit-btn contact-submit-btn--ghost" onClick={onClose}>
-                                    Close
-                                </button>
+                                <button type="button" className="btn contact-submit-btn" onClick={resetForm}>Submit Another Application</button>
+                                <button type="button" className="btn contact-submit-btn contact-submit-btn--ghost" onClick={onClose}>Close</button>
                             </div>
                         </div>
                     ) : (
                         <>
                             <div className="contact-modal-head">
                                 <h2>Apply To Ethiroli</h2>
-                                <p className="contact-note">Fill the form below and submit your details. We review every application carefully.</p>
+                                <p className="contact-note">Fill the details in order and submit. We review every application carefully.</p>
                             </div>
-                            <form className="contact-form-grid" onSubmit={handleSubmit}>
-                                <input
-                                    type="text"
-                                    name="fullName"
-                                    value={formData.fullName}
-                                    onChange={handleChange}
-                                    placeholder="Full Name *"
-                                    required
-                                    maxLength={200}
-                                    aria-label="Full Name"
-                                />
-                                <input
-                                    type="email"
-                                    name="email"
-                                    value={formData.email}
-                                    onChange={handleChange}
-                                    placeholder="Email *"
-                                    required
-                                    maxLength={255}
-                                    pattern="[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}"
-                                    title="Enter a valid email address, for example name@gmail.com"
-                                    aria-label="Email Address"
-                                />
-                                <input
-                                    type="tel"
-                                    inputMode="tel"
-                                    name="phone"
-                                    value={formData.phone}
-                                    onChange={handleChange}
-                                    placeholder="Phone Number"
-                                    maxLength={10}
-                                    pattern="[0-9]{10}"
-                                    title="Enter exactly 10 digits"
-                                    aria-label="Phone Number"
-                                />
-                                <input
-                                    type="text"
-                                    name="role"
-                                    value={formData.role}
-                                    onChange={handleChange}
-                                    placeholder="Role *"
-                                    required
-                                    maxLength={255}
-                                    aria-label="Role"
-                                />
-                                <input
-                                    type="url"
-                                    name="portfolioUrl"
-                                    value={formData.portfolioUrl}
-                                    onChange={handleChange}
-                                    placeholder="Portfolio / Resume URL"
-                                    maxLength={500}
-                                    aria-label="Portfolio URL"
-                                />
-                                <select
-                                    name="experienceLevel"
-                                    value={formData.experienceLevel}
-                                    onChange={handleChange}
-                                    className="contact-select"
-                                    aria-label="Experience level"
-                                >
-                                    <option value="Entry">Entry</option>
-                                    <option value="Junior">Junior</option>
-                                    <option value="Mid">Mid</option>
-                                    <option value="Senior">Senior</option>
-                                </select>
-                                <textarea
-                                    name="message"
-                                    value={formData.message}
-                                    onChange={handleChange}
-                                    placeholder="Message"
-                                    maxLength={5000}
-                                    aria-label="Message"
-                                ></textarea>
+
+                            <div className={`career-apply-status career-apply-status--${submitState.loading ? 'loading' : submitState.error ? 'error' : 'idle'}`} role="status" aria-live="polite" style={{ marginBottom: 16 }}>
+                                <span className="career-apply-status__dot" aria-hidden="true"></span>
+                                <div>
+                                    <p className="career-apply-status__title">{submitState.loading ? 'Sending' : submitState.error ? 'Action needed' : 'Quick response'}</p>
+                                    <p className="career-apply-status__text">{submitState.loading ? 'Submitting your application...' : submitState.error ? submitState.error : 'You will see the submission response here.'}</p>
+                                </div>
+                            </div>
+
+                            <form className="career-modal-form" onSubmit={handleSubmit}>
+                                <div className="career-modal-section">
+                                    <p className="career-modal-section__title"><span>1</span> Personal details</p>
+                                    <div className="career-modal-grid">
+                                        <label className="career-modal-field">
+                                            <span>Full Name *</span>
+                                            <input type="text" name="fullName" value={formData.fullName} onChange={handleChange} placeholder="Your full name" required maxLength={200} autoComplete="name" />
+                                        </label>
+                                        <label className="career-modal-field">
+                                            <span>Email Address *</span>
+                                            <input type="email" name="email" value={formData.email} onChange={handleChange} placeholder="you@example.com" required maxLength={255} pattern="[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}" title="Enter a valid email address" autoComplete="email" />
+                                        </label>
+                                        <label className="career-modal-field career-modal-field--full">
+                                            <span>Phone Number</span>
+                                            <input type="tel" inputMode="tel" name="phone" value={formData.phone} onChange={handleChange} placeholder="10-digit phone number" maxLength={10} pattern="[0-9]{10}" title="Enter exactly 10 digits" autoComplete="tel" />
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <div className="career-modal-section">
+                                    <p className="career-modal-section__title"><span>2</span> Role &amp; experience</p>
+                                    <div className="career-modal-grid">
+                                        <label className="career-modal-field career-modal-field--full">
+                                            <span>Applying For *</span>
+                                            <input type="text" name="role" value={formData.role} onChange={handleChange} placeholder="Role name" required maxLength={255} />
+                                        </label>
+                                        <label className="career-modal-field">
+                                            <span>Experience Level</span>
+                                            <select name="experienceLevel" value={formData.experienceLevel} onChange={handleChange} className="contact-select">
+                                                <option value="Entry">Entry</option>
+                                                <option value="Junior">Junior</option>
+                                                <option value="Mid">Mid</option>
+                                                <option value="Senior">Senior</option>
+                                            </select>
+                                        </label>
+                                        <label className="career-modal-field">
+                                            <span>Portfolio / Resume URL</span>
+                                            <input type="url" name="portfolioUrl" value={formData.portfolioUrl} onChange={handleChange} placeholder="https://" maxLength={500} autoComplete="url" />
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <div className="career-modal-section">
+                                    <p className="career-modal-section__title"><span>3</span> About you</p>
+                                    <div className="career-modal-grid">
+                                        <label className="career-modal-field career-modal-field--full">
+                                            <span>Message</span>
+                                            <textarea name="message" value={formData.message} onChange={handleChange} placeholder="Share your skills, projects, or what makes you a good fit." maxLength={5000} rows={4}></textarea>
+                                        </label>
+                                    </div>
+                                </div>
+
                                 <div className="contact-form-actions">
                                     <button type="submit" className="btn contact-submit-btn" disabled={submitState.loading}>
-                                        {submitState.loading ? 'Submitting...' : 'Apply'}
+                                        {submitState.loading ? 'Submitting...' : 'Submit Application'}
                                     </button>
                                 </div>
                                 <div className="contact-form-status" aria-live="polite">

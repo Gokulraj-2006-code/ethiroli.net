@@ -203,7 +203,6 @@ export const getNavigationForRole = (role) => {
   if (normalized === 'SUPER_ADMIN') {
     return [
       { label: 'Company overview', path: '/app/super-admin/dashboard', icon: 'dashboard' },
-      { label: 'Contact enquiries', path: '/app/super-admin/enquiries', icon: 'mail' },
       { label: 'Leave monitoring', path: '/app/super-admin/leaves', icon: 'event' },
       { label: 'Staff administration', path: '/app/super-admin/staff', icon: 'people' },
       { label: 'Deactivation requests', path: '/app/super-admin/deactivation-requests', icon: 'person_off' },

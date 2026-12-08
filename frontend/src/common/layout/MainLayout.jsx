@@ -102,13 +102,10 @@ export default function MainLayout() {
       document.documentElement.removeAttribute('data-emp-theme');
     };
   }, [isEmployeePortal, employeeTheme]);
-  // Contact enquiries are actionable for the people who resolve them: opening
-  // one takes HR / the CEO straight to the matching row on the enquiries page.
+  // Contact enquiries are actionable for HR (the resolver). CEO panel does not manage enquiries.
   const contactFeedPath = normalizedRole === 'HR'
     ? '/app/hr/enquiries'
-    : normalizedRole === 'SUPER_ADMIN'
-      ? '/app/super-admin/enquiries'
-      : null;
+    : null;
   const isFeedItemActionable = (item) => isEmployeePortal || Boolean(contactFeedPath && isContactFeedItem(item));
 
   const openFeedItem = useCallback(

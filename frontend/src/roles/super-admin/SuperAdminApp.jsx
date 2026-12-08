@@ -4,7 +4,6 @@ import ConfirmProvider from '../../common/components/ConfirmDialog/ConfirmContex
 
 const CompanyOverview = lazy(() => import('./pages/Dashboard.jsx'));
 const LeaveRequests = lazy(() => import('../hr/pages/LeaveRequests.jsx'));
-const Enquiries = lazy(() => import('../hr/pages/Enquiries.jsx'));
 const StaffAdministration = lazy(() => import('./pages/StaffAdministration.jsx'));
 const DeactivationRequests = lazy(() => import('./pages/DeactivationRequests.jsx'));
 const Profile = lazy(() => import('../../common/components/RoleProfile/RoleProfile.jsx'));
@@ -24,7 +23,7 @@ export default function SuperAdminApp() {
           <Route index element={<Navigate to="dashboard" replace />} />
           <Route path="dashboard" element={<CompanyOverview />} />
           <Route path="leaves" element={<LeaveRequests readOnly />} />
-          <Route path="enquiries" element={<Enquiries readOnly />} />
+
           <Route path="staff" element={<StaffAdministration />} />
           <Route path="deactivation-requests" element={<DeactivationRequests />} />
           <Route path="profile" element={<Profile title="CEO Profile & Security" subtitle="Manage your CEO account identity, profile photo, contact details, and password." />} />

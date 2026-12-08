@@ -14,7 +14,6 @@ export default function Navbar({ role, onSearchClick, onToggleFeed, unreadFeedCo
   const themeCtx = useTheme();
   const theme = themeCtx?.theme || 'light';
   const toggleTheme = themeCtx?.toggle;
-  const isEmpDark = (themeCtx?.employeeTheme || 'light') === 'dark';
   const dispatch = useAppDispatch();
   const sidebarOpen = useAppSelector((state) => state.ui.sidebarOpen);
   const navigate = useNavigate();
@@ -61,13 +60,12 @@ export default function Navbar({ role, onSearchClick, onToggleFeed, unreadFeedCo
             className="portalSearchPill internSearchPill"
             onClick={onSearchClick || (() => navigate(`/app/${navSlug}/dashboard`))}
             title="Global Search"
-            style={{ width: '260px', justifyContent: 'space-between', background: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '8px', padding: '6px 14px' }}
           >
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <i className="bi bi-search" style={{ color: '#64748b', fontSize: '13px' }}></i>
-              <span style={{ color: '#64748b', fontSize: '13px' }}>Search...</span>
-            </div>
-            <kbd style={{ background: '#f8fafc', border: '1px solid #e2e8f0', color: '#64748b', fontSize: '10.5px', padding: '1px 6px', borderRadius: '4px' }}>Ctrl K</kbd>
+            <span className="internSearchPill__lead">
+              <i className="bi bi-search" aria-hidden="true"></i>
+              <span>Search...</span>
+            </span>
+            <kbd>Ctrl K</kbd>
           </button>
         </div>
       ) : (
@@ -118,24 +116,13 @@ export default function Navbar({ role, onSearchClick, onToggleFeed, unreadFeedCo
         {/* Activity feed is not part of the CEO read-only monitoring surface. */}
         {['EMPLOYEE', 'INTERN'].includes(String(currentRole || '').toUpperCase()) ? (
           <>
-            <button
-              type="button"
-              className="portalNotificationBtn empThemeToggleBtn"
-              onClick={() => themeCtx?.toggleEmployeeTheme?.()}
-              title={isEmpDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-              aria-label={isEmpDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-              aria-pressed={isEmpDark}
-            >
-              <i className={`bi ${isEmpDark ? 'bi-sun-fill' : 'bi-moon-stars-fill'}`} aria-hidden="true"></i>
-            </button>
             <NotificationBell />
             <button
               type="button"
-              className="portalNotificationBtn"
+              className={`portalNotificationBtn${currentRole === ROLES.INTERN ? ' portalNotificationBtn--plain' : ''}`}
               onClick={onToggleFeed || (() => navigate(`/app/${navSlug}/notifications`))}
               title="Activity Feed"
               aria-label="View activity feed"
-              style={currentRole === ROLES.INTERN ? { border: 'none', background: 'transparent', fontSize: '18px', color: '#1e293b', width: '32px', height: '32px' } : undefined}
             >
               <i className="bi bi-activity"></i>
               {unreadFeedCount > 0 && (
@@ -159,7 +146,7 @@ export default function Navbar({ role, onSearchClick, onToggleFeed, unreadFeedCo
             </button>
             <button
               type="button"
-              className="portalNotificationBtn"
+              className={`portalNotificationBtn${currentRole === ROLES.INTERN ? ' portalNotificationBtn--plain' : ''}`}
               onClick={onToggleFeed || (() => navigate(`/app/${navSlug}/notifications`))}
               title="Notifications"
               aria-label="View notifications"

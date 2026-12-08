@@ -24,6 +24,9 @@ dist_prod
 .env.local
 .env.*.local
 
+# Root workspace lockfile is intentionally untracked.
+/package-lock.json
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
