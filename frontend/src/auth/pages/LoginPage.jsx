@@ -53,7 +53,14 @@ export default function LoginPage({ portal, brandLogo = '/assets/images/ethiroli
       const redirectPath = location.state?.from?.pathname || getRoleDefaultPath(loggedUser?.role);
       navigate(redirectPath, { replace: true });
     } catch (err) {
-      setError(err.response?.data?.message || 'Login failed.');
+      const apiMsg = err.response?.data?.message;
+      if (apiMsg) {
+        setError(apiMsg);
+      } else if (!err.response || err.response.status >= 502 || err.code === 'ERR_NETWORK') {
+        setError('Unable to reach the server. Please make sure the backend service is running.');
+      } else {
+        setError('Login failed.');
+      }
     } finally {
       setLoading(false);
     }
