@@ -2204,16 +2204,18 @@ body:has(input:focus, textarea:focus, select:focus) .scroll-to-top {
     }
     
     .contact-info {
-        align-items: center;
+        align-items: flex-start;
+        text-align: left;
         width: 100%;
     }
 
     .contact-info button {
-        align-self: center;
+        align-self: flex-start;
     }
 
     .contact-item {
-        align-items: center;
+        align-items: flex-start;
+        text-align: left;
     }
 }
 
@@ -2939,19 +2941,19 @@ body:has(input:focus, textarea:focus, select:focus) .scroll-to-top {
 
   .et-footer-container {
     grid-template-columns: 1fr;
-    text-align: center;
-    align-items: center;
+    text-align: left;
+    align-items: start;
   }
 
   .et-footer-links li {
-    justify-content: center;
+    justify-content: space-between;
     gap: 10px;
   }
 
   .et-footer-bottom {
     flex-direction: column;
     gap: 15px;
-    text-align: center;
+    text-align: left;
   }
 
   .event-gallery-grid {

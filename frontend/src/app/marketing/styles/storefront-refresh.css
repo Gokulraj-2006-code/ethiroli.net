@@ -1533,6 +1533,28 @@ html body .page-hero-eyebrow {
     html body .replica-hero-stats {
         grid-template-columns: repeat(3, minmax(0, 1fr));
     }
+
+    html body .et-footer-container {
+        text-align: left;
+        align-items: start;
+    }
+
+    html body .et-footer-col,
+    html body .et-footer-title,
+    html body .et-footer-contact,
+    html body .et-footer-contact p,
+    html body .contact-info-card {
+        text-align: left;
+    }
+
+    html body .et-footer-links li {
+        justify-content: space-between;
+    }
+
+    html body .et-footer-bottom {
+        justify-content: flex-start;
+        text-align: left;
+    }
 }
 
 @media (max-width: 700px) {
