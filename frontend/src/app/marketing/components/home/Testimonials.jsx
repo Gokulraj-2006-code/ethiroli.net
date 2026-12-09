@@ -3,42 +3,42 @@ import { motion } from 'framer-motion';
 
 const testimonials = [
     {
-        quote: "Idhu Namma Spot — Salem's spot for coffee & snacks. Rated 4.8/5 (165 reviews) — 'cool atmosphere'.",
+        quote: "Ethiroli transformed our social media presence with engaging reels and local campaigns that brought steady walk-in customers every week.",
         name: "ATTI CAFE",
-        company: "Rated 4.8/5 · Salem, TN",
+        company: "Cafe & Hospitality · Salem, TN",
         logo: "/assets/images/logos/atti_cafe.svg",
         stars: "★★★★★"
     },
     {
-        quote: "Salem's favorite bakery — teacakes, cheese buns & banana cake. Cozy vibes, melt-in-your-mouth bakes.",
+        quote: "From brand visuals to Instagram storytelling, Ethiroli helped our bakery stand out and boosted our daily orders and festive inquiries.",
         name: "PASTRY NATION",
         company: "Bakery & Cafe · Salem, TN",
         logo: "/assets/images/logos/pastry_nation.svg",
         stars: "★★★★★"
     },
     {
-        quote: "Job training & placements — Salem's trusted recruitment consultancy. 'Jobs with good salaries via their guidance.'",
+        quote: "Ethiroli redesigned our digital lead funnels and ad campaigns, giving our consultancy a consistent flow of qualified candidate inquiries.",
         name: "JAYDEV CONSULTANCY",
         company: "Job Consultancy · Salem, TN",
         logo: "/assets/images/logos/jaydev.svg",
         stars: "★★★★★"
     },
     {
-        quote: "Taste of 1952 — famous wood-fire mutton biryani. Rated 4.0/5 (1,445 reviews). A pioneer since 1952.",
+        quote: "Partnering with Ethiroli brought our heritage restaurant brand to a new generation online with crisp video shoots and local search visibility.",
         name: "MAVALLI BIRIYANI",
-        company: "Rated 4.0/5 · Bangalore",
+        company: "Heritage Dining · Bangalore",
         logo: "/assets/images/logos/mavalli_biriyani.svg",
-        stars: "★★★★☆"
+        stars: "★★★★★"
     },
     {
-        quote: "Junior Chamber LO under JCI India — leadership training for young professionals aged 18–40.",
+        quote: "Ethiroli handled our event branding, stage creatives, and digital outreach seamlessly—always delivering fresh ideas right on schedule.",
         name: "JCI ELITE",
         company: "Junior Chamber · Salem, TN",
         logo: "/assets/images/logos/jci_elite.svg",
         stars: "★★★★★"
     },
     {
-        quote: "Best tour operator in Tamil Nadu — customized, budget-friendly trips. Rated 4.7/5 on Justdial.",
+        quote: "With Ethiroli's travel website redesign and lead automation, turning online travelers into confirmed tour bookings became effortless.",
         name: "ARUVI TOURS",
         company: "Tour Operator · Salem, TN",
         logo: "/assets/images/logos/aruvi_tours.svg",

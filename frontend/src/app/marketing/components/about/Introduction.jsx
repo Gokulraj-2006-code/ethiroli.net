@@ -22,10 +22,10 @@ const Introduction = () => {
                     viewport={{ once: true }}
                     transition={{ duration: 0.6 }}
                 >
-                    <p className="ab-label"><span className="star-rotate">★</span>Who We Are</p>
-                    <h2 id="intro-title">A Women-Led Branding & Marketing Agency Driving Growth & Impact</h2>
+                    <p className="ab-label"><span className="star-rotate">★</span><span>Who We Are</span></p>
+                    <h2 id="intro-title">A Women-Led Branding &amp; Marketing Agency Driving Growth &amp; Impact</h2>
                     <p>
-                        Eithiroli is a premier women-led branding and marketing agency dedicated to empowering businesses with iconic visual identities, performance marketing, and automated growth funnels.
+                        Ethiroli is a premier women-led branding and marketing agency dedicated to empowering businesses with iconic visual identities, performance marketing, and automated growth funnels.
                         We combine strategic branding, creative storytelling, and data-driven marketing campaigns to help businesses build strong market dominance while nurturing the next generation of creative women leaders in marketing.
                     </p>
                 </motion.div>
