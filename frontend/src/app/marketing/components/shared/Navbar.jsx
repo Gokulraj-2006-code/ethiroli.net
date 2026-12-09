@@ -19,7 +19,7 @@ const NAV_ITEMS = [
 const Navbar = () => {
     const [scrolled, setScrolled] = useState(false);
     const [menuOpenPath, setMenuOpenPath] = useState(null);
-    const [servicesOpenPath, setServicesOpenPath] = useState(null);
+    const [contactOpen, setContactOpen] = useState(false);
     const location = useLocation();
     const menuOpen = menuOpenPath === location.pathname;
     const setMenuOpen = (next) => setMenuOpenPath((prev) => {

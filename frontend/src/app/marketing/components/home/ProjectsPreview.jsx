@@ -6,32 +6,32 @@ const projects = [
     {
         title: "Aarogya Hospitals",
         category: "Branding",
-        image: "/assets/images/services/project_atti_cafe.jpg"
+        image: "/assets/images/services/project_aarogya_hospitals.jpg"
     },
     {
         title: "Sri Sai Foods",
         category: "Social Media",
-        image: "/assets/images/services/project_aura_ecommerce.jpg"
+        image: "/assets/images/services/project_sri_sai_foods.jpg"
     },
     {
         title: "VetriTech",
         category: "Video Production",
-        image: "/assets/images/services/video.png"
+        image: "/assets/images/services/project_vetritech.jpg"
     },
     {
         title: "Maruthi Constructions",
         category: "Website Design",
-        image: "/assets/images/services/project_kottai_varahi.jpg"
+        image: "/assets/images/services/project_maruthi_constructions.jpg"
     },
     {
         title: "Aruvi Tours",
         category: "Travel Website",
-        image: "/assets/images/services/project_aruvi_tours.svg"
+        image: "/assets/images/services/project_aruvi_tours.jpg"
     },
     {
         title: "Infinity Marathon",
         category: "Marathon Website",
-        image: "/assets/images/services/project_marathon.jpg"
+        image: "/assets/images/services/project_infinity_marathon.jpg"
     }
 ];
 

@@ -349,6 +349,7 @@ html body .replica-portfolio-section {
     position: relative;
     isolation: isolate;
     padding: clamp(64px, 7vw, 112px) 0;
+    scroll-margin-top: 132px;
     background: linear-gradient(180deg, #fffdf9 0%, #f7f1e7 100%);
     border-bottom: 1px solid var(--sr-line);
     overflow: hidden;
@@ -409,13 +410,13 @@ html body .replica-portfolio-grid {
 html body .replica-project-card {
     position: relative;
     width: auto;
-    border-radius: var(--sr-radius);
+    border-radius: 18px;
     border: 1px solid var(--sr-line);
     background: #fff;
     box-shadow: var(--sr-shadow);
     overflow: hidden;
-    transition: transform 0.4s cubic-bezier(0.22, 0.8, 0.22, 1), box-shadow 0.4s ease,
-        border-color 0.4s ease;
+    transition: transform 0.35s cubic-bezier(0.22, 0.8, 0.22, 1), box-shadow 0.35s ease,
+        border-color 0.35s ease;
 }
 
 html body .replica-project-card:hover {
@@ -425,12 +426,18 @@ html body .replica-project-card:hover {
 }
 
 html body .replica-project-img {
-    height: clamp(200px, 21vw, 280px);
-    transition: transform 0.6s cubic-bezier(0.22, 0.8, 0.22, 1), filter 0.4s ease;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    object-fit: contain;
+    object-position: top center;
+    background: #fff;
+    border-bottom: 1px solid rgba(9, 32, 30, 0.08);
+    transition: filter 0.3s ease;
 }
 
 html body .replica-project-card:hover .replica-project-img {
-    transform: scale(1.06);
+    filter: brightness(1.015);
 }
 
 html body .replica-project-info {
@@ -1131,6 +1138,23 @@ html body .et-srv-btn--outline {
     color: #fff;
 }
 
+html body .et-srv-approach-grid {
+    grid-template-columns: 1fr;
+    gap: clamp(28px, 3vw, 40px);
+    align-items: start;
+}
+
+html body .et-srv-approach .et-srv-section-intro {
+    max-width: 680px;
+}
+
+html body .et-srv-approach-steps {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 18px;
+    align-items: stretch;
+}
+
 html body .et-srv-discipline-card,
 html body .et-srv-stat-box,
 html body .et-srv-showcase-card,
@@ -1140,6 +1164,26 @@ html body .et-srv-step-node {
     background: rgba(255, 255, 255, 0.9);
     box-shadow: var(--sr-shadow-sm);
     transition: transform 0.35s ease, box-shadow 0.35s ease, border-color 0.35s ease;
+}
+
+html body .et-srv-step-node {
+    height: 100%;
+    padding: 22px 20px 24px;
+    border-radius: 18px;
+}
+
+html body .et-srv-step-title {
+    font-size: 1.04rem;
+    line-height: 1.3;
+    margin-bottom: 0.45rem;
+    overflow-wrap: break-word;
+}
+
+html body .et-srv-step-desc {
+    font-size: 0.84rem;
+    line-height: 1.55;
+    margin: 0;
+    overflow-wrap: break-word;
 }
 
 html body .et-srv-discipline-card:hover,
