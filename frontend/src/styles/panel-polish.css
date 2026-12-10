@@ -1,0 +1,898 @@
+/* ============================================================
+   ETHIROLI — PORTAL POLISH LAYER
+   ------------------------------------------------------------
+   A storefront-grade finishing layer for the five role portals
+   (super-admin, sales, manager, hr, employee). It is imported last
+   by each portal entry, after global.css, admin.css, panel-visuals.css
+   and portal-theme.css, so it only refines presentation.
+
+   Direction: warm editorial cream + deep teal, soft layered shadows,
+   generous surfaces, gold accents and calm motion. Everything is scoped
+   to <html data-portal> so the public storefront is never affected.
+   ============================================================ */
+
+/* ------------------------------------------------------------
+   1. TOKENS
+   ------------------------------------------------------------ */
+:root[data-portal] {
+  --pp-radius-sm: 10px;
+  --pp-radius: 14px;
+  --pp-radius-lg: 18px;
+  --pp-radius-xl: 22px;
+  --pp-pill: 999px;
+
+  --pp-ink: #16221f;
+  --pp-ink-soft: #3d4c49;
+  --pp-muted: #687673;
+  --pp-surface: #ffffff;
+  --pp-surface-2: #fbf9f4;
+  --pp-surface-3: #f4f0e8;
+  --pp-line: rgba(9, 32, 30, 0.09);
+  --pp-line-strong: rgba(9, 32, 30, 0.16);
+
+  --pp-gold: #e6c24a;
+  --pp-gold-soft: rgba(230, 194, 74, 0.18);
+  --pp-teal: var(--panel-accent, #134743);
+  --pp-teal-2: var(--panel-accent-2, #8aa33c);
+
+  --pp-shadow-xs: 0 1px 2px rgba(9, 32, 30, 0.05);
+  --pp-shadow-sm: 0 2px 6px rgba(9, 32, 30, 0.05), 0 8px 22px rgba(9, 32, 30, 0.06);
+  --pp-shadow: 0 14px 36px rgba(9, 32, 30, 0.10);
+  --pp-shadow-lg: 0 28px 70px rgba(9, 32, 30, 0.16);
+
+  --pp-font-display: 'Sora', 'Montserrat', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --pp-font-body: 'Manrope', 'Montserrat', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --pp-ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+/* ------------------------------------------------------------
+   2. CANVAS + TYPOGRAPHY
+   ------------------------------------------------------------ */
+:root[data-portal] .mainContent {
+  padding: clamp(16px, 2.1vw, 32px) clamp(14px, 2.2vw, 34px) clamp(28px, 4vw, 56px);
+  background:
+    radial-gradient(1100px 520px at 100% -8%, var(--panel-accent-soft, rgba(19, 71, 67, 0.08)), transparent 62%),
+    radial-gradient(900px 480px at -10% 0%, rgba(230, 194, 74, 0.10), transparent 55%),
+    linear-gradient(180deg, #faf7f1 0%, #f6f2ea 100%);
+  color: var(--pp-ink);
+  font-family: var(--pp-font-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+:root[data-portal] .mainContent > .adminPageContainer {
+  width: 100%;
+  max-width: 1500px;
+  margin-inline: auto;
+}
+
+:root[data-portal] .mainContent h1,
+:root[data-portal] .mainContent h2,
+:root[data-portal] .mainContent h3,
+:root[data-portal] .mainContent h4,
+:root[data-portal] .cardTitle,
+:root[data-portal] .pageTitle,
+:root[data-portal] .adminPageTitle {
+  font-family: var(--pp-font-display);
+  letter-spacing: -0.018em;
+}
+
+:root[data-portal] ::selection {
+  background: var(--pp-gold);
+  color: #14211f;
+}
+
+/* ------------------------------------------------------------
+   3. PAGE HEADER BANNER
+   Targets only the top-level AdminPage header so section-level
+   headers inside cards keep their own layout.
+   ------------------------------------------------------------ */
+:root[data-portal] .adminPageContainer > .pageHeader {
+  position: relative;
+  padding: clamp(16px, 1.8vw, 24px) clamp(18px, 2vw, 28px);
+  border: 1px solid var(--pp-line) !important;
+  border-left: 4px solid var(--panel-accent, #134743) !important;
+  border-radius: var(--pp-radius-lg) !important;
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.94), rgba(255, 255, 255, 0.68)),
+    linear-gradient(120deg, var(--panel-accent-soft, rgba(19, 71, 67, 0.08)), transparent 55%);
+  box-shadow: var(--pp-shadow-sm);
+  overflow: hidden;
+}
+
+:root[data-portal] .adminPageContainer > .pageHeader::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--panel-accent, #134743), var(--pp-gold) 55%, transparent 92%);
+  opacity: 0.65;
+}
+
+:root[data-portal] .pageTitle,
+:root[data-portal] .adminPageTitle {
+  font-size: clamp(1.45rem, 2.2vw, 1.85rem) !important;
+  font-weight: 800 !important;
+  line-height: 1.12;
+  color: var(--panel-accent-ink, #123a38) !important;
+}
+
+:root[data-portal] .pageSubtitle,
+:root[data-portal] .adminPageSubtitle {
+  font-size: 0.94rem !important;
+  color: var(--pp-muted) !important;
+  max-width: 76ch;
+}
+
+:root[data-portal] .pageActions {
+  flex-wrap: wrap;
+}
+
+/* Some portals set `flex: 1 1 320px` on the title block so it fills the row.
+   When the header stacks into a column on narrow screens that basis becomes
+   a 320px-tall empty gap inside the banner. An automatic basis keeps the
+   banner hugging its content in both directions. */
+:root[data-portal] .adminPageContainer > .pageHeader > div:first-child {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* ------------------------------------------------------------
+   4. CARDS + PANELS
+   ------------------------------------------------------------ */
+:root[data-portal] .mainContent .card,
+:root[data-portal] .mainContent .statCard,
+:root[data-portal] .mainContent [class*="panelCard"] {
+  border-radius: var(--pp-radius-lg) !important;
+  border: 1px solid var(--pp-line) !important;
+  background-color: var(--pp-surface);
+  box-shadow: inset 0 3px 0 var(--panel-accent, #134743), var(--pp-shadow-sm) !important;
+  transition: transform 0.24s var(--pp-ease), box-shadow 0.24s var(--pp-ease),
+    border-color 0.24s var(--pp-ease);
+}
+
+:root[data-portal] .mainContent .card:hover,
+:root[data-portal] .mainContent .statCard:hover {
+  transform: translateY(-3px);
+  box-shadow: inset 0 3px 0 var(--panel-accent, #134743), var(--pp-shadow) !important;
+  border-color: color-mix(in srgb, var(--panel-accent, #134743) 32%, transparent) !important;
+}
+
+/* Keep stacks of cards from feeling heavy when they are nested or flat. */
+:root[data-portal] .mainContent .card .card,
+:root[data-portal] .mainContent .card .statCard {
+  box-shadow: var(--pp-shadow-xs) !important;
+}
+
+:root[data-portal] .card-header,
+:root[data-portal] .cardHeader {
+  padding: 15px 20px !important;
+  border-bottom: 1px solid var(--pp-line) !important;
+  border-radius: calc(var(--pp-radius-lg) - 1px) calc(var(--pp-radius-lg) - 1px) 0 0 !important;
+  background: linear-gradient(135deg, var(--panel-accent-soft, rgba(19, 71, 67, 0.08)), rgba(255, 255, 255, 0.94)) !important;
+}
+
+:root[data-portal] .cardTitle,
+:root[data-portal] .sectionTitle {
+  font-size: 1.02rem;
+  font-weight: 700 !important;
+  color: var(--panel-accent-ink, #123a38) !important;
+}
+
+:root[data-portal] .card-body {
+  padding: clamp(16px, 1.6vw, 22px);
+}
+
+/* Stat tiles ------------------------------------------------- */
+:root[data-portal] .statCard {
+  padding: 18px 20px !important;
+}
+
+:root[data-portal] .statLabel {
+  font-size: 0.72rem !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.07em !important;
+  text-transform: uppercase;
+  color: var(--pp-muted) !important;
+  margin-bottom: 6px !important;
+}
+
+:root[data-portal] .statValue {
+  font-family: var(--pp-font-display);
+  font-size: clamp(1.5rem, 2.3vw, 1.9rem) !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.02em;
+  color: var(--panel-accent-ink, #123a38) !important;
+  line-height: 1.08 !important;
+}
+
+:root[data-portal] .statTrend {
+  font-size: 0.76rem !important;
+  font-weight: 600;
+  margin-top: 8px;
+}
+
+/* Custom Sales / Employee stat tiles ------------------------- */
+:root[data-portal="sales"] .sales-stat,
+:root[data-portal="employee"] .emp-portal .emp-stat {
+  border-radius: var(--pp-radius) !important;
+  border: 1px solid var(--pp-line) !important;
+  background: linear-gradient(145deg, var(--pp-surface) 0%, var(--panel-accent-soft, rgba(19, 71, 67, 0.06)) 100%) !important;
+  box-shadow: var(--pp-shadow-sm) !important;
+  padding: 16px 18px !important;
+  transition: transform 0.24s var(--pp-ease), box-shadow 0.24s var(--pp-ease);
+}
+
+:root[data-portal="sales"] .sales-stat:hover,
+:root[data-portal="employee"] .emp-portal .emp-stat:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--pp-shadow) !important;
+}
+
+:root[data-portal="sales"] .sales-stat__value,
+:root[data-portal="employee"] .emp-portal .emp-stat__value {
+  font-family: var(--pp-font-display);
+  font-size: clamp(1.45rem, 2.2vw, 1.8rem) !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.02em;
+  color: var(--panel-accent-ink, #123a38) !important;
+}
+
+:root[data-portal="sales"] .sales-stat__label,
+:root[data-portal="employee"] .emp-portal .emp-stat__label {
+  font-size: 0.72rem !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--pp-muted) !important;
+}
+
+/* ------------------------------------------------------------
+   5. TABLES — comfortable, premium headers
+   ------------------------------------------------------------ */
+:root[data-portal] .mainContent .table-responsive {
+  border: 1px solid var(--pp-line);
+  border-radius: var(--pp-radius);
+  background: var(--pp-surface);
+  box-shadow: var(--pp-shadow-xs);
+}
+
+:root[data-portal] .mainContent .table {
+  margin-bottom: 0;
+  font-size: 0.9rem;
+  color: var(--pp-ink);
+  border-color: var(--pp-line);
+  --bs-table-bg: transparent;
+}
+
+:root[data-portal] .mainContent .table thead th {
+  padding: 0.82rem 1rem !important;
+  background: linear-gradient(180deg, #fbf9f4, #f3eee5) !important;
+  color: var(--panel-accent-ink, #123a38) !important;
+  font-family: var(--pp-font-display);
+  font-size: 0.74rem !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  border-bottom: 1px solid var(--pp-line-strong) !important;
+  border-top: 0 !important;
+  white-space: nowrap;
+}
+
+:root[data-portal] .mainContent .table tbody td,
+:root[data-portal] .mainContent .table tbody th {
+  padding: 0.72rem 1rem !important;
+  vertical-align: middle;
+  border-color: var(--pp-line) !important;
+}
+
+:root[data-portal] .mainContent .table tbody tr {
+  transition: background-color 0.15s ease;
+}
+
+:root[data-portal] .mainContent .table tbody tr:nth-child(even) {
+  background: rgba(9, 32, 30, 0.018) !important;
+}
+
+:root[data-portal] .mainContent .table-hover tbody tr:hover,
+:root[data-portal] .mainContent .table tbody tr:hover {
+  background: var(--panel-accent-soft, rgba(19, 71, 67, 0.08)) !important;
+}
+
+:root[data-portal] .mainContent .table tbody tr:last-child td {
+  border-bottom: 0 !important;
+}
+
+/* ------------------------------------------------------------
+   6. BUTTONS
+   ------------------------------------------------------------ */
+:root[data-portal] .btn {
+  border-radius: var(--pp-radius-sm);
+  font-weight: 650;
+  letter-spacing: 0.005em;
+  transition: transform 0.18s var(--pp-ease), box-shadow 0.18s var(--pp-ease),
+    background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+
+:root[data-portal] .btn:not(.btn-link):not(.btn-close):hover {
+  transform: translateY(-1px);
+}
+
+:root[data-portal] .btn:not(.btn-link):not(.btn-close):active {
+  transform: translateY(0);
+}
+
+:root[data-portal] .btn-primary {
+  background: linear-gradient(135deg, var(--panel-accent, #134743), var(--panel-accent-2, #8aa33c)) !important;
+  border-color: transparent !important;
+  color: #ffffff !important;
+  box-shadow: 0 8px 18px color-mix(in srgb, var(--panel-accent, #134743) 28%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+
+:root[data-portal] .btn-primary:hover,
+:root[data-portal] .btn-primary:focus {
+  color: #ffffff !important;
+  box-shadow: 0 12px 26px color-mix(in srgb, var(--panel-accent, #134743) 38%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.32);
+}
+
+:root[data-portal] .btn-outline-primary {
+  border-color: color-mix(in srgb, var(--panel-accent, #134743) 45%, transparent) !important;
+  color: var(--panel-accent-ink, #123a38) !important;
+  background: rgba(255, 255, 255, 0.55);
+}
+
+:root[data-portal] .btn-outline-primary:hover,
+:root[data-portal] .btn-outline-primary:focus {
+  background: var(--panel-accent, #134743) !important;
+  border-color: var(--panel-accent, #134743) !important;
+  color: #ffffff !important;
+}
+
+:root[data-portal] .btn-outline-secondary {
+  border-color: var(--pp-line-strong) !important;
+  color: var(--pp-ink-soft) !important;
+}
+
+:root[data-portal] .btn-outline-secondary:hover,
+:root[data-portal] .btn-outline-secondary:focus {
+  background: var(--pp-ink) !important;
+  border-color: var(--pp-ink) !important;
+  color: #ffffff !important;
+}
+
+:root[data-portal] .btn-sm {
+  border-radius: 9px;
+  font-size: 0.8rem;
+}
+
+:root[data-portal] .btn-icon,
+:root[data-portal] .btn:has(> i:only-child) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+:root[data-portal] .btn:focus-visible,
+:root[data-portal] .form-control:focus-visible,
+:root[data-portal] .form-select:focus-visible,
+:root[data-portal] a:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--panel-accent, #134743) 26%, transparent);
+}
+
+/* ------------------------------------------------------------
+   7. FORMS
+   ------------------------------------------------------------ */
+:root[data-portal] .form-label,
+:root[data-portal] label {
+  font-weight: 600;
+  font-size: 0.82rem;
+  letter-spacing: 0.01em;
+  color: var(--pp-ink-soft);
+}
+
+:root[data-portal] .form-control,
+:root[data-portal] .form-select {
+  min-height: 42px;
+  border-radius: var(--pp-radius-sm) !important;
+  border: 1px solid var(--pp-line-strong);
+  background-color: var(--pp-surface);
+  color: var(--pp-ink);
+  transition: border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
+}
+
+:root[data-portal] .form-control-sm,
+:root[data-portal] .form-select-sm {
+  min-height: 34px;
+  border-radius: 8px !important;
+}
+
+:root[data-portal] .form-control::placeholder {
+  color: #9aa6a3;
+}
+
+:root[data-portal] .form-control:focus,
+:root[data-portal] .form-select:focus {
+  border-color: var(--panel-accent, #134743) !important;
+  box-shadow: 0 0 0 3px var(--panel-accent-soft, rgba(19, 71, 67, 0.14)) !important;
+}
+
+:root[data-portal] .input-group-text {
+  border-radius: var(--pp-radius-sm);
+  border-color: var(--pp-line-strong);
+  background: var(--pp-surface-2);
+}
+
+:root[data-portal] .form-check-input {
+  border-radius: 6px;
+  border-color: var(--pp-line-strong);
+}
+
+:root[data-portal] .form-check-input:checked {
+  background-color: var(--panel-accent, #134743);
+  border-color: var(--panel-accent, #134743);
+}
+
+/* ------------------------------------------------------------
+   8. BADGES, PILLS, PRIORITY
+   ------------------------------------------------------------ */
+:root[data-portal] .badge,
+:root[data-portal] [class*="badge"],
+:root[data-portal] [class*="priority"] {
+  border-radius: var(--pp-pill);
+  font-weight: 600;
+  letter-spacing: 0.015em;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: visible;
+  text-overflow: clip;
+}
+
+/* Keep priority pills legible in tables even when a component sets a
+   transparent background from a utility class. */
+:root[data-portal] .table .badge,
+:root[data-portal] .table [class*="priority"] {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.3rem 0.6rem;
+  font-size: 0.72rem;
+}
+
+:root[data-portal] .badge.bg-light,
+:root[data-portal] .badge.text-bg-light {
+  border: 1px solid var(--pp-line-strong);
+}
+
+/* ------------------------------------------------------------
+   9. NAVBAR + SIDEBAR
+   ------------------------------------------------------------ */
+:root[data-portal] .portalNavbar {
+  backdrop-filter: saturate(140%) blur(10px);
+  box-shadow: 0 4px 18px rgba(9, 32, 30, 0.06);
+}
+
+:root[data-portal] .portalBrandTitle {
+  font-family: var(--pp-font-display);
+  letter-spacing: -0.01em;
+}
+
+:root[data-portal] .portalSidebar .portalNavLink,
+:root[data-portal] .portalSidebar .portalNavGroupBtn {
+  border-radius: 10px;
+  transition: background-color 0.16s ease, color 0.16s ease, transform 0.16s ease;
+}
+
+:root[data-portal] .portalSidebar .portalNavLink:not(.active):hover,
+:root[data-portal] .portalSidebar .portalNavGroupBtn:not(.childActive):hover {
+  background: rgba(255, 255, 255, 0.08);
+  transform: translateX(2px);
+}
+
+:root[data-portal] .portalSidebarHeader {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+:root[data-portal] .portalSearchPill {
+  border-radius: var(--pp-pill);
+  transition: border-color 0.16s ease, background-color 0.16s ease;
+}
+
+:root[data-portal] .portalUserPill {
+  border-radius: var(--pp-pill);
+  padding: 4px 10px 4px 4px !important;
+  transition: background-color 0.16s ease;
+}
+
+:root[data-portal] .portalUserPill:hover {
+  background: var(--panel-accent-soft, rgba(19, 71, 67, 0.08));
+}
+
+:root[data-portal] .portalAvatar {
+  box-shadow: 0 2px 8px rgba(9, 32, 30, 0.18);
+}
+
+/* ------------------------------------------------------------
+   10. MODALS / DROPDOWNS / ALERTS / EMPTY STATES
+   ------------------------------------------------------------ */
+:root[data-portal] .modal-content {
+  border: 1px solid var(--pp-line);
+  border-radius: var(--pp-radius-xl);
+  box-shadow: var(--pp-shadow-lg);
+  overflow: hidden;
+}
+
+:root[data-portal] .modal-header,
+:root[data-portal] .modal-footer {
+  border-color: var(--pp-line);
+  background: var(--pp-surface-2);
+}
+
+:root[data-portal] .modal-title {
+  font-family: var(--pp-font-display);
+  font-weight: 700;
+}
+
+:root[data-portal] .dropdown-menu {
+  border: 1px solid var(--pp-line);
+  border-radius: var(--pp-radius);
+  box-shadow: var(--pp-shadow);
+  padding: 6px;
+}
+
+:root[data-portal] .dropdown-item {
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 0.88rem;
+}
+
+:root[data-portal] .alert {
+  border-radius: var(--pp-radius);
+  border-left-width: 4px;
+  box-shadow: var(--pp-shadow-xs);
+}
+
+:root[data-portal] .sales-empty,
+:root[data-portal] .empty-state,
+:root[data-portal] .emptyState {
+  border-radius: var(--pp-radius) !important;
+  padding: clamp(22px, 3vw, 38px) !important;
+  text-align: center;
+  color: var(--pp-muted);
+}
+
+:root[data-portal] .monitorCard {
+  border-radius: var(--pp-radius) !important;
+  box-shadow: var(--pp-shadow-sm) !important;
+  transition: transform 0.22s var(--pp-ease), box-shadow 0.22s var(--pp-ease);
+}
+
+:root[data-portal] .monitorCard:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--pp-shadow) !important;
+}
+
+:root[data-portal] .progress {
+  border-radius: var(--pp-pill);
+  height: 8px;
+  background: var(--pp-surface-3);
+}
+
+:root[data-portal] .progress-bar {
+  border-radius: var(--pp-pill);
+}
+
+:root[data-portal] .page-link {
+  border-radius: 9px;
+  border-color: var(--pp-line);
+  color: var(--pp-ink-soft);
+}
+
+:root[data-portal] .page-item.active .page-link {
+  background: var(--panel-accent, #134743);
+  border-color: var(--panel-accent, #134743);
+  color: #ffffff;
+}
+
+:root[data-portal] .nav-tabs .nav-link {
+  border-radius: 10px 10px 0 0;
+  font-weight: 600;
+}
+
+/* ------------------------------------------------------------
+   11. SCROLLBARS
+   ------------------------------------------------------------ */
+:root[data-portal] .mainContent::-webkit-scrollbar,
+:root[data-portal] .table-responsive::-webkit-scrollbar,
+:root[data-portal] .activityFeedTray::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+:root[data-portal] .mainContent::-webkit-scrollbar-thumb,
+:root[data-portal] .table-responsive::-webkit-scrollbar-thumb,
+:root[data-portal] .activityFeedTray::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--panel-accent, #134743) 28%, transparent);
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+
+:root[data-portal] .mainContent::-webkit-scrollbar-track,
+:root[data-portal] .table-responsive::-webkit-scrollbar-track,
+:root[data-portal] .activityFeedTray::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* ------------------------------------------------------------
+   12. RESPONSIVE
+   ------------------------------------------------------------ */
+@media (max-width: 992px) {
+  :root[data-portal] .adminPageContainer > .pageHeader {
+    padding: 16px 18px !important;
+  }
+}
+
+@media (max-width: 768px) {
+  :root[data-portal] .mainContent {
+    padding: 14px 12px 36px;
+  }
+
+  /* The live punch-clock header is icon + copy + status pill. Let it wrap
+     instead of clipping the pill on narrow screens. */
+  :root[data-portal] .emp-portal .emp-live-clock__head {
+    flex-wrap: wrap;
+    row-gap: 10px;
+  }
+
+  :root[data-portal] .emp-portal .emp-live-clock__badge {
+    margin-left: 0;
+  }
+
+  :root[data-portal] .adminPageContainer > .pageHeader {
+    flex-direction: column;
+    align-items: flex-start !important;
+  }
+
+  :root[data-portal] .pageActions {
+    width: 100%;
+  }
+
+  :root[data-portal] .pageTitle,
+  :root[data-portal] .adminPageTitle {
+    font-size: 1.35rem !important;
+  }
+
+  :root[data-portal] .mainContent .card,
+  :root[data-portal] .mainContent .statCard {
+    border-radius: var(--pp-radius) !important;
+  }
+
+  :root[data-portal] .mainContent .table {
+    font-size: 0.84rem;
+  }
+}
+
+@media (max-width: 576px) {
+  :root[data-portal] .card-body {
+    padding: 14px;
+  }
+
+  :root[data-portal] .statCard {
+    padding: 14px 16px !important;
+  }
+
+  :root[data-portal] .mainContent .table thead th,
+  :root[data-portal] .mainContent .table tbody td {
+    padding: 0.6rem 0.7rem !important;
+  }
+}
+
+/* ------------------------------------------------------------
+   13. DARK THEME
+   ------------------------------------------------------------ */
+:root[data-portal][data-theme="dark"] {
+  --pp-ink: #eef6f3;
+  --pp-ink-soft: #cfe0db;
+  --pp-muted: #a3b8b3;
+  --pp-surface: #14221f;
+  --pp-surface-2: #101d1b;
+  --pp-surface-3: #1a2b27;
+  --pp-line: rgba(206, 228, 221, 0.14);
+  --pp-line-strong: rgba(206, 228, 221, 0.24);
+  --pp-gold-soft: rgba(230, 194, 74, 0.18);
+
+  --pp-shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.38);
+  --pp-shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.35), 0 10px 26px rgba(0, 0, 0, 0.32);
+  --pp-shadow: 0 16px 40px rgba(0, 0, 0, 0.46);
+  --pp-shadow-lg: 0 30px 76px rgba(0, 0, 0, 0.55);
+}
+
+:root[data-portal][data-theme="dark"] .mainContent {
+  background:
+    radial-gradient(1100px 520px at 100% -8%, var(--panel-glow, rgba(143, 208, 196, 0.1)), transparent 62%),
+    radial-gradient(900px 480px at -10% 0%, rgba(230, 194, 74, 0.06), transparent 55%),
+    linear-gradient(180deg, #0d1614 0%, #0b1412 100%) !important;
+  color: var(--pp-ink);
+}
+
+:root[data-portal][data-theme="dark"] .adminPageContainer > .pageHeader {
+  background:
+    linear-gradient(135deg, rgba(20, 34, 31, 0.96), rgba(16, 29, 27, 0.82)),
+    linear-gradient(120deg, var(--panel-accent-soft, rgba(143, 208, 196, 0.14)), transparent 55%);
+  border-color: var(--pp-line) !important;
+  border-left-color: var(--panel-accent, #4f8c85) !important;
+  box-shadow: var(--pp-shadow-sm);
+}
+
+:root[data-portal][data-theme="dark"] .pageTitle,
+:root[data-portal][data-theme="dark"] .adminPageTitle {
+  color: #eef6f3 !important;
+}
+
+:root[data-portal][data-theme="dark"] .pageSubtitle,
+:root[data-portal][data-theme="dark"] .adminPageSubtitle {
+  color: #a3b8b3 !important;
+}
+
+:root[data-portal][data-theme="dark"] .mainContent .card,
+:root[data-portal][data-theme="dark"] .mainContent .statCard,
+:root[data-portal][data-theme="dark"] .mainContent [class*="panelCard"] {
+  background-color: var(--pp-surface) !important;
+  border-color: var(--pp-line) !important;
+  box-shadow: inset 0 3px 0 var(--panel-accent, #4f8c85), var(--pp-shadow-sm) !important;
+}
+
+:root[data-portal][data-theme="dark"] .card-header,
+:root[data-portal][data-theme="dark"] .cardHeader {
+  background: linear-gradient(135deg, var(--panel-accent-soft, rgba(143, 208, 196, 0.14)), rgba(255, 255, 255, 0.025)) !important;
+  border-bottom-color: var(--pp-line) !important;
+}
+
+:root[data-portal][data-theme="dark"] .statLabel,
+:root[data-portal="sales"][data-theme="dark"] .sales-stat__label,
+:root[data-portal="employee"][data-theme="dark"] .emp-portal .emp-stat__label {
+  color: var(--pp-muted) !important;
+}
+
+:root[data-portal][data-theme="dark"] .statValue,
+:root[data-portal="sales"][data-theme="dark"] .sales-stat__value,
+:root[data-portal="employee"][data-theme="dark"] .emp-portal .emp-stat__value {
+  color: #eef6f3 !important;
+}
+
+:root[data-portal="sales"][data-theme="dark"] .sales-stat,
+:root[data-portal="employee"][data-theme="dark"] .emp-portal .emp-stat {
+  background: linear-gradient(145deg, #14211e, #101d1b) !important;
+  border-color: var(--pp-line) !important;
+}
+
+:root[data-portal][data-theme="dark"] .mainContent .table-responsive {
+  border-color: var(--pp-line);
+  background: var(--pp-surface);
+}
+
+:root[data-portal][data-theme="dark"] .mainContent .table {
+  color: #e8f0ed;
+  --bs-table-bg: transparent;
+  --bs-table-color: #e8f0ed;
+  --bs-table-border-color: rgba(194, 220, 212, 0.12);
+}
+
+:root[data-portal][data-theme="dark"] .mainContent .table thead th {
+  background: linear-gradient(180deg, #1a2b27, #14221f) !important;
+  color: #dff3ee !important;
+  border-bottom-color: rgba(143, 208, 196, 0.24) !important;
+}
+
+:root[data-portal][data-theme="dark"] .mainContent .table tbody td,
+:root[data-portal][data-theme="dark"] .mainContent .table tbody th {
+  border-color: rgba(194, 220, 212, 0.1) !important;
+}
+
+:root[data-portal][data-theme="dark"] .mainContent .table tbody tr:nth-child(even) {
+  background: rgba(255, 255, 255, 0.028) !important;
+}
+
+:root[data-portal][data-theme="dark"] .form-control,
+:root[data-portal][data-theme="dark"] .form-select {
+  background-color: #101d1b;
+  border-color: var(--pp-line-strong);
+  color: #eef6f3;
+}
+
+:root[data-portal][data-theme="dark"] .form-control::placeholder {
+  color: #8fa39e;
+}
+
+:root[data-portal][data-theme="dark"] .input-group-text {
+  background: #16221f;
+  border-color: var(--pp-line-strong);
+  color: #d5e3df;
+}
+
+:root[data-portal][data-theme="dark"] .modal-content {
+  background: var(--pp-surface);
+  border-color: var(--pp-line);
+}
+
+:root[data-portal][data-theme="dark"] .modal-header,
+:root[data-portal][data-theme="dark"] .modal-footer {
+  background: #182926;
+  border-color: var(--pp-line);
+}
+
+:root[data-portal][data-theme="dark"] .dropdown-menu {
+  background: var(--pp-surface);
+  border-color: var(--pp-line);
+}
+
+:root[data-portal][data-theme="dark"] .btn-outline-secondary {
+  border-color: var(--pp-line-strong) !important;
+  color: #cfe0db !important;
+}
+
+:root[data-portal][data-theme="dark"] .btn-outline-secondary:hover,
+:root[data-portal][data-theme="dark"] .btn-outline-secondary:focus {
+  background: rgba(194, 220, 212, 0.14) !important;
+  border-color: rgba(194, 220, 212, 0.34) !important;
+  color: #ffffff !important;
+}
+
+:root[data-portal][data-theme="dark"] .btn-outline-primary {
+  background: transparent;
+  border-color: color-mix(in srgb, var(--panel-accent, #4f8c85) 60%, transparent) !important;
+  color: #a9d8d1 !important;
+}
+
+:root[data-portal][data-theme="dark"] .btn-outline-primary:hover,
+:root[data-portal][data-theme="dark"] .btn-outline-primary:focus {
+  background: var(--panel-accent, #4f8c85) !important;
+  border-color: var(--panel-accent, #4f8c85) !important;
+  color: #081a18 !important;
+}
+
+:root[data-portal][data-theme="dark"] .progress {
+  background: #1a2b27;
+}
+
+:root[data-portal][data-theme="dark"] .page-link {
+  background: var(--pp-surface);
+  border-color: var(--pp-line);
+  color: #cfe0db;
+}
+
+/* ------------------------------------------------------------
+   14. MOTION SAFETY
+   ------------------------------------------------------------ */
+/* Touch devices have no hover; avoid cards sticking in the lifted state. */
+@media (hover: none) {
+  :root[data-portal] .mainContent .card:hover,
+  :root[data-portal] .mainContent .statCard:hover,
+  :root[data-portal] .mainContent .monitorCard:hover,
+  :root[data-portal="sales"] .sales-stat:hover,
+  :root[data-portal="employee"] .emp-portal .emp-stat:hover,
+  :root[data-portal] .btn:not(.btn-link):not(.btn-close):hover {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-portal] .mainContent *,
+  :root[data-portal] .mainContent *::before,
+  :root[data-portal] .mainContent *::after {
+    transition-duration: 0.001ms !important;
+    animation-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  :root[data-portal] .mainContent .card:hover,
+  :root[data-portal] .mainContent .statCard:hover,
+  :root[data-portal] .mainContent .monitorCard:hover,
+  :root[data-portal="sales"] .sales-stat:hover,
+  :root[data-portal="employee"] .emp-portal .emp-stat:hover,
+  :root[data-portal] .btn:not(.btn-link):not(.btn-close):hover {
+    transform: none;
+  }
+}

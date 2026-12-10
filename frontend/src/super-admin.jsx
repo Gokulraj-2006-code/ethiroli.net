@@ -6,6 +6,7 @@ import './styles/admin.css';
 import SuperAdminApp from './SuperAdminApp.jsx';
 import ErrorBoundary from './components/shared/ErrorBoundary';
 import { registerServiceWorker } from './utils/registerServiceWorker';
+import './styles/panel-polish.css';
 
 registerServiceWorker();
 
