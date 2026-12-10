@@ -14,6 +14,7 @@ export default function Navbar({ role, onSearchClick, onToggleFeed, unreadFeedCo
   const themeCtx = useTheme();
   const theme = themeCtx?.theme || 'light';
   const toggleTheme = themeCtx?.toggle;
+  const isEmpDark = (themeCtx?.employeeTheme || 'light') === 'dark';
   const dispatch = useAppDispatch();
   const sidebarOpen = useAppSelector((state) => state.ui.sidebarOpen);
   const navigate = useNavigate();
@@ -116,6 +117,16 @@ export default function Navbar({ role, onSearchClick, onToggleFeed, unreadFeedCo
         {/* Activity feed is not part of the CEO read-only monitoring surface. */}
         {['EMPLOYEE', 'INTERN'].includes(String(currentRole || '').toUpperCase()) ? (
           <>
+            <button
+              type="button"
+              className="portalNotificationBtn empThemeToggleBtn"
+              onClick={() => themeCtx?.toggleEmployeeTheme?.()}
+              title={isEmpDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+              aria-label={isEmpDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+              aria-pressed={isEmpDark}
+            >
+              <i className={`bi ${isEmpDark ? 'bi-sun-fill' : 'bi-moon-stars-fill'}`} aria-hidden="true"></i>
+            </button>
             <NotificationBell />
             <button
               type="button"
