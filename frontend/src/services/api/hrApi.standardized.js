@@ -120,6 +120,10 @@ export const deleteDocument = async (id) => {
   return standardFetch(axiosInstance.delete(`/v1/documents/${id}`));
 };
 
+export const verifyDocument = async (id, status = 'VERIFIED') => {
+  return standardFetch(axiosInstance.patch(`/v1/documents/${encodeURIComponent(id)}/verify`, { status }));
+};
+
 export const listHrDocumentRecipients = async () => standardFetch(axiosInstance.get('/v1/hr/issued-documents/recipients'));
 export const listHrIssuedDocuments = async () => standardFetch(axiosInstance.get('/v1/hr/issued-documents'));
 export const issueHrDocument = async (payload) => standardFetch(axiosInstance.post('/v1/hr/issued-documents', payload, { timeout: 60000 }));
