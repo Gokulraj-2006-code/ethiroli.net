@@ -1,4 +1,4 @@
-﻿import React, { useState } from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import ApplyModal from './ApplyModal';
 
@@ -104,7 +104,7 @@ const CareerContent = () => {
 
           <div className="career-openings-grid">
             {openings.map((job, index) => (
-              <article className="ab-card-premium career-opening-card" key={job.role}>
+              <article className="career-opening-card" key={job.role}>
                 <div className="career-opening-card__top">
                   <span className="career-opening-card__index">0{index + 1}</span>
                   <h3>{job.title}</h3>

@@ -52,7 +52,7 @@ const PremiumMotionProvider = () => {
     useEffect(() => {
         const routeStage = document.querySelector('main');
         const revealTargets = document.querySelectorAll(
-            'main header, main section, .ab-card-premium, .et-card, .et-glass-card, .et-footer-dark'
+            'main header, main section:not(#openings), .ab-card-premium:not(.career-opening-card), .et-card, .et-glass-card, .et-footer-dark'
         );
 
         if (routeStage) {

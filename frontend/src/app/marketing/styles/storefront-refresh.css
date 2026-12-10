@@ -1387,7 +1387,15 @@ html body .et-cta-section::after {
 /* ---------------------------------------------------------------------------
    15. Career + projects
    --------------------------------------------------------------------------- */
-/* Career openings: six simple, motion-free cards (3 x 2 on desktop) */
+/* Career openings: six static, motion-free cards (3 x 2 on desktop) */
+html body #openings,
+html body #openings .career-opening-card {
+    opacity: 1 !important;
+    transform: none !important;
+    animation: none !important;
+    filter: none !important;
+}
+
 html body .career-openings-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1411,12 +1419,15 @@ html body .career-opening-card {
     border: 1px solid var(--sr-line);
     background: #fff;
     box-shadow: var(--sr-shadow-sm);
-    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    transition: none;
 }
 
-html body .career-opening-card:hover {
-    border-color: rgba(138, 163, 60, 0.45);
-    box-shadow: var(--sr-shadow);
+html body .career-opening-card:hover,
+html body .career-opening-card:focus-within {
+    transform: none !important;
+    animation: none !important;
+    border-color: var(--sr-line);
+    box-shadow: var(--sr-shadow-sm);
 }
 
 html body .career-opening-card__top {
