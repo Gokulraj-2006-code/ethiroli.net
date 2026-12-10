@@ -91,9 +91,11 @@ app.use(cors({
 // Security headers
 app.use(securityHeaders);
 
-// Apply global rate limiting and CSRF protection
+// Apply global rate limiting and CSRF protection on all API entry points
 app.use('/api', apiLimiter);
 app.use('/api', csrfProtection);
+app.use('/v1', apiLimiter);
+app.use('/v1', csrfProtection);
 
 // Forward unversioned API calls (e.g., /api/tenants -> /api/v1/tenants)
 app.use('/api', (req, res, next) => {

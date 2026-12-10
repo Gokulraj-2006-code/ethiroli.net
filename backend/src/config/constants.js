@@ -393,31 +393,64 @@ const DEFAULT_ORIGIN_LIST = [
   'http://ethiroli.net',
   'https://www.ethiroli.net',
   'http://www.ethiroli.net',
+  'https://ethiroli-net.onrender.com',
   'https://ethiroli-preview.vercel.app'
 ];
 
-const parsedEnvOrigins = (process.env.ALLOWED_ORIGINS || process.env.FRONTEND_ORIGIN || '')
-  .split(',')
-  .map(o => o.trim())
-  .filter(Boolean);
+const normalizeOrigin = (value) => {
+  if (!value || typeof value !== 'string') return null;
+  const trimmed = value.trim();
+  if (!trimmed || trimmed === '*') return null;
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+      return null;
+    }
+    return parsed.origin;
+  } catch {
+    return null;
+  }
+};
 
-export const ALLOWED_ORIGINS = Array.from(new Set([...DEFAULT_ORIGIN_LIST, ...parsedEnvOrigins]));
+const parseEnvOrigins = () => {
+  const rawSources = [
+    process.env.ALLOWED_ORIGINS,
+    process.env.FRONTEND_ORIGIN,
+    process.env.TRUSTED_ORIGINS,
+    process.env.CLIENT_URL,
+    process.env.CORS_ORIGIN,
+    process.env.RENDER_EXTERNAL_URL
+  ].filter(Boolean);
+
+  const normalized = [];
+  for (const source of rawSources) {
+    for (const entry of String(source).split(',')) {
+      const origin = normalizeOrigin(entry);
+      if (origin) normalized.push(origin);
+    }
+  }
+  return normalized;
+};
+
+export const getAllowedOrigins = () =>
+  Array.from(new Set([...DEFAULT_ORIGIN_LIST, ...parseEnvOrigins()]));
+
+export const ALLOWED_ORIGINS = getAllowedOrigins();
 
 /**
- * Single source of truth for "may this browser talk to us?".
+ * Single source of truth for origin allowlist checks across CORS, Socket.IO, and CSRF.
  *
- * The allow-list covers the deployed origins, and any loopback host is allowed
- * on purpose so a developer can serve a portal on whatever port is free (the
- * intern and project-manager dev servers use 3100 and 3200). Socket.IO needs
- * this as a function: given a plain array it allow-lists exact strings only, so
- * a new dev port fails the handshake with no Access-Control-Allow-Origin header
- * while ordinary REST calls from that same port still work.
+ * - Rejects wildcard `*` and malformed / non-HTTP(S) origins.
+ * - CORS/Socket allow missing `Origin` (`allowEmpty: true`) for same-origin and server calls;
+ *   CSRF passes `{ allowEmpty: false }` to strictly require a validated Origin or Referer.
  */
-export const isAllowedOrigin = (origin) => {
-  if (!origin) return true;
-  if (ALLOWED_ORIGINS.includes(origin)) return true;
+export const isAllowedOrigin = (origin, { allowEmpty = true } = {}) => {
+  if (!origin) return Boolean(allowEmpty);
+  const normalized = normalizeOrigin(origin);
+  if (!normalized) return false;
+  if (getAllowedOrigins().includes(normalized)) return true;
   try {
-    const { hostname } = new URL(origin);
+    const { hostname } = new URL(normalized);
     if (['localhost', '127.0.0.1', '::1'].includes(hostname)) return true;
     if (hostname === 'ethiroli.net' || hostname.endsWith('.ethiroli.net')) return true;
     if (hostname.endsWith('.hostingersite.com') || hostname.endsWith('.hostinger.com')) return true;

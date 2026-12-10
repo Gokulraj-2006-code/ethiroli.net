@@ -28,16 +28,37 @@ const PORTAL_COOKIE_CONFIG = {
   INTERN: { path: '/app/intern', sameSite: 'lax' },
 };
 
-const getCookieConfig = (role) => {
-  const base = {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === 'production'
-  };
-  const portal = PORTAL_COOKIE_CONFIG[role];
-  if (portal) {
-    return { ...base, ...portal };
+const isHttpsRequest = (req) => {
+  if (process.env.COOKIE_SECURE === 'true') return true;
+  if (process.env.COOKIE_SECURE === 'false') return false;
+  const forwardedProto = String(req?.headers?.['x-forwarded-proto'] || '').split(',')[0].trim().toLowerCase();
+  return process.env.NODE_ENV === 'production' || Boolean(req?.secure) || forwardedProto === 'https';
+};
+
+const resolveSameSite = (defaultSameSite = 'lax') => {
+  const envSameSite = String(process.env.COOKIE_SAMESITE || '').trim().toLowerCase();
+  if (envSameSite === 'strict' || envSameSite === 'lax' || envSameSite === 'none') {
+    return envSameSite;
   }
-  return { ...base, path: '/', sameSite: 'lax' };
+  return defaultSameSite;
+};
+
+const buildSessionCookieOptions = (req, { role, portalConfig = null, expiresAt = undefined } = {}) => {
+  const cookiePath = portalConfig ? portalConfig.cookiePath : (PORTAL_COOKIE_CONFIG[role]?.path || '/');
+  const defaultSameSite = portalConfig ? 'lax' : (PORTAL_COOKIE_CONFIG[role]?.sameSite || 'lax');
+  const sameSite = resolveSameSite(defaultSameSite);
+  const secure = sameSite === 'none' ? true : isHttpsRequest(req);
+
+  const options = {
+    httpOnly: true,
+    secure,
+    sameSite,
+    path: cookiePath
+  };
+  if (expiresAt) {
+    options.expires = expiresAt;
+  }
+  return options;
 };
 
 const resolveExpectedRole = (portal) => {
@@ -212,16 +233,11 @@ export const login = asyncHandler(async (req, res) => {
   // IN/OUT flow over. Dev-only, opt-in, and scoped to listed demo accounts.
   await resetDemoAttendance(user);
 
-  const cookiePath = portalConfig ? portalConfig.cookiePath : (PORTAL_COOKIE_CONFIG[user.role]?.path || '/');
-  const cookieSameSite = portalConfig ? 'lax' : (PORTAL_COOKIE_CONFIG[user.role]?.sameSite || 'lax');
-
-  res.cookie('session_token', token, {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
-    sameSite: cookieSameSite,
-    path: cookiePath,
-    expires: expiresAt
-  });
+  res.cookie(
+    'session_token',
+    token,
+    buildSessionCookieOptions(req, { role: user.role, portalConfig, expiresAt })
+  );
 
   await AuditLog.create({
     user_id: user.id,
@@ -290,16 +306,11 @@ export const verifyMfa = asyncHandler(async (req, res) => {
   // IN/OUT flow over. Dev-only, opt-in, and scoped to listed demo accounts.
   await resetDemoAttendance(user);
 
-  const cookiePath = portalConfig ? portalConfig.cookiePath : (PORTAL_COOKIE_CONFIG[user.role]?.path || '/');
-  const cookieSameSite = portalConfig ? 'lax' : (PORTAL_COOKIE_CONFIG[user.role]?.sameSite || 'lax');
-
-  res.cookie('session_token', token, {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
-    sameSite: cookieSameSite,
-    path: cookiePath,
-    expires: expiresAt
-  });
+  res.cookie(
+    'session_token',
+    token,
+    buildSessionCookieOptions(req, { role: user.role, portalConfig, expiresAt })
+  );
 
   await AuditLog.create({
     user_id: user.id,
@@ -325,11 +336,14 @@ export const logout = asyncHandler(async (req, res) => {
     await Session.deleteByToken(token);
   }
 
-  const cookiePath = portalSlug
-    ? (getPortalConfigBySlug(portalSlug)?.cookiePath || '/')
-    : '/';
-
-  res.clearCookie('session_token', { path: cookiePath });
+  const clearPortalConfig = portalSlug ? getPortalConfigBySlug(portalSlug) : null;
+  res.clearCookie(
+    'session_token',
+    buildSessionCookieOptions(req, {
+      role: req.user?.role,
+      portalConfig: clearPortalConfig || { cookiePath: '/' }
+    })
+  );
   await AuditLog.create({
     user_id: req.user?.id || null,
     action: 'LOGOUT',
@@ -436,13 +450,11 @@ export const impersonate = asyncHandler(async (req, res) => {
     impersonation_origin_token: originToken
   });
 
-  res.cookie('session_token', token, {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
-    sameSite: PORTAL_COOKIE_CONFIG[target.role]?.sameSite || 'lax',
-    path: PORTAL_COOKIE_CONFIG[target.role]?.path || '/',
-    expires: expiresAt
-  });
+  res.cookie(
+    'session_token',
+    token,
+    buildSessionCookieOptions(req, { role: target.role, expiresAt })
+  );
 
   await AuditLog.create({
     user_id: req.user.id,
@@ -496,13 +508,14 @@ export const stopImpersonation = asyncHandler(async (req, res) => {
     throw new AuthenticationError('Unable to restore your original account.');
   }
 
-  res.cookie('session_token', originToken, {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
-    sameSite: PORTAL_COOKIE_CONFIG[originUser.role]?.sameSite || 'lax',
-    path: PORTAL_COOKIE_CONFIG[originUser.role]?.path || '/',
-    expires: originSession.expires_at ? new Date(originSession.expires_at) : undefined
-  });
+  res.cookie(
+    'session_token',
+    originToken,
+    buildSessionCookieOptions(req, {
+      role: originUser.role,
+      expiresAt: originSession.expires_at ? new Date(originSession.expires_at) : undefined
+    })
+  );
 
   await AuditLog.create({
     user_id: originUser.id,

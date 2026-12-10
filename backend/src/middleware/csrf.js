@@ -1,26 +1,18 @@
-import { AppError, AuthorizationError } from '../utils/errors.js';
-import { ALLOWED_ORIGINS as DEFAULT_ALLOWED_ORIGINS } from '../config/constants.js';
+import { AuthorizationError } from '../utils/errors.js';
+import { getAllowedOrigins, isAllowedOrigin } from '../config/constants.js';
 
-const envOrigins = (process.env.ALLOWED_ORIGINS || process.env.FRONTEND_ORIGIN || '')
-  .split(',')
-  .map(origin => origin.trim())
-  .filter(Boolean);
-
-const ALLOWED_ORIGINS = envOrigins.length > 0 ? envOrigins : DEFAULT_ALLOWED_ORIGINS;
-
-const isAllowedOrigin = (value) => {
-  if (!value) return false;
-  if (ALLOWED_ORIGINS.includes(value)) return true;
-  try {
-    const { hostname } = new URL(value);
-    if (['localhost', '127.0.0.1', '::1'].includes(hostname)) return true;
-    if (hostname === 'ethiroli.net' || hostname.endsWith('.ethiroli.net')) return true;
-    if (hostname.endsWith('.hostingersite.com') || hostname.endsWith('.hostinger.com')) return true;
-    if (hostname.endsWith('.vercel.app')) return true;
-  } catch {
-    return false;
+const extractRequestOrigin = (originHeader, refererHeader) => {
+  if (originHeader) {
+    return String(originHeader).trim();
   }
-  return false;
+  if (!refererHeader) {
+    return null;
+  }
+  try {
+    return new URL(refererHeader).origin;
+  } catch {
+    return null;
+  }
 };
 
 export const csrfProtection = (req, res, next) => {
@@ -37,7 +29,8 @@ export const csrfProtection = (req, res, next) => {
     return next();
   }
 
-  if (ALLOWED_ORIGINS.length === 0) {
+  const allowedOrigins = getAllowedOrigins();
+  if (allowedOrigins.length === 0) {
     return next(new AuthorizationError('CSRF Blocked: ALLOWED_ORIGINS is not configured.'));
   }
 
@@ -45,12 +38,16 @@ export const csrfProtection = (req, res, next) => {
     return next(new AuthorizationError('CSRF Blocked: No Origin or Referer header present.'));
   }
 
-  const checkUrl = origin || (referer ? new URL(referer).origin : null);
+  const checkUrl = extractRequestOrigin(origin, referer);
 
-  if (!checkUrl || !isAllowedOrigin(checkUrl)) {
+  if (!checkUrl || !isAllowedOrigin(checkUrl, { allowEmpty: false })) {
+    const details = process.env.NODE_ENV === 'production'
+      ? { receivedOrigin: checkUrl || null }
+      : { allowedOrigins, receivedOrigin: checkUrl || null };
+
     return next(new AuthorizationError(
-      `CSRF Blocked: Request origin '${checkUrl}' is not in the allowed list.`,
-      { allowedOrigins: ALLOWED_ORIGINS, receivedOrigin: checkUrl }
+      `CSRF Blocked: Request origin '${checkUrl || 'invalid'}' is not in the allowed list.`,
+      details
     ));
   }
 
