@@ -1580,13 +1580,23 @@ html body .page-hero-eyebrow {
    16. Motion + responsive
    --------------------------------------------------------------------------- */
 @media (max-width: 1024px) {
-    html body .replica-portfolio-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
     html body .replica-services-grid,
     html body .replica-why-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    /* Keep portfolio as horizontal scroll on tablet */
+    html body .replica-portfolio-grid {
+        display: flex;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        gap: clamp(18px, 2vw, 28px);
+        padding-bottom: 12px;
+    }
+    html body .replica-project-card {
+        flex: 0 0 auto;
+        width: clamp(280px, 30vw, 380px);
+        scroll-snap-align: start;
     }
 
     html body .career-openings-grid {
@@ -1639,10 +1649,23 @@ html body .page-hero-eyebrow {
 }
 
 @media (max-width: 640px) {
-    html body .replica-portfolio-grid,
     html body .replica-services-grid,
     html body .replica-why-grid {
         grid-template-columns: 1fr;
+    }
+    /* Keep portfolio as horizontal scroll on mobile */
+    html body .replica-portfolio-grid {
+        display: flex;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        gap: clamp(18px, 2vw, 28px);
+        padding-bottom: 12px;
+    }
+    html body .replica-project-card {
+        flex: 0 0 auto;
+        width: min(86vw, 300px);
+        scroll-snap-align: start;
     }
 
     /* Keep hero stats in 3 columns on mobile so all 3 are visible without scrolling */

@@ -2145,10 +2145,10 @@ button {
         gap: 40px;
     }
     .replica-services-grid,
-    .replica-portfolio-grid,
     .replica-why-grid {
         grid-template-columns: repeat(2, 1fr);
     }
+    /* Keep portfolio as horizontal scroll on tablet too */
     .replica-test-grid {
         grid-template-columns: 1fr;
     }
@@ -2159,9 +2159,24 @@ button {
 
 @media (max-width: 640px) {
     .replica-services-grid,
-    .replica-portfolio-grid,
     .replica-why-grid {
         grid-template-columns: 1fr;
+    }
+    /* Keep portfolio as horizontal scroll on mobile */
+    .replica-portfolio-grid {
+        display: flex;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        gap: 24px;
+        padding-bottom: 12px;
+        scrollbar-width: thin;
+        scrollbar-color: rgba(12, 26, 25, 0.35) transparent;
+    }
+    .replica-project-card {
+        flex: 0 0 auto;
+        width: 280px;
+        scroll-snap-align: start;
     }
     /* Keep hero stats in 3 columns on mobile so all 3 are visible without scrolling */
     .replica-hero-stats {
