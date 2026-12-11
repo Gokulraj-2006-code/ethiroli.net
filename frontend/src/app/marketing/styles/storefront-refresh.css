@@ -1668,9 +1668,9 @@ html body .page-hero-eyebrow {
         scroll-snap-align: start;
     }
 
-    /* Two column layout for hero stats on mobile */
+    /* One column layout for hero stats on mobile */
     html body .replica-hero-stats {
-        grid-template-columns: repeat(2, 1fr) !important;
+        grid-template-columns: 1fr !important;
         gap: 12px;
         padding-top: 20px;
     }

@@ -2179,9 +2179,9 @@ button {
         width: 280px;
         scroll-snap-align: start;
     }
-    /* Two column layout for hero stats on mobile */
+    /* One column layout for hero stats on mobile */
     .replica-hero-stats {
-        grid-template-columns: repeat(2, 1fr);
+        grid-template-columns: 1fr;
         gap: 12px;
         padding-top: 20px;
     }
