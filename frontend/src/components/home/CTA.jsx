@@ -39,7 +39,7 @@ const CTA = () => {
 
                     <div className="replica-cta-backdrop">
                         <img 
-                            src="/assets/images/projects/career-team.jpg" 
+                            src="/assets/images/projects/team-study-session.jpg" 
                             alt="Students studying together around a table" 
                             className="replica-cta-img"
                             loading="lazy"
