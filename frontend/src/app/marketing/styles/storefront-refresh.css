@@ -1645,8 +1645,23 @@ html body .page-hero-eyebrow {
         grid-template-columns: 1fr;
     }
 
+    /* Keep hero stats in 3 columns on mobile so all 3 are visible without scrolling */
     html body .replica-hero-stats {
-        grid-template-columns: 1fr;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+        padding-top: 20px;
+    }
+    html body .replica-stat-val {
+        font-size: 24px;
+    }
+    html body .replica-stat-lbl {
+        font-size: 10px;
+    }
+    /* Make laptop image responsive on mobile */
+    html body .replica-laptop-img {
+        height: auto;
+        aspect-ratio: 16/10;
+        max-height: 280px;
     }
 
     html body .replica-hero-float {

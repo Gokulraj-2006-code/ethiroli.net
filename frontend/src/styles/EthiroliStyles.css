@@ -2163,9 +2163,23 @@ button {
     .replica-why-grid {
         grid-template-columns: 1fr;
     }
+    /* Keep hero stats in 3 columns on mobile so all 3 are visible without scrolling */
     .replica-hero-stats {
-        grid-template-columns: 1fr;
-        gap: 16px;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+        padding-top: 20px;
+    }
+    .replica-stat-val {
+        font-size: 24px;
+    }
+    .replica-stat-lbl {
+        font-size: 10px;
+    }
+    /* Make laptop image responsive on mobile */
+    .replica-laptop-img {
+        height: auto;
+        aspect-ratio: 16/10;
+        max-height: 280px;
     }
     .replica-cta-content {
         padding: 36px 24px;
