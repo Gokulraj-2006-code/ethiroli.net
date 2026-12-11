@@ -63,7 +63,7 @@ describe('five portal routing', () => {
     ]));
     expect(pathsFor(ROLES.SALES)).toEqual(expect.arrayContaining([
       '/app/sales/budget',
-      '/app/sales/client-orders',
+      '/app/sales/client-projects',
       '/app/sales/projects',
       '/app/sales/todos',
     ]));

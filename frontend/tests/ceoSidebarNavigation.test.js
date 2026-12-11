@@ -28,7 +28,6 @@ describe('CEO Portal hamburger toggle and sidebar navigation', () => {
     const items = getNavigationForRole(ROLES.SUPER_ADMIN);
     expect(items).toEqual([
       { label: 'Company overview', path: '/app/super-admin/dashboard', icon: 'dashboard' },
-      { label: 'Contact enquiries', path: '/app/super-admin/enquiries', icon: 'mail' },
       { label: 'Leave monitoring', path: '/app/super-admin/leaves', icon: 'event' },
       { label: 'Staff administration', path: '/app/super-admin/staff', icon: 'people' },
       { label: 'Deactivation requests', path: '/app/super-admin/deactivation-requests', icon: 'person_off' },
