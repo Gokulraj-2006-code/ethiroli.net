@@ -442,7 +442,7 @@ html body .sitemap-links a {
         --site-nav-h: 82px;
     }
 
-    html body .replica-hero-grid,
+    /* Keep hero as 2 columns — do not stack on tablet/mobile */
     html body .replica-cta-banner,
     html body .et-srv-hero-grid,
     html body .legal-layout {

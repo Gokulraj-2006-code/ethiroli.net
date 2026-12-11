@@ -1584,7 +1584,7 @@ html body .page-hero-eyebrow {
     html body .replica-why-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
-    /* Keep portfolio as horizontal scroll on tablet */
+    /* Keep hero as 2 columns — do not stack on tablet */
     html body .replica-portfolio-grid {
         display: flex;
         flex-wrap: nowrap;
@@ -1680,11 +1680,14 @@ html body .page-hero-eyebrow {
     html body .replica-stat-lbl {
         font-size: 10px;
     }
-    /* Make laptop image responsive on mobile */
+    /* Laptop image stays visible on mobile — desktop aspect ratio */
     html body .replica-laptop-img {
+        width: 100%;
         height: auto;
-        aspect-ratio: 16/10;
-        max-height: 280px;
+        aspect-ratio: 16 / 10;
+        min-height: 200px;
+        max-height: 400px;
+        object-fit: cover;
     }
 
     html body .replica-hero-float {
