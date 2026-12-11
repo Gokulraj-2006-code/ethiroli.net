@@ -63,8 +63,8 @@ const CTA = () => {
 
                     <div className="replica-cta-backdrop">
                         <motion.img 
-                            src="/assets/images/banner/golden_ribbon_cta.jpg" 
-                            alt="Bigger Brighter Together" 
+                            src="/assets/images/projects/career-team.jpg" 
+                            alt="Ethiroli team members sitting together" 
                             className="replica-cta-img"
                             loading="lazy"
                             initial={{ opacity: 0, scale: 1.04 }}

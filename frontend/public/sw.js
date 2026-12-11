@@ -1,5 +1,5 @@
-const STATIC_CACHE = 'ethiroli-static-v2';
-const RUNTIME_CACHE = 'ethiroli-runtime-v2';
+const STATIC_CACHE = 'ethiroli-static-v3';
+const RUNTIME_CACHE = 'ethiroli-runtime-v3';
 
 const PRECACHE_URLS = ['/', '/index.html'];
 

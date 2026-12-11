@@ -23,7 +23,7 @@ const Hero = () => {
                     loop
                     playsInline
                     preload="metadata"
-                    poster="/assets/images/banner/golden_ribbon_hero.jpg"
+                    poster="/assets/images/projects/seminar-empowering-students.jpg"
                     className="replica-hero-bg-video"
                 >
                     <source src="/assets/images/ethiroli.mp4" type="video/mp4" />
@@ -114,8 +114,8 @@ const Hero = () => {
                             transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut' }}
                         >
                             <img
-                                src="/assets/images/banner/golden_ribbon_hero.jpg"
-                                alt="Ideas Strategy Content Growth"
+                                src="/assets/images/projects/seminar-empowering-students.jpg"
+                                alt="Students sitting together at an Ethiroli seminar"
                                 className="replica-laptop-img"
                             />
                             <motion.div
