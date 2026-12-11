@@ -533,7 +533,14 @@ html body .sitemap-links a {
     }
 
     html body .replica-laptop-img {
-        height: clamp(200px, 56vw, 320px);
+        width: 100%;
+        height: auto;
+        aspect-ratio: 16 / 10;
+        min-height: 180px;
+        max-height: 320px;
+        object-fit: cover;
+        border: 2px solid var(--base-olive, #819E35);
+        border-radius: var(--radius-md, 12px);
     }
 
     html body .replica-hero-ctas {
@@ -550,6 +557,7 @@ html body .sitemap-links a {
     html body .replica-hero-stats {
         gap: 12px;
         padding-top: 20px;
+        grid-template-columns: repeat(2, 1fr) !important;
     }
 
     html body .replica-service-card,

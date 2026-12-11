@@ -2179,9 +2179,9 @@ button {
         width: 280px;
         scroll-snap-align: start;
     }
-    /* Keep hero stats in 3 columns on mobile so all 3 are visible without scrolling */
+    /* Two column layout for hero stats on mobile */
     .replica-hero-stats {
-        grid-template-columns: repeat(3, 1fr);
+        grid-template-columns: repeat(2, 1fr);
         gap: 12px;
         padding-top: 20px;
     }
@@ -2191,14 +2191,16 @@ button {
     .replica-stat-lbl {
         font-size: 10px;
     }
-    /* Laptop image stays visible on mobile — desktop aspect ratio */
+    /* Laptop image — front side photo in mobile view with border */
     .replica-laptop-img {
         width: 100%;
         height: auto;
         aspect-ratio: 16 / 10;
-        min-height: 200px;
-        max-height: 400px;
+        min-height: 180px;
+        max-height: 320px;
         object-fit: cover;
+        border: 2px solid var(--base-olive, #819E35);
+        border-radius: var(--radius-md, 12px);
     }
     .replica-cta-content {
         padding: 36px 24px;
