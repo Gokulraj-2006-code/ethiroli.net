@@ -1668,28 +1668,28 @@ html body .page-hero-eyebrow {
         scroll-snap-align: start;
     }
 
-    /* One column layout for hero stats on mobile */
+    /* Match the desktop three-across stat row on phones */
     html body .replica-hero-stats {
-        grid-template-columns: 1fr !important;
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
         gap: 12px;
         padding-top: 20px;
     }
     html body .replica-stat-val {
-        font-size: 24px;
+        font-size: clamp(1.35rem, 6vw, 1.75rem);
     }
     html body .replica-stat-lbl {
-        font-size: 10px;
+        font-size: clamp(0.62rem, 2.6vw, 0.72rem);
+        line-height: 1.35;
     }
-    /* Laptop image — front side photo in mobile view with border */
+    /* Keep desktop's framed media treatment (the frame provides the radius) */
     html body .replica-laptop-img {
         width: 100%;
         height: auto;
         aspect-ratio: 16 / 10;
-        min-height: 180px;
-        max-height: 320px;
+        max-height: none;
         object-fit: cover;
-        border: 2px solid var(--base-olive, #819E35);
-        border-radius: var(--sr-radius-md, 12px);
+        border: 0;
+        border-radius: 0;
     }
 
     html body .replica-hero-float {

@@ -504,6 +504,57 @@ html body .sitemap-links a {
         padding: calc(68px + 28px) 18px 36px;
     }
 
+    /* Phones: stack the hero exactly like the desktop layout does when the
+       viewport is too narrow for two readable columns (text first, media
+       second). Desktop rules are untouched because this only applies <=768px. */
+    html body .replica-hero-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: clamp(28px, 7vw, 40px);
+    }
+
+    html body .replica-hero-content,
+    html body .replica-hero-media {
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+    }
+
+    html body .replica-hero-media {
+        margin-inline: 0;
+    }
+
+    html body .replica-hero-title {
+        font-size: clamp(2.05rem, 8.6vw, 2.9rem);
+        line-height: 1.12;
+    }
+
+    html body .replica-hero-desc {
+        max-width: 100%;
+        font-size: clamp(0.98rem, 3.8vw, 1.12rem);
+    }
+
+    html body .replica-hero-stats {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: clamp(10px, 3vw, 18px);
+    }
+
+    html body .replica-stat-val {
+        font-size: clamp(1.45rem, 6.4vw, 1.95rem);
+    }
+
+    html body .replica-stat-lbl {
+        font-size: clamp(0.66rem, 2.7vw, 0.8rem);
+        line-height: 1.35;
+    }
+
+    html body .replica-laptop-img {
+        width: 100%;
+        height: auto;
+        aspect-ratio: 16 / 10;
+        max-height: none;
+        object-fit: cover;
+    }
+
     html body .et-footer-container {
         gap: 28px;
         text-align: left;
@@ -525,22 +576,22 @@ html body .sitemap-links a {
 
 @media (max-width: 640px) {
     html body .replica-hero-section {
-        padding-bottom: 32px;
+        padding-bottom: 0;
     }
 
     html body .replica-hero-title {
         font-size: clamp(1.9rem, 8vw, 2.5rem);
     }
 
+    /* Keep the same framed-image look as desktop; the frame already clips. */
     html body .replica-laptop-img {
         width: 100%;
         height: auto;
         aspect-ratio: 16 / 10;
-        min-height: 180px;
-        max-height: 320px;
+        max-height: none;
         object-fit: cover;
-        border: 2px solid var(--base-olive, #819E35);
-        border-radius: var(--radius-md, 12px);
+        border: 0;
+        border-radius: 0;
     }
 
     html body .replica-hero-ctas {
@@ -557,7 +608,7 @@ html body .sitemap-links a {
     html body .replica-hero-stats {
         gap: 12px;
         padding-top: 20px;
-        grid-template-columns: 1fr !important;
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
     }
 
     html body .replica-service-card,
