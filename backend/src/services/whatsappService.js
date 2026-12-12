@@ -14,7 +14,10 @@ import { logger } from '../config/logger.js';
  * For business-initiated messages (like a registration confirmation sent to a
  * number that has never messaged us) an approved template is required. Set
  * WHATSAPP_TEMPLATE_NAME / WHATSAPP_TEMPLATE_LANG to send a template instead
- * of free text; the template body parameters are filled in order.
+ * of free text. If the approved template declares a body variable, the first
+ * name is passed as {{1}}; if it declares none, the template is sent as-is.
+ * The shape is detected automatically from Meta's 132000 parameter-mismatch
+ * response and remembered.
  */
 
 const DEFAULT_COUNTRY_CODE = (process.env.WHATSAPP_DEFAULT_COUNTRY_CODE || '91').replace(/\D/g, '');
@@ -93,51 +96,104 @@ const postForm = async (url, { headers, body }) => {
   }
 };
 
+/**
+ * Meta error 132000 means the number of template body parameters does not
+ * match the approved template (e.g. the template has no {{1}} but we sent a
+ * value). Remember the shape that worked so only the first message pays for
+ * the probe.
+ */
+const templateParamModes = new Map();
+const templateKey = (name, language) => `${name}::${language}`;
+const metaErrorCode = (payload) => payload?.error?.code ?? payload?.error?.error_code ?? null;
+const metaErrorMessage = (payload, status) => payload?.error?.message || `Meta WhatsApp API responded ${status}`;
+
+const postMetaMessage = (provider, message) =>
+  postForm(`https://graph.facebook.com/${GRAPH_VERSION}/${provider.phoneNumberId}/messages`, {
+    headers: {
+      Authorization: `Bearer ${provider.token}`,
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify(message)
+  });
+
+const buildTemplateMessage = ({ to, templateName, templateLanguage, withParams, variables }) => {
+  const message = {
+    messaging_product: 'whatsapp',
+    recipient_type: 'individual',
+    to: to.replace(/^\+/, ''),
+    type: 'template',
+    template: {
+      name: templateName,
+      language: { code: templateLanguage }
+    }
+  };
+
+  if (withParams && variables?.length) {
+    message.template.components = [
+      {
+        type: 'body',
+        parameters: variables.map((value) => ({ type: 'text', text: String(value) }))
+      }
+    ];
+  }
+
+  return message;
+};
+
 const sendViaMeta = async (provider, to, body, options) => {
   const templateName = options.templateName || process.env.WHATSAPP_TEMPLATE_NAME?.trim();
   const templateLanguage = options.templateLanguage || process.env.WHATSAPP_TEMPLATE_LANG?.trim() || 'en';
 
-  const message = {
-    messaging_product: 'whatsapp',
-    recipient_type: 'individual',
-    to: to.replace(/^\+/, '')
-  };
+  if (!templateName) {
+    const { ok, status, payload } = await postMetaMessage(provider, {
+      messaging_product: 'whatsapp',
+      recipient_type: 'individual',
+      to: to.replace(/^\+/, ''),
+      type: 'text',
+      text: { preview_url: false, body }
+    });
 
-  if (templateName) {
-    message.type = 'template';
-    message.template = {
-      name: templateName,
-      language: { code: templateLanguage }
-    };
-    if (options.variables?.length) {
-      message.template.components = [
-        {
-          type: 'body',
-          parameters: options.variables.map((value) => ({ type: 'text', text: String(value) }))
-        }
-      ];
-    }
-  } else {
-    message.type = 'text';
-    message.text = { preview_url: false, body };
+    if (!ok) throw new Error(metaErrorMessage(payload, status));
+    return payload?.messages?.[0]?.id || null;
   }
 
-  const { ok, status, payload } = await postForm(
-    `https://graph.facebook.com/${GRAPH_VERSION}/${provider.phoneNumberId}/messages`,
-    {
-      headers: {
-        Authorization: `Bearer ${provider.token}`,
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify(message)
-    }
-  );
+  const hasVariables = Boolean(options.variables?.length);
+  const key = templateKey(templateName, templateLanguage);
+  const preferred = templateParamModes.get(key) || 'noParams';
+  const attempts = preferred === 'withParams' ? ['withParams', 'noParams'] : ['noParams', 'withParams'];
 
-  if (!ok) {
-    throw new Error(payload?.error?.message || `Meta WhatsApp API responded ${status}`);
+  let lastError = null;
+
+  for (const mode of attempts) {
+    if (mode === 'withParams' && !hasVariables) continue;
+
+    const { ok, status, payload } = await postMetaMessage(
+      provider,
+      buildTemplateMessage({
+        to,
+        templateName,
+        templateLanguage,
+        withParams: mode === 'withParams',
+        variables: options.variables
+      })
+    );
+
+    if (ok) {
+      templateParamModes.set(key, mode);
+      return payload?.messages?.[0]?.id || null;
+    }
+
+    lastError = new Error(metaErrorMessage(payload, status));
+    if (metaErrorCode(payload) !== 132000) throw lastError;
+
+    logger.warn('WhatsApp template parameters did not match the approved template; retrying', {
+      template: templateName,
+      language: templateLanguage,
+      tried: mode
+    });
   }
 
-  return payload?.messages?.[0]?.id || null;
+  throw lastError || new Error('Meta WhatsApp template send failed');
 };
 
 const sendViaTwilio = async (provider, to, body) => {
