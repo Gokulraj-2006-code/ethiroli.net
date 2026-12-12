@@ -3133,7 +3133,7 @@ font-size: clamp(2rem, 3vw, 24px); }
     .et-hero-section{
         height: 80vh;
     }
-    header{
+    header:not(.replica-hero-section){
         height: 80vh;
     }
 }
