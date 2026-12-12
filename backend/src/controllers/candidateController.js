@@ -3,6 +3,7 @@ import Job from '../models/Job.js';
 import AuditLog from '../models/AuditLog.js';
 import pool from '../config/database.js';
 import { broadcastToRole } from '../services/socketService.js';
+import { sendRegistrationConfirmation } from '../services/whatsappService.js';
 import { asyncHandler } from '../middleware/errorHandler.js';
 import { success } from '../utils/response.js';
 import { NotFoundError, ValidationError } from '../utils/errors.js';
@@ -153,6 +154,15 @@ export const createCandidate = asyncHandler(async (req, res) => {
 
   broadcastToRole('HR', 'candidate_created', candidatePayload);
   broadcastToRole('ADMIN', 'candidate_created', candidatePayload);
+
+  // Send the registration confirmation to the number the applicant entered.
+  // Deliberately not awaited: WhatsApp delivery (or an outage at the provider)
+  // must never slow down or fail a successful registration.
+  if (phone && (applicationInsertId || candidateId)) {
+    sendRegistrationConfirmation({ phone, fullName }).catch((error) => {
+      console.error('WhatsApp registration confirmation failed:', error.message);
+    });
+  }
 
   return success(res, 201, candidatePayload, 'Application submitted successfully. Our team will contact you soon.');
 });
