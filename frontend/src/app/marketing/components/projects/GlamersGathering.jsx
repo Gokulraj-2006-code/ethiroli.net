@@ -1,11 +1,9 @@
-import React, { useEffect, useRef, useState, useCallback } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { motion, animate } from 'framer-motion';
 import SEO from '../shared/SEO';
 // import './GlamersStyles.css';
 
 const GlamersGathering = () => {
-  const [lightboxOpen, setLightboxOpen] = useState(false);
-  const [lightboxSrc, setLightboxSrc] = useState('');
   const countersStartedRef = useRef(false);
   const revealRefs = useRef([]);
   const impactRef = useRef(null);
@@ -70,25 +68,6 @@ const GlamersGathering = () => {
     return () => observer.disconnect();
   }, []);
 
-  const openLightbox = useCallback((src) => {
-    setLightboxSrc(src);
-    setLightboxOpen(true);
-    document.body.style.overflow = 'hidden';
-  }, []);
-
-  const closeLightbox = useCallback(() => {
-    setLightboxOpen(false);
-    document.body.style.overflow = 'auto';
-  }, []);
-
-  useEffect(() => {
-    const handleKey = (e) => {
-      if (e.key === 'Escape') closeLightbox();
-    };
-    document.addEventListener('keydown', handleKey);
-    return () => document.removeEventListener('keydown', handleKey);
-  }, [closeLightbox]);
-
   const addToRefs = (el) => {
     if (el && !revealRefs.current.includes(el)) {
       revealRefs.current.push(el);
@@ -113,7 +92,6 @@ const GlamersGathering = () => {
           </p>
           <div className="hero-buttons">
             <a href="#showcase" className="btn">View Project</a>
-            <a href="#gallery" className="btn btn-outline">Explore Gallery</a>
           </div>
         </motion.div>
       </section>
@@ -136,12 +114,6 @@ const GlamersGathering = () => {
                 <li><span className="check-icon">✔</span> Event Promotion</li>
                 <li><span className="check-icon">✔</span> Audience Engagement</li>
               </ul>
-            </motion.div>
-            <motion.div className="mockup-wrapper reveal" ref={addToRefs} variants={fadeUp} whileHover={{ scale: 1.02, rotate: -0.5 }}>
-              <img
-                src="https://picsum.photos/seed/partnership/600/400"
-                alt="Partnership Visuals"
-              />
             </motion.div>
           </div>
         </div>
@@ -186,23 +158,11 @@ const GlamersGathering = () => {
                 <li><span className="check-icon">✔</span> Event Showcase</li>
               </ul>
             </div>
-            <motion.div className="showcase-img" whileHover={{ scale: 1.02 }}>
-              <img
-                src="https://picsum.photos/seed/laptop/600/400"
-                alt="Website Design"
-              />
-            </motion.div>
           </motion.div>
 
           {/* Social Media */}
           <motion.div className="showcase-block reverse reveal" ref={addToRefs} variants={fadeUp} whileHover={{ y: -6 }}>
             
-            <motion.div className="showcase-img" whileHover={{ scale: 1.02 }}>
-              <img
-                src="https://picsum.photos/seed/social/600/500"
-                alt="Social Media"
-              />
-            </motion.div>
             <div className="showcase-text">
               <h3>Social Media Presence</h3>
               <p>
@@ -224,12 +184,6 @@ const GlamersGathering = () => {
                 Developed a consistent visual identity combining glamour, elegance, and modern digital aesthetics to strengthen the event's presence online.
               </p>
             </div>
-            <motion.div className="showcase-img" whileHover={{ scale: 1.02 }}>
-              <img
-                src="https://picsum.photos/seed/branding/600/400"
-                alt="Branding"
-              />
-            </motion.div>
           </motion.div>
         </div>
       </section>
@@ -255,66 +209,6 @@ const GlamersGathering = () => {
               <span className="stat-number"><Counter target={100} /></span>
               <span className="stat-label">Assets</span>
             </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ===== GALLERY SECTION ===== */}
-      <section id="gallery" className="gallery-section">
-        <div className="container">
-          <div className="gallery-header reveal" ref={addToRefs}>
-            <h2>Event Gallery</h2>
-          </div>
-          <div className="masonry-grid">
-            <motion.div
-              className="gallery-item tall reveal"
-              ref={addToRefs}
-              onClick={() =>
-                openLightbox('https://picsum.photos/seed/glam1/600/800')
-              }
-              variants={fadeUp}
-              whileHover={{ scale: 1.03 }}
-            >
-              <img src="https://picsum.photos/seed/glam1/600/800" alt="Gallery 1" />
-              <div className="gallery-overlay"><span>View</span></div>
-            </motion.div>
-            <motion.div
-              className="gallery-item reveal"
-              ref={addToRefs}
-              onClick={() =>
-                openLightbox('https://picsum.photos/seed/glam2/400/400')
-              }
-              variants={fadeUp}
-              whileHover={{ scale: 1.03 }}
-            >
-              <img src="https://picsum.photos/seed/glam2/400/400" alt="Gallery 2" />
-              <div className="gallery-overlay"><span>View</span></div>
-            </motion.div>
-            <motion.div
-              className="gallery-item reveal"
-              ref={addToRefs}
-              onClick={() =>
-                openLightbox('https://picsum.photos/seed/glam3/400/400')
-              }
-              variants={fadeUp}
-              whileHover={{ scale: 1.03 }}
-            >
-              <img src="https://picsum.photos/seed/glam3/400/400" alt="Gallery 3" />
-              <div className="gallery-overlay"><span>View</span></div>
-            </motion.div>
-            <motion.div
-              className="gallery-item wide reveal"
-              ref={addToRefs}
-              onClick={() =>
-                openLightbox('https://picsum.photos/seed/glam4/800/400')
-              }
-              variants={fadeUp}
-              whileHover={{ scale: 1.03 }}
-            >
-              <img src="https://picsum.photos/seed/glam4/800/400" alt="Gallery 4" />
-              <div className="gallery-overlay"><span>View</span></div>
-            </motion.div>
-            
           </div>
         </div>
       </section>
@@ -362,27 +256,6 @@ const GlamersGathering = () => {
         </motion.div>
       </section>
 
-      {/* ===== BEHIND THE SCENES ===== */}
-      {/* <section className="bts-section">
-        <motion.div className="container reveal" ref={addToRefs} variants={fadeUp}>
-          <h2>Behind The Scenes</h2>
-          <div className="bts-grid">
-            <div className="bts-item">
-              <img src="https://picsum.photos/seed/bts1/400/400" alt="BTS 1" />
-            </div>
-            <div className="bts-item">
-              <img src="https://picsum.photos/seed/bts2/400/400" alt="BTS 2" />
-            </div>
-            <div className="bts-item">
-              <img src="https://picsum.photos/seed/bts3/400/400" alt="BTS 3" />
-            </div>
-            <div className="bts-item">
-              <img src="https://picsum.photos/seed/bts4/400/400" alt="BTS 4" />
-            </div>
-          </div>
-        </motion.div>
-      </section> */}
-
       {/* ===== CTA SECTION ===== */}
       <section className="cta-section">
         <div className="container reveal" ref={addToRefs}>
@@ -395,21 +268,6 @@ const GlamersGathering = () => {
           </div>
         </div>
       </section>
-
-      {/* ===== LIGHTBOX ===== */}
-      {lightboxOpen && (
-        <div
-          className="lightbox active"
-          onClick={(e) => {
-            if (e.target.tagName !== 'IMG') closeLightbox();
-          }}
-        >
-          <button className="lightbox-close" onClick={closeLightbox}>
-            ✕
-          </button>
-          <img src={lightboxSrc} alt="Full view" />
-        </div>
-      )}
     </div>
   );
 };

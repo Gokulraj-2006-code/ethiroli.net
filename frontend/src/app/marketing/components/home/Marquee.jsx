@@ -4,7 +4,7 @@ import { motion } from 'framer-motion';
 const clientLogos = [
     {
         name: "ATTI CAFE",
-        logo: "/assets/images/logos/atti_cafe.svg"
+        logo: "/assets/images/logos/atti_cafe.jpg"
     },
     {
         name: "PASTRY NATION",
@@ -24,7 +24,15 @@ const clientLogos = [
     },
     {
         name: "ARUVI TOURS",
-        logo: "/assets/images/logos/aruvi_tours.svg"
+        logo: "/assets/images/logos/aruvi_tours.png"
+    },
+    {
+        name: "AADILA",
+        logo: "/assets/images/logos/aadila.png"
+    },
+    {
+        name: "RIWORTH",
+        logo: "/assets/images/logos/riworth.png"
     }
 ];
 

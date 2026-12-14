@@ -89,11 +89,6 @@ export default function EthiroliSeminar() {
           variants={stagger}
         >
           <div className="hero__bg">
-            <img
-              src="/assets/images/projects/webinar-digital-marketing.jpg"
-              alt="Digital marketing webinar presentation"
-              className="hero__img"
-            />
             <div className="hero__overlay" />
           </div>
 
@@ -136,23 +131,6 @@ export default function EthiroliSeminar() {
         {/* ── ABOUT ────────────────────────────────────────── */}
         <motion.section className="about section" id="about" initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.25 }} variants={stagger}>
           <div className="container about__grid">
-            <motion.div className="about__img-wrap" variants={fadeUp} transition={{ duration: 0.7 }}>
-              <div className="about__circle">
-                <img
-                  src="/assets/images/projects/seminar-empowering-students.jpg"
-                  alt="Students attending the digital marketing seminar"
-                  className="about__circle-img"
-                />
-              </div>
-              <div className="about__thumb">
-                <img
-                  src="/assets/images/projects/digital-workshop.jpg"
-                  alt="Digital marketing workshop in progress"
-                  className="about__thumb-img"
-                />
-              </div>
-            </motion.div>
-
             <motion.div className="about__body" variants={fadeUp} transition={{ duration: 0.7, delay: 0.08 }}>
               <span className="label-tag label-tag--tertiary">The Seminar</span>
               <h2 className="about__heading">
@@ -286,15 +264,6 @@ export default function EthiroliSeminar() {
         {/* ── SPEAKER HIGHLIGHT ─────────────────────────────── */}
         <motion.section className="support section" initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.25 }} variants={stagger}>
           <div className="container support__flex">
-            <motion.div className="support__img-col" variants={fadeUp} transition={{ duration: 0.7 }}>
-              <div className="support__img-wrap">
-                <img
-                  src="/assets/images/founder/co-founder.png"
-                  alt="Co-founder Balaji G E"
-                  className="support__img"
-                />
-              </div>
-            </motion.div>
             <motion.div className="support__body-col" variants={fadeUp} transition={{ duration: 0.7, delay: 0.08 }}>
               <div className="support__card">
                 <span className="label-tag label-tag--primary">The Speaker</span>
@@ -316,31 +285,6 @@ export default function EthiroliSeminar() {
           </div>
         </motion.section>
 
-        {/* ── GALLERY ──────────────────────────────────────── */}
-        <motion.section className="gallery-sec section" id="gallery" initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.15 }} variants={stagger}>
-          <div className="container">
-            <div className="section-header">
-              <h2 className="section-header__title">Seminar Highlights</h2>
-              <p className="section-header__sub">Captured moments at KSRCT.</p>
-            </div>
-            <div className="masonry-grid">
-              {[
-                { src: "/assets/images/projects/digital-workshop.jpg", caption: "Interactive Session" },
-                { src: "/assets/images/projects/seminar-empowering-students.jpg", caption: "KSRCT Audience" },
-                { src: "/assets/images/projects/webinar-digital-marketing.jpg", caption: "Discussing Business Models" },
-                { src: "/assets/images/projects/career-team.jpg", caption: "Q&A with Students" },
-              ].map(({ src, caption }) => (
-                <motion.div key={caption} className="masonry-item gallery-item" variants={fadeUp} transition={{ duration: 0.55 }}>
-                  <img src={src} alt={caption} className="gallery-item__img" />
-                  <div className="gallery-item__overlay">
-                    <p className="gallery-item__caption">{caption}</p>
-                  </div>
-                </motion.div>
-              ))}
-            </div>
-          </div>
-        </motion.section>
-
         {/* ── TESTIMONIALS ─────────────────────────────────── */}
         <motion.section className="testimonials section" id="testimonials" initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.2 }} variants={stagger}>
           <div className="container">
@@ -350,16 +294,15 @@ export default function EthiroliSeminar() {
             </div>
             <div className="testimonials__grid">
               {[
-                { quote: "Balaji G E's session on business models was an eye-opener. It completely changed how I approach digital marketing strategies.", name: "Karthik R.", role: "Engineering Student", avatar: "https://lh3.googleusercontent.com/aida-public/AB6AXuCPgiWcLvGYzG_mO1nhLFMZqU7kod1yrGMo6dhYVohA4cRBrJZMbkX4HhWXSn3chEuz6NiKW-c2LPep1Sdw4fd4z8r_kDvazc75DAi08uMEy_gtWCG5u4bM0CHavaKhOTBvaZ_J6b7ccA8v8Yfxf9rjVKg0vz3_OQhPEmJ49wafIzvrywoqJhLzE4oEghAGKl_tUgMajHv_cilD6iqgkMf7UMcl5sp6yOXNIaqh8P7gXq6cY9eXFe_AzMIBUONb5y8yBD-0GfI5KOSW" },
-                { quote: "Learning about the web era economy from a Co-founder was invaluable. I now understand the importance of scalable business models.", name: "Sneha P.", role: "MBA Student", avatar: "https://lh3.googleusercontent.com/aida-public/AB6AXuACwLu9-_L1IE01N9p_Izyk0yL7wb24PGIYSvzBYicc6IBA3oIPbxnElnSLCDej4onSahwbMqTQEkoZDSDJk0f1eRZNpuHjT0qGhuiFNeq0os7eTyJypwGeuUdu5ciKkZ4bfroUl53DBLMese3HppP_ZvuDAi4hEaM6Smjj0_VnumjxkG-6C58XaJEOtJO6sfAvUlxiNcqBqOm5vc2_IvZlz9eD_BPDu5CV6TTGxVv84psZmenLvj_LJB_JcfZst6LW-B_aNxKdgCqc" },
-                { quote: "The practical insights into building successful online businesses were exactly what we needed. A highly motivating session at KSRCT.", name: "Arjun M.", role: "Final Year Student", avatar: "https://lh3.googleusercontent.com/aida-public/AB6AXuAARbEeDkAxMZNxpneVLWg_fLguEvUt0myabvMFOkFt1YwCw-yd9qH9NeGYvx2tgjJvXxThjgWFoAgzQrnsMhoAwYBxPsjMSXbsoUzoJdK8FQnoR8T4go16290xwFsHwD5KcGOitO6IqbHD1jhtXJ5M-9qLbJUJqytBguJuXB-CxKjM80b1LTHt31FFnDxibcoIues_2fp_oO9TKqE9bsDHsd-yFyFaDs4A31-baVLomhLsfK-nKRLBPXWBuPiO-D-qhuxrnFfWfxq_" },
-              ].map(({ quote, name, role, avatar }) => (
+                { quote: "Balaji G E's session on business models was an eye-opener. It completely changed how I approach digital marketing strategies.", name: "Karthik R.", role: "Engineering Student" },
+                { quote: "Learning about the web era economy from a Co-founder was invaluable. I now understand the importance of scalable business models.", name: "Sneha P.", role: "MBA Student" },
+                { quote: "The practical insights into building successful online businesses were exactly what we needed. A highly motivating session at KSRCT.", name: "Arjun M.", role: "Final Year Student" },
+              ].map(({ quote, name, role }) => (
                 <motion.div key={name} className="testimonial-card" variants={fadeUp} transition={{ duration: 0.55 }}>
                   <StarRow />
                   <p className="testimonial-card__quote">"{quote}"</p>
                   <div className="testimonial-card__author">
                     <div className="testimonial-card__avatar">
-                      <img src={avatar} alt={name} />
                     </div>
                     <div>
                       <h4 className="testimonial-card__name">{name}</h4>

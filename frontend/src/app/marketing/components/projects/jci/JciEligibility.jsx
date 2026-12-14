@@ -1,7 +1,7 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 
-const JciEligibility = ({ title, description, criteria, image, floatCard }) => {
+const JciEligibility = ({ title, description, criteria, floatCard }) => {
     return (
         <section className="jci-eligibility-split">
             <div className="jci-eligibility-content-left">
@@ -42,7 +42,6 @@ const JciEligibility = ({ title, description, criteria, image, floatCard }) => {
                     viewport={{ once: true }}
                     transition={{ duration: 1 }}
                 >
-                    <img src={image} alt="Eligibility" className="jci-eligibility-img-main" />
                     {floatCard && (
                         <motion.div 
                             className="jci-eligibility-float-card"

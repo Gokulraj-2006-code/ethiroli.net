@@ -27,8 +27,7 @@ const JciDigitalSkills = () => {
         mission: {
             quote: "Every woman has the power to rise, lead, and transform her world. Our mission is to provide the bridge between potential and position.",
             author: "Vijitha Kannan",
-            role: "Founder & CEO, Ethiroli Pvt. Ltd.",
-            image: "/assets/images/founder/WhatsApp Image 2026-03-16 at 2.11.29 PM.jpeg"
+            role: "Founder & CEO, Ethiroli Pvt. Ltd."
         },
         impact: {
             stats: [
@@ -152,7 +151,6 @@ const JciDigitalSkills = () => {
                 "Eager to learn digital design, branding, and marketing",
                 "Committed to a long-term professional growth journey"
             ],
-            image: "/assets/images/founder/WhatsApp Image 2026-03-16 at 2.11.29 PM.jpeg",
             floatCard: {
                 title: "Limited Slots",
                 description: "Applications for the next cohort close soon. Apply now!"

@@ -50,8 +50,8 @@ const Projects = () => {
                 >
                     <div className="ab-projects-zigzag-media">
                         <img
-                            src="/assets/images/banner/gals.jpg"
-                            alt="Networking events and mentorship programs"
+                            src="/assets/images/projects/glamers_gathering.png"
+                            alt="Glamers Gathering fashion and networking event"
                             loading="lazy"
                         />
                     </div>

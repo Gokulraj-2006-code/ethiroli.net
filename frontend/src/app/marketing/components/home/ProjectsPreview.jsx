@@ -4,14 +4,16 @@ import { motion } from 'framer-motion';
 
 const projects = [
     {
-        title: "Aarogya Hospitals",
+        title: "DR.NEEMZ",
         category: "Branding",
-        image: "/assets/images/services/project_aarogya_hospitals.jpg"
+        image: "/assets/images/services/project_dr_neemz.png",
+        contain: true
     },
     {
         title: "Sri Sai Foods",
         category: "Social Media",
-        image: "/assets/images/services/project_sri_sai_foods.jpg"
+        image: "/assets/images/services/project_sri_sai_foods.png",
+        contain: true
     },
     {
         title: "VetriTech",
@@ -27,7 +29,7 @@ const projects = [
     {
         title: "Aruvi Tours",
         category: "Travel Website",
-        image: "/assets/images/services/project_aruvi_tours.jpg"
+        image: "/assets/images/services/project_aruvi_tours.png"
     },
     {
         title: "Infinity Marathon",

@@ -6,7 +6,7 @@ const testimonials = [
         quote: "Idhu Namma Spot — Salem's spot for coffee & snacks. Rated 4.8/5 (165 reviews) — 'cool atmosphere'.",
         name: "ATTI CAFE",
         company: "Rated 4.8/5 · Salem, TN",
-        logo: "/assets/images/logos/atti_cafe.svg",
+        logo: "/assets/images/logos/atti_cafe.jpg",
         stars: "★★★★★"
     },
     {
@@ -41,7 +41,21 @@ const testimonials = [
         quote: "Best tour operator in Tamil Nadu — customized, budget-friendly trips. Rated 4.7/5 on Justdial.",
         name: "ARUVI TOURS",
         company: "Tour Operator · Salem, TN",
-        logo: "/assets/images/logos/aruvi_tours.svg",
+        logo: "/assets/images/logos/aruvi_tours.png",
+        stars: "★★★★★"
+    },
+    {
+        quote: "Ethiroli delivered exceptional brand strategy and visual identity that perfectly captures our vision. The team's creativity and attention to detail exceeded our expectations.",
+        name: "AADILA",
+        company: "Fashion & Lifestyle · Salem, TN",
+        logo: "/assets/images/logos/aadila.png",
+        stars: "★★★★★"
+    },
+    {
+        quote: "Working with Ethiroli was a game-changer for our digital presence. Their marketing automation and SEO expertise drove measurable growth within months.",
+        name: "RIWORTH",
+        company: "Professional Services · Salem, TN",
+        logo: "/assets/images/logos/riworth.png",
         stars: "★★★★★"
     }
 ];

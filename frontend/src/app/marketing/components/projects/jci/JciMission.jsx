@@ -1,18 +1,10 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 
-const JciMission = ({ quote, author, role, image }) => {
+const JciMission = ({ quote, author, role }) => {
     return (
         <section className="jci-mission">
             <div className="jci-mission-container">
-                <motion.div 
-                    className="jci-organic-shape"
-                    initial={{ opacity: 0, scale: 0.9 }}
-                    whileInView={{ opacity: 1, scale: 1 }}
-                    viewport={{ once: true }}
-                >
-                    <img src={image} alt="Mission" className="jci-mission-image" />
-                </motion.div>
                 <div>
                     <motion.div
                         className="jci-quote"

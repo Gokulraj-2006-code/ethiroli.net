@@ -3,10 +3,7 @@ import { motion } from 'framer-motion';
 
 const JciHero = ({ title, subtitle, tag, primaryCta, secondaryCta }) => {
     return (
-        <section
-            className="jci-hero"
-            style={{ backgroundImage: "url('/assets/images/projects/jci-women-digital-skills.jpg')" }}
-        >
+        <section className="jci-hero">
             <div className="jci-hero-overlay" />
             <div className="jci-hero-content">
                 <motion.div

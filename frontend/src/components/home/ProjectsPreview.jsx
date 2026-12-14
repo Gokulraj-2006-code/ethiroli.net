@@ -4,14 +4,16 @@ import { motion } from 'framer-motion';
 
 const projects = [
     {
-        title: "Aarogya Hospitals",
+        title: "DR.NEEMZ",
         category: "Branding",
-        image: "/assets/images/services/project_atti_cafe.jpg"
+        image: "/assets/images/services/project_dr_neemz.png",
+        contain: true
     },
     {
         title: "Sri Sai Foods",
         category: "Social Media",
-        image: "/assets/images/services/project_aura_ecommerce.jpg"
+        image: "/assets/images/services/project_sri_sai_foods.png",
+        contain: true
     },
     {
         title: "VetriTech",
@@ -26,7 +28,7 @@ const projects = [
     {
         title: "Aruvi Tours",
         category: "Travel Website",
-        image: "/assets/images/services/project_aruvi_tours.svg"
+        image: "/assets/images/services/project_aruvi_tours.png"
     },
     {
         title: "Infinity Marathon",
@@ -70,10 +72,10 @@ const ProjectsPreview = () => {
                             transition={{ duration: 0.5, delay: idx * 0.12 }}
                             whileHover={{ y: -8, transition: { duration: 0.25 } }}
                         >
-                            <img 
-                                src={proj.image} 
-                                alt={proj.title} 
-                                className="replica-project-img" 
+                            <img
+                                src={proj.image}
+                                alt={proj.title}
+                                className={`replica-project-img${proj.contain ? ' replica-project-img--contain' : ''}`}
                                 loading="lazy"
                             />
                             <div className="replica-project-info">
