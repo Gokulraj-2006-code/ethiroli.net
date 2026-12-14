@@ -1,5 +1,4 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 
 const stagger = {
@@ -39,7 +38,7 @@ const CTA = () => {
                         <motion.p className="replica-cta-sub" variants={fadeUp}>Let's discuss how Ethiroli can help you grow.</motion.p>
 
                         <motion.div className="replica-cta-buttons" variants={fadeUp}>
-                            <Link to="/contact_us" className="replica-btn-gold">
+                            <button className="replica-btn-gold" onClick={() => window.dispatchEvent(new Event('open-contact-modal'))}>
                                 Get a Free Consultation{' '}
                                 <motion.span
                                     className="et-arrow-nudge"
@@ -49,7 +48,7 @@ const CTA = () => {
                                 >
                                     &rarr;
                                 </motion.span>
-                            </Link>
+                            </button>
                             <a 
                                 href="https://wa.me/916380049042?text=Hello%20Ethiroli!%20I%20would%20like%20to%20inquire%20about%20your%20services." 
                                 target="_blank" 

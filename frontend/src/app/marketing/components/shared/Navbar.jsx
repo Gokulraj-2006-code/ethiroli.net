@@ -13,7 +13,6 @@ const NAV_ITEMS = [
     },
     { label: 'Projects', to: '/projects', icon: 'fa-solid fa-diagram-project', isActive: (path) => path.startsWith('/projects') },
     { label: 'Careers', to: '/career', icon: 'fa-solid fa-briefcase', isActive: (path) => path.startsWith('/career') },
-    { label: 'Contact', to: '/contact_us', icon: 'fa-solid fa-envelope', isActive: (path) => path === '/contact_us' },
 ];
 
 const Navbar = () => {
@@ -36,6 +35,13 @@ const Navbar = () => {
         handleScroll();
         window.addEventListener('scroll', handleScroll, { passive: true });
         return () => window.removeEventListener('scroll', handleScroll);
+    }, []);
+
+    // Allow other components (Hero CTA, etc.) to open the contact modal
+    useEffect(() => {
+        const handleOpen = () => setContactOpen(true);
+        window.addEventListener('open-contact-modal', handleOpen);
+        return () => window.removeEventListener('open-contact-modal', handleOpen);
     }, []);
 
     const toggleMenu = () => setMenuOpen((prev) => !prev);

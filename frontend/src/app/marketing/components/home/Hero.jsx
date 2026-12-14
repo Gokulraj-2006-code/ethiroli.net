@@ -66,7 +66,7 @@ const Hero = () => {
                             className="replica-hero-ctas"
                             variants={fadeUp}
                         >
-                            <Link to="/contact_us" className="replica-btn-gold">
+                            <button className="replica-btn-gold" onClick={() => window.dispatchEvent(new Event('open-contact-modal'))}>
                                 Book a Free Consultation{' '}
                                 <motion.span
                                     className="et-arrow-nudge"
@@ -76,7 +76,7 @@ const Hero = () => {
                                 >
                                     &rarr;
                                 </motion.span>
-                            </Link>
+                            </button>
                             <Link to="/projects" className="replica-btn-dark-outline">
                                 &#9658; Watch Our Work
                             </Link>

@@ -14,7 +14,6 @@ const sitemapSections = [
       { name: 'Services — Branding, Marketing & Automation', path: '/services' },
       { name: 'Projects — Portfolio & Case Studies', path: '/projects' },
       { name: 'Career — Internships & Openings', path: '/career' },
-      { name: 'Contact Us — Inquiries & Consultations', path: '/contact_us' },
     ],
   },
   {
@@ -55,7 +54,7 @@ const sitemapSections = [
     links: [
       { name: 'Privacy Policy', path: '/privacy-policy' },
       { name: 'Terms of Service', path: '/terms-of-service' },
-      { name: 'Frequently Asked Questions (FAQs)', path: '/contact_us#faq' },
+      { name: 'Frequently Asked Questions (FAQs)', path: '/' },
       { name: 'XML Sitemap (Search Engines)', path: '/sitemap.xml', external: true },
     ],
   },

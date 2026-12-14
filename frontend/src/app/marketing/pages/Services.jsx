@@ -11,7 +11,7 @@ const allProjects = [
     category: 'Brand Portals & Community Systems',
     image: '/assets/images/services/project_kottai_varahi.jpg',
     tags: ['Brand Experience', 'Cloud Portal', 'Devotee Funnel'],
-    link: '/contact_us',
+    link: null,
   },
   {
     id: 'crm-pms',
@@ -20,7 +20,7 @@ const allProjects = [
     category: 'Marketing Systems & Automation',
     image: '/assets/images/services/project_crm_dashboard.jpg',
     tags: ['Lead Automation', 'CRM Funnels', 'Workflows'],
-    link: '/contact_us',
+    link: null,
   },
   {
     id: 'atti-cafe',
@@ -29,7 +29,7 @@ const allProjects = [
     category: 'Brand Landing Pages & Commerce',
     image: '/assets/images/services/project_atti_cafe.jpg',
     tags: ['Brand Identity', 'Web Experience', 'Social Reach'],
-    link: '/contact_us',
+    link: null,
   },
   {
     id: 'aura-ecommerce',
@@ -38,7 +38,7 @@ const allProjects = [
     category: 'Brand Landing Pages & Commerce',
     image: '/assets/images/services/project_aura_ecommerce.jpg',
     tags: ['Brand Design', 'Conversion Funnel', 'Commerce'],
-    link: '/contact_us',
+    link: null,
   },
 ];
 
@@ -621,15 +621,16 @@ const EthiroliPage = () => {
                           </span>
                         ))}
                       </div>
-                      <motion.a
-                        href={p.link}
+                      <motion.button
+                        type="button"
+                        onClick={() => window.dispatchEvent(new Event('open-contact-modal'))}
                         className="et-srv-card-arrow"
-                        aria-label={`View ${p.title}`}
+                        aria-label={`Enquire about ${p.title}`}
                         whileHover={{ scale: 1.12 }}
                         whileTap={{ scale: 0.92 }}
                       >
                         <span className="material-symbols-outlined">arrow_outward</span>
-                      </motion.a>
+                      </motion.button>
                     </div>
                   </div>
                 </motion.div>
@@ -808,9 +809,9 @@ const EthiroliPage = () => {
               <p className="et-srv-cta-desc">
                 Whether you need complete brand strategy, performance marketing campaigns, marketing automation, or SEO/AEO/GEO optimization — we're here to make it happen.
               </p>
-              <motion.a
-                href="/contact_us"
+              <motion.button
                 className="et-srv-btn et-srv-btn--primary"
+                onClick={() => window.dispatchEvent(new Event('open-contact-modal'))}
                 whileHover={{ scale: 1.04 }}
                 whileTap={{ scale: 0.96 }}
               >
@@ -822,7 +823,7 @@ const EthiroliPage = () => {
                 >
                   arrow_forward
                 </motion.span>
-              </motion.a>
+              </motion.button>
             </motion.div>
           </motion.div>
         </div>

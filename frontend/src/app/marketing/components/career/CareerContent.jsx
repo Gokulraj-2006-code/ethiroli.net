@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
 import ApplyModal from './ApplyModal';
 
 const openings = [
@@ -151,7 +150,7 @@ const CareerContent = () => {
           <p>Send your details and portfolio. We welcome learners with passion and commitment.</p>
           <div className="ab-cta-actions">
             <button type="button" className="btn" onClick={() => openApply('')}>Apply Now</button>
-            <Link className="ab-ghost-light" to="/contact_us">Contact Recruitment Team</Link>
+            <button className="ab-ghost-light" onClick={() => window.dispatchEvent(new Event('open-contact-modal'))}>Contact Recruitment Team</button>
           </div>
         </div>
       </section>

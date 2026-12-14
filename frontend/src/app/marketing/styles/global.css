@@ -541,6 +541,8 @@ body:has(input:focus, textarea:focus, select:focus) .scroll-to-top {
         0 0 24px rgba(218, 240, 77, 0.36),
         0 8px 18px rgba(0, 0, 0, 0.22);
     transition: transform 0.24s ease, box-shadow 0.24s ease, filter 0.24s ease;
+    /* Shift left to cover removed Contact menu space */
+    margin-left: -1.5rem;
 }
 
 .nav-cta-pill:hover,
@@ -854,6 +856,8 @@ body:has(input:focus, textarea:focus, select:focus) .scroll-to-top {
             text-transform: uppercase;
             box-shadow: 0 10px 24px rgba(218, 240, 77, 0.28);
             transition: filter 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+            /* Shift left to cover removed Contact menu space */
+            margin-left: -1rem;
         }
 
         .mobile-menu .mobile-menu-cta:hover {

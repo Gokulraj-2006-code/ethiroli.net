@@ -1,6 +1,5 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { Link } from 'react-router-dom';
 import SEO from '../components/shared/SEO';
 import PageHero from '../components/shared/PageHero';
 
@@ -107,7 +106,7 @@ const TermsOfService = () => {
                                 <p>Reach out and we will walk you through anything that needs clarification.</p>
                             </div>
                             <div className="legal-cta-actions">
-                                <Link to="/contact_us" className="btn">Contact Us</Link>
+                                <button className="btn" onClick={() => window.dispatchEvent(new Event('open-contact-modal'))}>Contact Us</button>
                                 <a href="tel:+916380049042" className="legal-cta-phone">
                                     <i className="fa-solid fa-phone" aria-hidden="true"></i> +91 63800 49042
                                 </a>

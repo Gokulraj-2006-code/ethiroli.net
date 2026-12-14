@@ -26,7 +26,6 @@ const Footer = () => {
                     <ul className="et-footer-links">
                         <li><Link to="/about">About Us</Link><span className="et-arrow">→</span></li>
                         <li><Link to="/career">Career</Link><span className="et-arrow"><i>→</i></span></li>
-                        <li><Link to="/contact_us">Contact Us</Link><span className="et-arrow">→</span></li>
                         <li><Link to="/projects">Projects</Link><span className="et-arrow">→</span></li>
                     </ul>
                 </div>

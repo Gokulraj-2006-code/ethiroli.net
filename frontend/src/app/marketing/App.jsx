@@ -11,7 +11,6 @@ import ScrollToTop from '../../common/utils/ScrollToTop';
 const Home = lazy(() => import('./pages/Home'));
 const About = lazy(() => import('./pages/About'));
 const Career = lazy(() => import('./pages/Career'));
-const Contact = lazy(() => import('./pages/Contact'));
 const CareerApply = lazy(() => import('./components/career/CareerApply'));
 const GlamersGathering = lazy(() => import('./components/projects/GlamersGathering'));
 const JciDigitalSkills = lazy(() => import('./components/projects/JciDigitalSkills'));
@@ -51,7 +50,6 @@ const AppContent = ({ showLoader }) => {
             <Route path="/about" element={<About />} />
             <Route path="/career" element={<Career />} />
             <Route path="/career/apply" element={<CareerApply />} />
-            <Route path="/contact_us" element={<Contact />} />
             <Route path="/projects" element={<ProjectHome />} />
             <Route path="/projects/glamers-gathering" element={<GlamersGathering />} />
             <Route path="/projects/jci-digital-skills" element={<JciDigitalSkills />} />

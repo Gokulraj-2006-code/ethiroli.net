@@ -1,6 +1,5 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { Link } from 'react-router-dom';
 
 const CTAJoin = () => {
     return (
@@ -21,7 +20,7 @@ const CTAJoin = () => {
                         viewport={{ once: true }}
                         transition={{ duration: 0.4, delay: 0.3 }}
                     >
-                        <Link className="btn" to="/contact_us">Become Volunteer</Link>
+                        <button className="btn" onClick={() => window.dispatchEvent(new Event('open-contact-modal'))}>Become Volunteer</button>
                     </motion.div>
                     <motion.div
                         initial={{ opacity: 0, scale: 0.8 }}
@@ -29,7 +28,7 @@ const CTAJoin = () => {
                         viewport={{ once: true }}
                         transition={{ duration: 0.4, delay: 0.4 }}
                     >
-                        <Link className="ab-ghost-light" to="/contact_us">Partner With Us</Link>
+                        <button className="ab-ghost-light" onClick={() => window.dispatchEvent(new Event('open-contact-modal'))}>Partner With Us</button>
                     </motion.div>
                 </div>
             </motion.div>
