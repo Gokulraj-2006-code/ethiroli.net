@@ -270,10 +270,7 @@ const EthiroliPage = () => {
         keywords="branding services, marketing agency services, marketing automation, SEO AEO GEO optimization, performance marketing, lead generation, Salem marketing agency, ethiroli.net"
       />
       {/* 1. HERO SECTION */}
-      <section
-        className="et-srv-hero"
-        style={{ backgroundImage: "url('/assets/images/banner/banner.png')" }}
-      >
+      <section className="et-srv-hero">
         <motion.div
           className="et-srv-hero-ambient"
           aria-hidden="true"

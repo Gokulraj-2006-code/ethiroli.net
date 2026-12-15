@@ -51,7 +51,7 @@ const PrivacyPolicy = () => {
 
     return (
         <div className="ab-page">
-            <section className="ab-hero" style={{ backgroundImage: "url('/assets/images/banner/banner.png')" }}>
+            <section className="ab-hero">
                 <motion.div
                     className="ab-hero-content"
                     initial={{ opacity: 0, y: 20 }}

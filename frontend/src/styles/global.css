@@ -4410,9 +4410,7 @@ details[open] summary:after {
     margin-left: calc(50% - 50vw);
     padding-inline: 0;
     overflow: hidden;
-    background:
-        linear-gradient(0deg, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0)),
-        url('/assets/images/banner/banner.png') center/cover no-repeat;
+    background: var(--color-bg-main, #F1ECE6);
 }
 
 .et-services-cta .et-services-container {
@@ -4425,9 +4423,7 @@ details[open] summary:after {
     align-items: center;
     overflow: hidden;
     padding-top: clamp(60px, 6vw, 88px);
-    background:
-        linear-gradient(135deg, rgba(0,0,0,0), rgba(0,0,0,0)),
-        url('/assets/images/banner/banner.png') center/cover no-repeat;
+    background: linear-gradient(135deg, rgba(12, 26, 25, 0.04), rgba(129, 158, 53, 0.12));
 }
 
 .et-services-hero__glow {
@@ -4701,9 +4697,7 @@ details[open] summary:after {
     justify-content: center;
     padding: clamp(54px, 6vw, 88px) 5%;
     overflow: hidden;
-    background:
-        linear-gradient(135deg, rgba(12, 26, 25, 0.88), rgba(26, 75, 72, 0.72)),
-        url('/assets/images/banner/banner.png') center/cover no-repeat;
+    background: linear-gradient(135deg, rgba(12, 26, 25, 0.94), rgba(26, 75, 72, 0.82));
 }
 
 .hero-overlay {
@@ -4776,9 +4770,6 @@ details[open] summary:after {
 }
 .about-section {
     background: linear-gradient(180deg, rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0.88));
-      background-image: url('/assets/images/banner/banner.png');
-    background-size: cover;
-    background-position: center;
 }
 .about-section .container {
     display: flex;
@@ -5064,9 +5055,7 @@ details[open] summary:after {
 }
 
 .cta-section {
-    background:
-        /* linear-gradient(135deg, rgba(0,0,0, 0.9), rgba(221, 247, 245, 0.84)), */
-        url('/assets/images/banner/banner.png') center/cover no-repeat;
+    background: linear-gradient(135deg, rgba(12, 26, 25, 0.96), rgba(26, 75, 72, 0.9));
     color: var(--color-text-on-dark);
 }
 
@@ -5331,10 +5320,7 @@ details[open] summary:after {
     padding-top: calc(var(--header-height) + 40px);
     padding-bottom: clamp(40px, 5vh, 56px);
     overflow: hidden;
-    background-image: url('/assets/images/banner/banner.png');
-    background-size: cover;
-    background-position: center;
-    background-repeat: no-repeat;
+    background: var(--color-bg-main, #F1ECE6);
 }
 
 .et-srv-hero::before {
@@ -5997,9 +5983,7 @@ details[open] summary:after {
     position: relative;
     overflow: hidden;
     border-radius: 20px;
-    background:
-        linear-gradient(120deg, rgba(26, 75, 72, 0.92) 0%, rgba(12, 26, 25, 0.95) 100%),
-        url('/assets/images/banner/banner.png') center/cover no-repeat;
+    background: linear-gradient(120deg, rgba(26, 75, 72, 0.92) 0%, rgba(12, 26, 25, 0.95) 100%);
     border: 1px solid rgba(255, 255, 255, 0.1);
     padding: clamp(2rem, 3.8vw, 3rem) clamp(2rem, 4.2vw, 3.5rem);
     display: grid;

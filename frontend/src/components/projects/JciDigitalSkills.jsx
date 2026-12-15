@@ -187,7 +187,7 @@ const JciDigitalSkills = () => {
                 onToggle={toggleFaq} 
             />
             
-            <section className="jci-hero1" style={{ backgroundImage: "url('/assets/images/banner/banner.png')" , backgroundSize: 'cover', backgroundPosition: 'center', padding: '4rem 2rem', display: 'flex', }}>
+            <section className="jci-hero1" style={{ background: 'linear-gradient(135deg, #0c1a19, #1a4b48)', padding: '4rem 2rem', display: 'flex' }}>
                 <div style={{ color: 'white' }}>
                     <h2 style={{ color: 'white', fontFamily: 'var(--jci-font-heading)', fontSize: '3rem', marginBottom: '1.5rem' }}>Be Part of the Journey</h2>
                     <p style={{ color: 'rgba(255,255,255,0.8)', fontSize: '1.2rem', marginBottom: '2.5rem' }}>Your involvement shapes the future of women in media and technology.</p>

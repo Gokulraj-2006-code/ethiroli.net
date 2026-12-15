@@ -59,7 +59,7 @@ const ContactForm = () => {
     };
 
     return (
-        <section className="et-consultation-section" style={{ backgroundImage: "url('/assets/images/banner/banner.png')" }}>
+        <section className="et-consultation-section">
             <div className="et-consultation-form-wrapper">
                 <h1>Free Consultation</h1>
                 <p>We’ve been doing this for a while now and great news for deliver results that matter.</p>

@@ -889,9 +889,7 @@ html body #about-hero {
 }
 
 html body .career-hero {
-    background:
-        linear-gradient(120deg, rgba(4, 18, 17, 0.82), rgba(9, 36, 33, 0.7)),
-        url('/assets/images/banner/career_hero.jpg') center center / cover no-repeat;
+    background: linear-gradient(120deg, rgba(4, 18, 17, 0.9), rgba(9, 36, 33, 0.8));
     min-height: clamp(380px, 48vh, 560px);
 }
 

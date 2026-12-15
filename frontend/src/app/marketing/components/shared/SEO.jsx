@@ -7,7 +7,7 @@ const DEFAULT_DESCRIPTION =
 const DEFAULT_KEYWORDS =
   'branding agency, marketing agency, branding and marketing agency, marketing automation, performance marketing, digital marketing, SEO, AEO, GEO, answer engine optimization, generative engine optimization, brand identity, lead generation, social media marketing, Salem marketing agency, Tamil Nadu branding agency, Ethiroli';
 const DOMAIN = 'https://ethiroli.net';
-const DEFAULT_IMAGE = `${DOMAIN}/assets/images/banner/golden_ribbon_hero.jpg`;
+const DEFAULT_IMAGE = `${DOMAIN}/assets/images/ethiroli_logo.png`;
 
 const updateMetaTag = (attrName, attrValue, content) => {
   if (!content) return;

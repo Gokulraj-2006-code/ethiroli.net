@@ -168,10 +168,7 @@ const EthiroliPage = () => {
   return (
     <div className="et-srv-page">
       {/* 1. HERO SECTION */}
-      <section
-        className="et-srv-hero"
-        style={{ backgroundImage: "url('/assets/images/banner/banner.png')" }}
-      >
+      <section className="et-srv-hero">
         <div className="et-srv-hero-ambient" />
         <div className="et-srv-container et-srv-hero-grid">
           {/* Left Column */}
