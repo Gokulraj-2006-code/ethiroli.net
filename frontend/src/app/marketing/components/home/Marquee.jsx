@@ -15,11 +15,6 @@ const clientLogos = [
         logo: "/assets/images/logos/dr_neemz.png"
     },
     {
-        name: "AADILA",
-        logo: "/assets/images/logos/aadila.png",
-        badge: true
-    },
-    {
         name: "RIWORTH",
         logo: "/assets/images/logos/riworth.png"
     },
