@@ -4,7 +4,7 @@ import { motion } from 'framer-motion';
 const clientLogos = [
     {
         name: "ATTI CAFE",
-        logo: "/assets/images/logos/atti_cafe.jpg"
+        logo: "/assets/images/logos/atti_cafe.svg"
     },
     {
         name: "PASTRY NATION",
@@ -24,7 +24,7 @@ const clientLogos = [
     },
     {
         name: "ARUVI TOURS",
-        logo: "/assets/images/logos/aruvi_tours.png"
+        logo: "/assets/images/logos/aruvi_tours.svg"
     },
     {
         name: "AADILA",
@@ -67,8 +67,8 @@ const Marquee = () => {
                             <img 
                                 src={client.logo} 
                                 alt={`${client.name} logo`} 
-                                className="replica-logo-img" 
-                                loading="lazy"
+                                className={`replica-logo-img${client.name === 'AADILA' ? ' replica-logo-img--light' : ''}`} 
+                                loading="eager"
                             />
                         </div>
                     ))}
@@ -78,8 +78,8 @@ const Marquee = () => {
                             <img 
                                 src={client.logo} 
                                 alt="" 
-                                className="replica-logo-img" 
-                                loading="lazy"
+                                className={`replica-logo-img${client.name === 'AADILA' ? ' replica-logo-img--light' : ''}`} 
+                                loading="eager"
                             />
                         </div>
                     ))}
@@ -89,8 +89,8 @@ const Marquee = () => {
                             <img 
                                 src={client.logo} 
                                 alt="" 
-                                className="replica-logo-img" 
-                                loading="lazy"
+                                className={`replica-logo-img${client.name === 'AADILA' ? ' replica-logo-img--light' : ''}`} 
+                                loading="eager"
                             />
                         </div>
                     ))}
@@ -100,8 +100,8 @@ const Marquee = () => {
                             <img 
                                 src={client.logo} 
                                 alt="" 
-                                className="replica-logo-img" 
-                                loading="lazy"
+                                className={`replica-logo-img${client.name === 'AADILA' ? ' replica-logo-img--light' : ''}`} 
+                                loading="eager"
                             />
                         </div>
                     ))}

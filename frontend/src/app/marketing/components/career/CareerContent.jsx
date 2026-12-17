@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import ApplyModal from './ApplyModal';
+import CareerBook from './CareerBook';
 
 const openings = [
   {
@@ -98,49 +99,10 @@ const CareerContent = () => {
           <div className="ab-title-center">
             <span className="subtitle"><span className="star-rotate" aria-hidden="true">&#9733;</span> Careers at Ethiroli</span>
             <h2>Current Openings</h2>
-            <p className="career-openings-sub">6 roles available. Choose a role and apply in a few minutes.</p>
+            <p className="career-openings-sub">6 roles available. Tap or click the pages to flip through the book and apply in a few minutes.</p>
           </div>
 
-          <div className="career-openings-grid">
-            {openings.map((job, index) => (
-              <article className="career-opening-card" key={job.role}>
-                <div className="career-opening-card__top">
-                  <span className="career-opening-card__index">0{index + 1}</span>
-                  <h3>{job.title}</h3>
-                </div>
-
-                <div className="career-opening-card__block">
-                  <p className="career-opening-card__label">Role summary</p>
-                  <p className="career-opening-card__text">{job.summary}</p>
-                </div>
-
-                <div className="career-opening-card__block">
-                  <p className="career-opening-card__label">Responsibilities</p>
-                  <ul className="career-opening-card__list">
-                    {job.responsibilities.map((item) => (
-                      <li key={item}>{item}</li>
-                    ))}
-                  </ul>
-                </div>
-
-                <div className="career-opening-card__block">
-                  <p className="career-opening-card__label">Skills required</p>
-                  <p className="career-opening-card__text">{job.skills}</p>
-                </div>
-
-                <div className="career-opening-card__block">
-                  <p className="career-opening-card__label">What you gain</p>
-                  <p className="career-opening-card__text">{job.gain}</p>
-                </div>
-
-                <div className="career-opening-card__footer">
-                  <button type="button" className="btn" onClick={() => openApply(job.role)}>
-                    Apply Now
-                  </button>
-                </div>
-              </article>
-            ))}
-          </div>
+          <CareerBook openings={openings} onApply={openApply} />
         </div>
       </section>
 
