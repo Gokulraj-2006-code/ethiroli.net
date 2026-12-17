@@ -216,14 +216,21 @@ html body .replica-hero-ambient-text {
 
 /* Client logo marquee */
 html body .replica-logo-item {
-    flex-basis: clamp(160px, 16vw, 200px);
-    width: clamp(160px, 16vw, 200px);
-    height: clamp(68px, 5.6vw, 78px);
+    flex-basis: clamp(180px, 17vw, 220px);
+    width: clamp(180px, 17vw, 220px);
+    height: clamp(80px, 6.4vw, 92px);
 }
 
 html body .replica-logo-img {
-    max-width: clamp(128px, 13vw, 164px);
-    max-height: clamp(36px, 3.4vw, 44px);
+    max-width: clamp(140px, 14vw, 176px);
+    max-height: clamp(48px, 4.6vw, 62px);
+}
+
+html body .replica-logo-img--badge {
+    width: clamp(90px, 8.6vw, 110px);
+    height: clamp(48px, 4.8vw, 58px);
+    max-width: clamp(90px, 8.6vw, 110px);
+    max-height: clamp(48px, 4.8vw, 58px);
 }
 
 html body .replica-marquee-track {

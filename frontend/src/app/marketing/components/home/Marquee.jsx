@@ -4,35 +4,32 @@ import { motion } from 'framer-motion';
 const clientLogos = [
     {
         name: "ATTI CAFE",
-        logo: "/assets/images/logos/atti_cafe.svg"
-    },
-    {
-        name: "PASTRY NATION",
-        logo: "/assets/images/logos/pastry_nation.svg"
-    },
-    {
-        name: "JAYDEV CONSULTANCY",
-        logo: "/assets/images/logos/jaydev.svg"
-    },
-    {
-        name: "MAVALLI BIRIYANI",
-        logo: "/assets/images/logos/mavalli_biriyani.svg"
-    },
-    {
-        name: "JCI ELITE",
-        logo: "/assets/images/logos/jci_elite.svg"
+        logo: "/assets/images/logos/atti_cafe_logo.png"
     },
     {
         name: "ARUVI TOURS",
-        logo: "/assets/images/logos/aruvi_tours.svg"
+        logo: "/assets/images/logos/aruvi_tours.png"
+    },
+    {
+        name: "DR. NEEMZ DENTISTRY",
+        logo: "/assets/images/logos/dr_neemz.png"
     },
     {
         name: "AADILA",
-        logo: "/assets/images/logos/aadila.png"
+        logo: "/assets/images/logos/aadila.png",
+        badge: true
     },
     {
         name: "RIWORTH",
         logo: "/assets/images/logos/riworth.png"
+    },
+    {
+        name: "SST SEVAGAN TRUST",
+        logo: "/assets/images/logos/sst_trust.png"
+    },
+    {
+        name: "S PURE VEG",
+        logo: "/assets/images/logos/s_pure_veg.png"
     }
 ];
 
@@ -67,7 +64,7 @@ const Marquee = () => {
                             <img 
                                 src={client.logo} 
                                 alt={`${client.name} logo`} 
-                                className={`replica-logo-img${client.name === 'AADILA' ? ' replica-logo-img--light' : ''}`} 
+                                className={`replica-logo-img${client.badge ? ' replica-logo-img--badge' : ''}`} 
                                 loading="eager"
                             />
                         </div>
@@ -78,7 +75,7 @@ const Marquee = () => {
                             <img 
                                 src={client.logo} 
                                 alt="" 
-                                className={`replica-logo-img${client.name === 'AADILA' ? ' replica-logo-img--light' : ''}`} 
+                                className={`replica-logo-img${client.badge ? ' replica-logo-img--badge' : ''}`} 
                                 loading="eager"
                             />
                         </div>
@@ -89,7 +86,7 @@ const Marquee = () => {
                             <img 
                                 src={client.logo} 
                                 alt="" 
-                                className={`replica-logo-img${client.name === 'AADILA' ? ' replica-logo-img--light' : ''}`} 
+                                className={`replica-logo-img${client.badge ? ' replica-logo-img--badge' : ''}`} 
                                 loading="eager"
                             />
                         </div>
@@ -100,7 +97,7 @@ const Marquee = () => {
                             <img 
                                 src={client.logo} 
                                 alt="" 
-                                className={`replica-logo-img${client.name === 'AADILA' ? ' replica-logo-img--light' : ''}`} 
+                                className={`replica-logo-img${client.badge ? ' replica-logo-img--badge' : ''}`} 
                                 loading="eager"
                             />
                         </div>
