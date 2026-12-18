@@ -99,8 +99,7 @@ const Navbar = () => {
                 </ul>
                 <div className="nav-actions">
                     <button type="button" className="nav-cta-pill" onClick={() => setContactOpen(true)}>
-                        <span>LET&apos;S TALK</span>
-                        <span className="nav-cta-arrow" aria-hidden="true">&#8599;</span>
+                        <span>Get in touch</span>
                     </button>
                 </div>
                 <button

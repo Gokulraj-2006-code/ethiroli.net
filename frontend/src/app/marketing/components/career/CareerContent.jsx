@@ -99,7 +99,7 @@ const CareerContent = () => {
           <div className="ab-title-center">
             <span className="subtitle"><span className="star-rotate" aria-hidden="true">&#9733;</span> Careers at Ethiroli</span>
             <h2>Current Openings</h2>
-            <p className="career-openings-sub">6 roles available. Tap or click the pages to flip through the book and apply in a few minutes.</p>
+            <p className="career-openings-sub">6 internship roles available. Explore the openings below and apply in a few minutes.</p>
           </div>
 
           <CareerBook openings={openings} onApply={openApply} />

@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
+import '../../styles/projects-showcase.css';
 
 const projects = [
     {
@@ -38,21 +39,11 @@ const projects = [
     }
 ];
 
-const stagger = {
-    hidden: {},
-    show: { transition: { staggerChildren: 0.1, delayChildren: 0.05 } },
-};
-
-const fadeUp = {
-    hidden: { opacity: 0, y: 30 },
-    show: { opacity: 1, y: 0, transition: { duration: 0.55, ease: [0.16, 1, 0.3, 1] } },
-};
-
 const ProjectsPreview = () => {
     return (
-        <section className="replica-portfolio-section" id="projects">
+        <section className="replica-portfolio-section et-work-section" id="projects">
             <div className="replica-container">
-                <motion.div 
+                <motion.div
                     className="replica-portfolio-header"
                     initial={{ opacity: 0, y: 20 }}
                     whileInView={{ opacity: 1, y: 0 }}
@@ -80,37 +71,34 @@ const ProjectsPreview = () => {
                     </Link>
                 </motion.div>
 
-                <motion.div
-                    className="replica-portfolio-grid"
-                    initial="hidden"
-                    whileInView="show"
-                    viewport={{ once: true, amount: 0.15 }}
-                    variants={stagger}
-                >
-                    {projects.map((proj, idx) => (
-                        <motion.div 
-                            className="replica-project-card" 
-                            key={idx}
-                            variants={fadeUp}
-                            whileHover={{ y: -8, transition: { duration: 0.25 } }}
+                <div className="et-work-grid">
+                    {projects.map((project, index) => (
+                        <motion.article
+                            className="et-work-card"
+                            key={project.title}
+                            initial={{ opacity: 0, y: 22 }}
+                            whileInView={{ opacity: 1, y: 0 }}
+                            viewport={{ once: true, amount: 0.15 }}
+                            transition={{ duration: 0.5, delay: (index % 3) * 0.08 }}
                         >
-                            <img 
-                                src={proj.image} 
-                                alt={proj.title} 
-                                className={`replica-project-img${proj.contain ? ' replica-project-img--contain' : ''}`}
-                                loading="lazy"
-                            />
-                            <div className="replica-project-info">
-                                <div className="replica-project-cat">{proj.category}</div>
-                                <div className="replica-project-name">{proj.title}</div>
+                            <div className="et-work-card__media">
+                                <img
+                                    src={project.image}
+                                    alt={project.title}
+                                    className={project.contain ? 'et-work-card__img et-work-card__img--contain' : 'et-work-card__img'}
+                                    loading="lazy"
+                                />
                             </div>
-                        </motion.div>
+                            <div className="et-work-card__body">
+                                <span className="et-work-card__cat">{project.category}</span>
+                                <h3>{project.title}</h3>
+                            </div>
+                        </motion.article>
                     ))}
-                </motion.div>
+                </div>
             </div>
         </section>
     );
 };
 
 export default ProjectsPreview;
-

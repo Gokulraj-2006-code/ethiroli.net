@@ -6,7 +6,6 @@ import ServicesSlider from '../components/home/ServicesSlider';
 import ProjectsPreview from '../components/home/ProjectsPreview';
 import Activities from '../components/home/Activities';
 import Testimonials from '../components/home/Testimonials';
-import CTA from '../components/home/CTA';
 
 const Home = () => {
     return (
@@ -34,9 +33,6 @@ const Home = () => {
 
             {/* 6. Testimonials */}
             <Testimonials />
-
-            {/* 7. Strong CTA Section */}
-            <CTA />
         </div>
     );
 };

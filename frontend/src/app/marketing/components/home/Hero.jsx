@@ -1,6 +1,52 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
+
+const CountUp = ({ end, suffix = '+' }) => {
+    const ref = useRef(null);
+    const [value, setValue] = useState(0);
+
+    useEffect(() => {
+        const node = ref.current;
+        if (!node) return undefined;
+        let raf = 0;
+        let started = false;
+        const run = () => {
+            if (started) return;
+            started = true;
+            if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                setValue(end);
+                return;
+            }
+            const start = performance.now();
+            const duration = 1500;
+            const tick = (now) => {
+                const progress = Math.min((now - start) / duration, 1);
+                const eased = 1 - Math.pow(1 - progress, 3);
+                setValue(Math.round(end * eased));
+                if (progress < 1) raf = requestAnimationFrame(tick);
+            };
+            raf = requestAnimationFrame(tick);
+        };
+        if (!('IntersectionObserver' in window)) {
+            run();
+            return () => cancelAnimationFrame(raf);
+        }
+        const observer = new IntersectionObserver((entries) => {
+            if (entries.some((entry) => entry.isIntersecting)) {
+                run();
+                observer.disconnect();
+            }
+        }, { threshold: 0.35 });
+        observer.observe(node);
+        return () => {
+            observer.disconnect();
+            cancelAnimationFrame(raf);
+        };
+    }, [end]);
+
+    return <span ref={ref}>{value}{suffix}</span>;
+};
 
 const stagger = {
     hidden: {},
@@ -87,15 +133,15 @@ const Hero = () => {
                             variants={fadeUp}
                         >
                             <div className="replica-stat-box">
-                                <div className="replica-stat-val">50+</div>
+                                <div className="replica-stat-val"><CountUp end={50} /></div>
                                 <div className="replica-stat-lbl">Happy Clients</div>
                             </div>
                             <div className="replica-stat-box">
-                                <div className="replica-stat-val">150+</div>
+                                <div className="replica-stat-val"><CountUp end={150} /></div>
                                 <div className="replica-stat-lbl">Projects Completed</div>
                             </div>
                             <div className="replica-stat-box">
-                                <div className="replica-stat-val">3+</div>
+                                <div className="replica-stat-val"><CountUp end={3} /></div>
                                 <div className="replica-stat-lbl">Years of Impact</div>
                             </div>
                         </motion.div>

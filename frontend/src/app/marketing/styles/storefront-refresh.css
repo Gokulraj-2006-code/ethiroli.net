@@ -1813,3 +1813,263 @@ html body .page-hero-eyebrow {
         transform: none !important;
     }
 }
+
+/* ==========================================================================
+   Varaha-style UI refresh (minimal top nav, circular logo marquee)
+   ========================================================================== */
+html body .main-nav,
+html body .main-nav.scrolled,
+html body .main-nav.about-nav,
+html body .main-nav.about-nav.scrolled {
+    top: 0;
+    left: 0;
+    right: 0;
+    margin-inline: 0;
+    width: 100%;
+    height: 76px;
+    min-height: 76px;
+    border-radius: 0;
+    padding: 0 clamp(20px, 4vw, 56px);
+    background: linear-gradient(180deg, rgba(5, 34, 24, 0.82) 0%, rgba(5, 34, 24, 0.42) 100%) !important;
+    border: none;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: none;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+}
+
+html body .main-nav.scrolled,
+html body .main-nav.about-nav.scrolled {
+    background: rgba(5, 36, 26, 0.96) !important;
+    border-bottom-color: rgba(255, 255, 255, 0.14);
+}
+
+html body .nav-container {
+    width: 100%;
+    max-width: 1400px;
+    margin: 0 auto;
+    gap: clamp(12px, 1.4vw, 24px);
+}
+
+html body .nav-logo-divider {
+    display: none;
+}
+
+html body .nav-container .logo img {
+    height: 42px;
+}
+
+html body .nav-brand-text small {
+    display: block;
+}
+
+html body .nav-links {
+    flex: 1 1 auto;
+    justify-content: center;
+    gap: clamp(16px, 2.4vw, 38px);
+    padding-inline: 0;
+}
+
+html body .nav-links a {
+    position: relative;
+    padding: 6px 2px;
+    border-radius: 0;
+    background: transparent;
+    font-family: var(--font-body);
+    font-weight: 600;
+    font-size: 0.93rem;
+    letter-spacing: 0.01em;
+    color: rgba(255, 255, 255, 0.82);
+}
+
+html body .nav-links a::after {
+    display: block;
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -6px;
+    height: 1.5px;
+    border-radius: 2px;
+    background: #d6ef4f;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.25s ease;
+}
+
+html body .nav-links a:hover,
+html body .nav-links a:focus-visible {
+    background: transparent;
+    color: #ffffff;
+}
+
+html body .nav-links a:hover::after,
+html body .nav-links a:focus-visible::after,
+html body .nav-links a.active::after {
+    transform: scaleX(1);
+}
+
+html body .nav-links a.active,
+html body .nav-links a.active:hover {
+    background: transparent;
+    color: #ffffff;
+    box-shadow: none;
+}
+
+html body .nav-actions .nav-cta-pill {
+    margin-left: 0;
+    border-radius: 10px;
+    padding: 12px 22px;
+    text-transform: none;
+    letter-spacing: 0;
+    font-size: 0.9rem;
+    font-weight: 700;
+    box-shadow: none;
+}
+
+html body .nav-actions .nav-cta-pill:hover,
+html body .nav-actions .nav-cta-pill:focus-visible {
+    transform: translateY(-1px);
+    box-shadow: 0 0 18px rgba(218, 240, 77, 0.34);
+}
+
+/* Circular, compact moving logo marquee */
+html body .replica-logos-section {
+    padding: clamp(30px, 3.4vw, 46px) 0;
+}
+
+html body .replica-marquee-container {
+    padding: 6px 0;
+}
+
+html body .replica-marquee-track {
+    gap: clamp(18px, 2.2vw, 34px);
+    animation-duration: 24s;
+}
+
+html body .replica-logo-item {
+    flex: 0 0 clamp(72px, 6.2vw, 90px);
+    width: clamp(72px, 6.2vw, 90px);
+    height: clamp(72px, 6.2vw, 90px);
+    padding: clamp(13px, 1.3vw, 19px);
+    border-radius: 50%;
+    background: #ffffff;
+    border: 1px solid rgba(19, 71, 67, 0.1);
+    box-shadow: 0 8px 22px rgba(9, 32, 30, 0.08);
+    overflow: hidden;
+}
+
+html body .replica-logo-item:hover {
+    transform: translateY(-4px) scale(1.04);
+    border-color: rgba(207, 90, 48, 0.4);
+    box-shadow: 0 14px 30px rgba(9, 32, 30, 0.14);
+}
+
+html body .replica-logo-img {
+    width: 100%;
+    height: 100%;
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    border-radius: 0;
+}
+
+html body .replica-logo-item:hover .replica-logo-img {
+    transform: scale(1.06);
+}
+
+/* Make the white AADILA testimonial logo readable on its card */
+html body .replica-client-logo[src*="aadila"] {
+    background: linear-gradient(145deg, #0f4439 0%, #082421 100%);
+    border-color: rgba(15, 68, 57, 0.4);
+    padding: 6px 10px;
+    border-radius: 10px;
+    height: 40px;
+}
+
+/* Hero count-up keeps tabular numerals from jittering */
+html body .replica-stat-val {
+    font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 992px) {
+    html body .main-nav,
+    html body .main-nav.about-nav {
+        top: 0;
+        height: 68px;
+        min-height: 68px;
+        padding: 0 20px;
+    }
+}
+
+@media (max-width: 768px) {
+    html body .main-nav,
+    html body .main-nav.about-nav {
+        top: 0;
+        width: 100%;
+        height: 62px;
+        min-height: 62px;
+        padding: 0 16px;
+    }
+    html body .replica-hero-card {
+        padding-top: calc(62px + 34px);
+    }
+}
+
+/* Compact testimonial review cards */
+html body .replica-test-track {
+    gap: 16px;
+    animation-duration: 40s;
+}
+
+html body .replica-test-track .replica-test-card {
+    width: clamp(250px, 23vw, 300px);
+    padding: 18px 20px;
+    border-radius: 14px;
+}
+
+html body .replica-test-card-top {
+    margin-bottom: 10px;
+}
+
+html body .replica-test-card-top .replica-quote-icon {
+    font-size: 2rem;
+}
+
+html body .replica-client-logo {
+    height: 28px;
+    max-width: 110px;
+    padding: 3px 6px;
+    border-radius: 8px;
+}
+
+html body .replica-client-logo[src*="aadila"] {
+    height: 32px;
+    padding: 5px 8px;
+}
+
+html body .replica-quote-text {
+    font-size: 0.82rem;
+    line-height: 1.55;
+    margin-bottom: 14px;
+}
+
+html body .replica-client-name {
+    font-size: 0.76rem;
+}
+
+html body .replica-client-corp {
+    font-size: 0.68rem;
+}
+
+html body .replica-star-row {
+    font-size: 0.72rem;
+    letter-spacing: 1px;
+}
+
+@media (max-width: 600px) {
+    html body .replica-test-track .replica-test-card {
+        width: 245px;
+        padding: 16px 16px;
+    }
+}
