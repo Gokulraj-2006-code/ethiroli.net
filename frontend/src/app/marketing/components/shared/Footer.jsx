@@ -34,7 +34,7 @@ const Footer = () => {
                     <h4 className="et-footer-title">Useful Links</h4>
                     <ul className="et-footer-links">
                         <li><Link to="/services">Our Services</Link><span className="et-arrow">→</span></li>
-                        <li><Link to="/about#team">Our Team</Link><span className="et-arrow">→</span></li>
+                        <li><Link to="/about#leadership">Our Leadership</Link><span className="et-arrow">→</span></li>
                         <li><Link to="/privacy-policy">Privacy Policy</Link><span className="et-arrow">→</span></li>
                         <li><Link to="/terms-of-service">Terms of Service</Link><span className="et-arrow">→</span></li>
                         <li><Link to="/sitemap">Sitemap</Link><span className="et-arrow">→</span></li>

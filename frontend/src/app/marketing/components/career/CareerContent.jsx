@@ -14,6 +14,7 @@ const openings = [
       'Deliver platform-ready content on schedule.'
     ],
     skills: 'Adobe Premiere Pro or CapCut, basic After Effects, storytelling sense, and attention to detail.',
+    tags: ['Premiere Pro / CapCut', 'After Effects', 'Storytelling', 'Reels & Shorts', 'Motion Graphics', 'Audio Sync'],
     gain: 'Portfolio projects, mentorship, and exposure to real campaign production workflows.'
   },
   {
@@ -27,6 +28,7 @@ const openings = [
       'Work with designers to translate layouts into clean code.'
     ],
     skills: 'Strong HTML/CSS/JS fundamentals, Git basics, responsive design, and debugging ability.',
+    tags: ['HTML / CSS', 'JavaScript', 'Responsive UI', 'Git', 'Debugging', 'Components'],
     gain: 'Hands-on development experience and production-ready work samples.'
   },
   {
@@ -40,6 +42,7 @@ const openings = [
       'Collaborate with content and marketing teams for campaign concepts.'
     ],
     skills: 'Adobe Photoshop/Illustrator or Canva, typography and layout basics, creative thinking, and consistency.',
+    tags: ['Photoshop', 'Illustrator', 'Canva', 'Typography', 'Brand Design', 'Social Creatives'],
     gain: 'Real campaign design exposure, mentorship feedback, and portfolio-ready deliverables.'
   },
   {
@@ -53,6 +56,7 @@ const openings = [
       'Maintain reusable components and collaborate through design reviews.'
     ],
     skills: 'Figma, wireframing/prototyping, layout and typography fundamentals, and clear communication.',
+    tags: ['Figma', 'Wireframing', 'Prototyping', 'User Research', 'Design Systems', 'UI Flows'],
     gain: 'Portfolio-ready case studies, mentorship, and exposure to live client projects.'
   },
   {
@@ -66,6 +70,7 @@ const openings = [
       'Track rankings, traffic, engagement, and build weekly reports.'
     ],
     skills: 'Strong writing, basic SEO (Search Console, Google Analytics), social platforms, Canva, and comfort with numbers.',
+    tags: ['SEO', 'Social Media', 'Content Writing', 'Canva', 'Analytics', 'Keyword Research'],
     gain: 'Real client accounts, measurable growth results, and reporting experience.'
   },
   {
@@ -79,6 +84,7 @@ const openings = [
       'Track campaign metrics and report traffic, engagement, and conversions.'
     ],
     skills: 'Digital fundamentals (SEO, SEM, email, social), Google Sheets/Excel, communication, and a proactive mindset.',
+    tags: ['Campaigns', 'Email Marketing', 'SEM / PPC', 'Google Sheets', 'Reporting', 'Content Calendars'],
     gain: 'End-to-end campaign exposure, analytics reporting, and portfolio-ready deliverables.'
   }
 ];

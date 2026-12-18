@@ -1,15 +1,89 @@
-/* Simple six-box project grid */
+/* Our Work — old image-card view in a single-line horizontal scroller */
 html body .et-work-section {
     padding: clamp(48px, 5.5vw, 84px) 0;
 }
 
-html body .et-work-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: clamp(18px, 2vw, 28px);
+html body .et-work-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+html body .et-work-nav {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+html body .et-work-nav__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    padding: 0;
+    border-radius: 50%;
+    border: 1px solid rgba(12, 26, 25, 0.14);
+    background: #ffffff;
+    color: #12382c;
+    font-size: 1.6rem;
+    line-height: 1;
+    cursor: pointer;
+    box-shadow: 0 6px 16px rgba(9, 32, 30, 0.07);
+    transition: background-color 0.22s ease, border-color 0.22s ease, color 0.22s ease, transform 0.22s ease;
+}
+
+html body .et-work-nav__btn span {
+    display: block;
+    margin-top: -3px;
+}
+
+html body .et-work-nav__btn:hover,
+html body .et-work-nav__btn:focus-visible {
+    background: #0b2b22;
+    border-color: #0b2b22;
+    color: #ffffff;
+    transform: translateY(-2px);
+}
+
+html body .et-work-rail {
+    --et-gap: clamp(16px, 1.8vw, 24px);
+    display: flex;
+    gap: var(--et-gap);
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    padding: 4px 2px 16px;
+    margin: 0 -2px;
+    scroll-behavior: smooth;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(12, 26, 25, 0.28) transparent;
+    -webkit-overflow-scrolling: touch;
+}
+
+html body .et-work-rail::-webkit-scrollbar {
+    height: 8px;
+}
+
+html body .et-work-rail::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+html body .et-work-rail::-webkit-scrollbar-thumb {
+    background: rgba(12, 26, 25, 0.25);
+    border-radius: 999px;
+}
+
+html body .et-work-rail::-webkit-scrollbar-thumb:hover {
+    background: rgba(12, 26, 25, 0.4);
 }
 
 html body .et-work-card {
+    flex: 0 0 calc((100% - (2 * var(--et-gap))) / 3);
+    scroll-snap-align: start;
+    display: flex;
+    flex-direction: column;
     background: #ffffff;
     border: 1px solid rgba(12, 26, 25, 0.1);
     border-radius: 18px;
@@ -25,8 +99,9 @@ html body .et-work-card:hover {
 }
 
 html body .et-work-card__media {
+    height: clamp(190px, 14.2vw, 212px);
+    flex: 0 0 auto;
     background: linear-gradient(135deg, #fbf7ef 0%, #f1e9da 100%);
-    aspect-ratio: 16 / 10;
     overflow: hidden;
 }
 
@@ -40,7 +115,7 @@ html body .et-work-card__img {
 
 html body .et-work-card__img--contain {
     object-fit: contain;
-    padding: 14px;
+    padding: 12px;
 }
 
 html body .et-work-card:hover .et-work-card__img {
@@ -48,11 +123,11 @@ html body .et-work-card:hover .et-work-card__img {
 }
 
 html body .et-work-card__body {
-    padding: 16px 20px 20px;
+    padding: 14px 18px 18px;
 }
 
 html body .et-work-card__cat {
-    display: inline-block;
+    display: block;
     font-size: 11px;
     font-weight: 800;
     letter-spacing: 0.08em;
@@ -63,7 +138,7 @@ html body .et-work-card__cat {
 
 html body .et-work-card__body h3 {
     font-family: var(--font-display, 'Montserrat', sans-serif);
-    font-size: clamp(1rem, 1.4vw, 1.2rem);
+    font-size: clamp(0.98rem, 1.25vw, 1.12rem);
     font-weight: 800;
     color: #14231e;
     margin: 0;
@@ -71,14 +146,26 @@ html body .et-work-card__body h3 {
 }
 
 @media (max-width: 1024px) {
-    html body .et-work-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+    html body .et-work-card {
+        flex-basis: calc((100% - var(--et-gap)) / 2);
     }
 }
 
 @media (max-width: 640px) {
-    html body .et-work-grid {
-        grid-template-columns: 1fr;
-        gap: 16px;
+    html body .et-work-header-actions {
+        width: 100%;
+        justify-content: space-between;
+    }
+
+    html body .et-work-rail {
+        --et-gap: 14px;
+    }
+
+    html body .et-work-card {
+        flex-basis: min(84vw, 330px);
+    }
+
+    html body .et-work-card__media {
+        height: 190px;
     }
 }

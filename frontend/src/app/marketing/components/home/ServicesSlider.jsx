@@ -73,9 +73,9 @@ const ServicesSlider = () => {
                     <span className="subtitle" style={{ background: 'rgba(255,255,255,0.08)', color: 'var(--base-gold)', borderColor: 'rgba(232,214,87,0.3)' }}>
                         <span className="star-rotate">★</span> Our Solutions
                     </span>
-                    <h2 className="replica-services-title" style={{ marginTop: '14px' }}>From Ideas to Impact</h2>
+                    <h2 className="replica-services-title" style={{ marginTop: '14px' }}>Ideas That Move Your Brand Forward.</h2>
                     <p className="replica-services-sub">
-                        We help businesses build, grow and automate for a stronger tomorrow.
+                        Strategy, creative and marketing built for real growth.
                     </p>
                 </motion.div>
 

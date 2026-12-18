@@ -49,10 +49,10 @@ const Activities = () => {
                         <span className="star-rotate">★</span> Why Ethiroli?
                     </span>
                     <h2 className="replica-why-title" style={{ marginTop: '14px' }}>
-                        More Than Just a <span className="gold-accent">Marketing Agency</span>
+                        Built to Make Your <span className="gold-accent">Brand Stand Out</span>
                     </h2>
                     <p className="replica-why-sub">
-                        We combine creativity, marketing and technology to deliver real business value.
+                        One partner for strategy, creative, marketing and growth.
                     </p>
                 </motion.div>
 

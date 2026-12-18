@@ -1,0 +1,174 @@
+/* About — Our Leadership (Varaha-style founder cards) */
+html body .et-leaders-section {
+    padding-top: clamp(48px, 5.5vw, 88px);
+    padding-bottom: clamp(48px, 5.5vw, 88px);
+}
+
+html body .et-leaders-head {
+    margin-bottom: clamp(28px, 3.6vw, 48px);
+}
+
+html body .et-leaders-head .subtitle {
+    margin-bottom: 12px;
+}
+
+html body .et-leaders-head h2 {
+    margin-top: 12px;
+}
+
+html body .et-leaders-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(22px, 3vw, 40px);
+    max-width: 920px;
+    margin: 0 auto;
+    align-items: start;
+}
+
+html body .et-leader-card {
+    display: flex;
+    flex-direction: column;
+    background: #0b2b22;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 18px 42px rgba(8, 30, 22, 0.18);
+    transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+}
+
+html body .et-leader-card:hover {
+    transform: translateY(-5px);
+    border-color: rgba(214, 239, 79, 0.42);
+    box-shadow: 0 26px 54px rgba(8, 30, 22, 0.24);
+}
+
+html body .et-leader-card__media {
+    aspect-ratio: 1 / 1;
+    width: 100%;
+    background: linear-gradient(180deg, #e9f0df 0%, #dbe6cc 68%, #0b2b22 100%);
+    overflow: hidden;
+}
+
+html body .et-leader-card__media img {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+    object-position: center top;
+    transition: transform 0.45s ease;
+}
+
+html body .et-leader-card:hover .et-leader-card__media img {
+    transform: scale(1.03);
+}
+
+html body .et-leader-card__body {
+    display: flex;
+    flex-direction: column;
+    padding: clamp(20px, 2.2vw, 28px);
+    color: #ffffff;
+}
+
+html body .et-leader-card__heading h3 {
+    font-family: var(--font-display, 'Montserrat', sans-serif);
+    font-size: clamp(1.25rem, 1.8vw, 1.55rem);
+    font-weight: 800;
+    line-height: 1.15;
+    color: #ffffff;
+    margin: 0 0 6px;
+}
+
+html body .et-leader-card__heading p {
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.66);
+    margin: 0;
+}
+
+html body .et-leader-card__actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 18px;
+}
+
+html body .et-leader-card__social {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 6px;
+    background: #1f5a4a;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: #ffffff;
+    font-size: 0.95rem;
+    text-decoration: none;
+    transition: background-color 0.25s ease, color 0.25s ease, transform 0.25s ease;
+}
+
+html body .et-leader-card__social:hover,
+html body .et-leader-card__social:focus-visible {
+    background: #d6ef4f;
+    color: #083324;
+    transform: translateY(-2px);
+}
+
+html body .et-leader-card__bio-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 18px;
+    border-radius: 8px;
+    border: 1px solid rgba(232, 214, 87, 0.42);
+    background: rgba(232, 214, 87, 0.06);
+    color: #e8d657;
+    font-family: inherit;
+    font-size: 0.82rem;
+    font-weight: 700;
+    line-height: 1.2;
+    cursor: pointer;
+    transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease;
+}
+
+html body .et-leader-card__bio-btn:hover,
+html body .et-leader-card__bio-btn:focus-visible {
+    background: #e8d657;
+    border-color: #e8d657;
+    color: #083324;
+}
+
+html body .et-leader-card__bio-btn span {
+    display: inline-block;
+    transition: transform 0.25s ease;
+}
+
+html body .et-leader-card__bio-btn:hover span {
+    transform: translateX(3px);
+}
+
+html body .et-leader-card__bio {
+    overflow: hidden;
+}
+
+html body .et-leader-card__bio p {
+    margin: 16px 0 0;
+    padding-top: 16px;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    font-size: 0.84rem;
+    line-height: 1.65;
+    color: rgba(255, 255, 255, 0.74);
+}
+
+@media (max-width: 768px) {
+    html body .et-leaders-grid {
+        grid-template-columns: 1fr;
+        max-width: 440px;
+        gap: 22px;
+    }
+
+    html body .et-leader-card__media {
+        aspect-ratio: 4 / 3;
+    }
+}

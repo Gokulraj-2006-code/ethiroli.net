@@ -80,7 +80,7 @@ const Testimonials = () => {
                                 <span className="star-rotate">★</span> Client Testimonials
                             </span>
                         </div>
-                        <h2 className="replica-test-title">What Our Clients Say</h2>
+                        <h2 className="replica-test-title">Trusted by Brands. Proven by Results.</h2>
                     </div>
                 </motion.div>
 
