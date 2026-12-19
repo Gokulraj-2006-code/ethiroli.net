@@ -264,7 +264,13 @@ const GlamersGathering = () => {
             From branding and websites to social media campaigns, Ethiroli helps brands create impactful digital experiences.
           </p>
           <div className="cta-button-wrap">
-            <a href="#" className="btn btn-cta">Start a Project</a>
+            <button
+              type="button"
+              className="btn btn-cta"
+              onClick={() => window.dispatchEvent(new Event('open-contact-modal'))}
+            >
+              Start a Project
+            </button>
           </div>
         </div>
       </section>

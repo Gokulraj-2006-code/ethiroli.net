@@ -1,5 +1,5 @@
-const STATIC_CACHE = 'ethiroli-static-v3';
-const RUNTIME_CACHE = 'ethiroli-runtime-v3';
+const STATIC_CACHE = 'ethiroli-static-v4';
+const RUNTIME_CACHE = 'ethiroli-runtime-v4';
 
 const PRECACHE_URLS = ['/', '/index.html'];
 
@@ -49,10 +49,13 @@ self.addEventListener('fetch', (event) => {
       if (cached) return cached;
 
       return fetch(request).then((response) => {
+        // Range/partial responses (video streaming) cannot be stored by Cache.
+        if (!response || response.status !== 200) return response;
+
         const responseClone = response.clone();
-        caches.open(RUNTIME_CACHE).then((cache) => {
-          cache.put(request, responseClone);
-        });
+        caches.open(RUNTIME_CACHE)
+          .then((cache) => cache.put(request, responseClone))
+          .catch(() => {});
         return response;
       });
     })

@@ -2044,8 +2044,14 @@ html body .replica-client-logo {
 }
 
 html body .replica-client-logo[src*="aadila"] {
-    height: 32px;
-    padding: 5px 8px;
+    height: 54px;
+    width: auto;
+    max-width: 64px;
+    padding: 6px 8px;
+    border-radius: 10px;
+    background: linear-gradient(145deg, #0f4439 0%, #082421 100%);
+    border: 1px solid rgba(214, 239, 79, 0.28);
+    box-shadow: 0 6px 14px rgba(8, 36, 33, 0.22);
 }
 
 html body .replica-quote-text {
@@ -2071,5 +2077,24 @@ html body .replica-star-row {
     html body .replica-test-track .replica-test-card {
         width: 245px;
         padding: 16px 16px;
+    }
+}
+
+/* Mobile: keep compact inline links visually unchanged while enlarging touch areas */
+@media (max-width: 768px) {
+    html body .et-footer-links a,
+    html body .et-footer-contact a,
+    html body .ab-projects-link,
+    html body .career-apply-back {
+        position: relative;
+    }
+
+    html body .et-footer-links a::after,
+    html body .et-footer-contact a::after,
+    html body .ab-projects-link::after,
+    html body .career-apply-back::after {
+        content: "";
+        position: absolute;
+        inset: -11px 0;
     }
 }
